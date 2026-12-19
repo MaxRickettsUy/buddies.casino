@@ -382,7 +382,8 @@ function App() {
 }
 
 const path = location.pathname.replace(/\/$/, '');
-const VaultArt = import.meta.env.DEV ? lazy(() => import('./components/vault/VaultArt.tsx')) : null;
+// The vault's 3D preview: in development and on staging (the only builds with a commit to show), never production.
+const VaultArt = import.meta.env.DEV || __APP_COMMIT__ ? lazy(() => import('./components/vault/VaultArt.tsx')) : null;
 // Pages left open across a deploy reload onto the new build (src/build.tsx).
 watchBuild();
 render(

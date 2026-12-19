@@ -1,6 +1,6 @@
 # The Vault: the plan
 
-Part 8 of the casino, after the games. The watch and BC Gold Coins are available in the development preview at `/vault-art`. The shop and ownership system are still planned.
+Part 8 of the casino, after the games. The watch and BC Gold Coins are available in the preview at `/vault-art`, in development and on staging but not in production. The shop and ownership system are still planned.
 
 Players win a lot of play money and have nothing to spend it on. The Vault is a shop for a few very expensive things, each made in a numbered run, so the richest players can turn winnings into something to show off. Like the other plans, each phase below ships on its own, and nothing about the games changes.
 
