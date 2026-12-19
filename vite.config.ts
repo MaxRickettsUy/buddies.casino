@@ -6,7 +6,7 @@ import preact from '@preact/preset-vite';
 // The release version from package.json, shown in the lobby's footer.
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
-// On staging (non-production Railway environment, branch, or staging service), show the short commit SHA beside the version.
+// On staging (non-production Railway environment, branch, or staging service), show the branch and short commit SHA beside the version.
 function stagingCommit(): string | null {
   const env = (process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.RAILWAY_ENVIRONMENT ?? '').toLowerCase();
   const branch = (process.env.RAILWAY_GIT_BRANCH ?? '').toLowerCase();
@@ -16,6 +16,9 @@ function stagingCommit(): string | null {
     (branch !== '' && branch !== 'production') ||
     service.includes('staging');
   if (!isStaging) return null;
+  // scripts/deploy-staging.sh names the dev branch and its commit in the message of the commit it deploys.
+  const deployed = /^Deploy (\S+) \(([0-9a-f]{7,})\) to staging/.exec(process.env.RAILWAY_GIT_COMMIT_MESSAGE ?? '');
+  if (deployed) return `${deployed[1]} ${deployed[2]}`;
   const fromEnv = process.env.RAILWAY_GIT_COMMIT_SHA?.trim();
   if (fromEnv) return fromEnv.slice(0, 7);
   try {
