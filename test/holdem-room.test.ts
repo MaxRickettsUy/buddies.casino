@@ -28,8 +28,11 @@ function setup() {
   return { room, wallets, sit };
 }
 
-/** Everyone's money: bankrolls plus chips on the table. Never changes. */
-const money = (wallets: Wallets) => [...wallets.all()].reduce((s, w) => s + holdings(w), 0);
+/** House money that came in along the way (a daily objective done mid-test): not won, and not lost. */
+const given = (w: { stats: { granted?: number } }) => w.stats.granted ?? 0;
+
+/** Everyone's money: bankrolls plus chips on the table, less what the house gave them. Never changes. */
+const money = (wallets: Wallets) => [...wallets.all()].reduce((s, w) => s + holdings(w) - given(w), 0);
 
 /** The player whose turn it is acts: call or check (or `move`). */
 function actFor(room: HoldemRoom, move?: 'fold' | 'allin') {
