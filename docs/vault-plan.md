@@ -1,6 +1,6 @@
 # The Vault: the plan
 
-Part 8 of the casino, after the games. The watch, BC Gold Coins and Chuggo card have a development and staging preview at `/vault-art`. The shop and ownership system are still planned.
+Part 8 of the casino, after the games. The watch, BC Gold Coins, Chuggo and [Buck](buck-art.md) have a development and staging preview at `/vault-art`. The shop and ownership system are still planned.
 
 Players win a lot of play money and have nothing to spend it on. The Vault is a shop for a few very expensive things, each made in a numbered run, so the richest players can turn winnings into something to show off. Like the other plans, each phase below ships on its own, and nothing about the games changes.
 
@@ -56,7 +56,7 @@ The prices sit where a good player can reach the jersey after a few weeks, and o
 - **The page:** each item on its own turning stand, lit like a jewellery case, with its name, price and how many are left ("4 of 10 left"). Tap one to see it large, drag to turn it, and buy it there.
 - **3D:** each item is modelled from shapes in three.js, with an environment light so the metals and glass look right. three.js is fetched only on the Vault page, or when you open an item from a showcase, as it's fetched only at a Shoveltoss table now. A device without WebGL, or with reduced motion, gets the still pictures instead.
 - **Stills:** a picture of each model, rendered at a development page (`/vault-art`), as the Shoveltoss door's is, and used on the leaderboard and the showcase.
-  For the card, open `/vault-art?item=card` at edition 01, select **Save PNG** and save it as `public/art/vault/chuggo.png`.
+  For the cards, open `/vault-art?item=card` for Chuggo or `/vault-art?item=buck` for Buck. At edition 01 select **Front**, then **Save PNG**. Save the file as `public/art/vault/chuggo.png` or `public/art/vault/buck.png`.
   For the coins, open `/vault-art?item=coins`, select **Save PNG** and save the set as `public/art/vault/bc-gold-coins.png`.
   For the watch, use **Save PNG** there and save it as `public/art/vault/deepwater-300.png`. The export uses a fixed pose, time and date so the hands always frame the name.
 

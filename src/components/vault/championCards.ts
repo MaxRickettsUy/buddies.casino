@@ -1,0 +1,25 @@
+import buck from './buck.jpg';
+import chuggo from './chuggo.jpg';
+
+const series = {
+  year: '2021', run: 15, price: '$50,000', editionView: 'Grade',
+  views: ['Front','Holo','Art','Grade','Back'],
+} as const;
+
+// Keep Chuggo's original ?item=card link. The roster number is independent
+// of the order in which the champions enter the Vault.
+export const championCards = {
+  card: {
+    ...series, name: 'Chuggo', file: 'chuggo', roster: '007', art: chuggo,
+    alt: 'Chuggo sits beside his unicycle, resting an arm on a planted shovel as rain falls over a distant circus',
+    // Keep the wheel hub just beyond the left edge.
+    placement: [-1,-56,980,1372],
+  },
+  buck: {
+    ...series, name: 'Buck', file: 'buck', roster: '004', art: buck,
+    alt: 'Buck carries a shovel across his shoulder in a golden field, the horizon reflected in his sunglasses',
+    placement: [21,-25,958,1341],
+  },
+} as const;
+
+export type ChampionCard = typeof championCards[keyof typeof championCards];

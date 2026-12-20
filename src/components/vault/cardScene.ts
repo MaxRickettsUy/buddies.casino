@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { cardBack, cardFace, gradingLabel } from './cardPrint.ts';
 import { createStudio } from './studio.ts';
-import frontUrl from './chuggo.jpg';
+import type { ChampionCard } from './championCards.ts';
 import backUrl from './shoveltoss-back.jpg';
 
 const poses = {
@@ -67,7 +67,7 @@ function hologram(map: T.Texture) {
   return {material, tilt};
 }
 
-function slab(front: HTMLImageElement, back: HTMLImageElement) {
+function slab(card: ChampionCard, front: HTMLImageElement, back: HTMLImageElement) {
   const root = new T.Group();
   const clear = new T.MeshPhysicalMaterial({
     color:0xc5ddff, transparent:true, opacity:.085, depthWrite:false,
@@ -108,7 +108,7 @@ function slab(front: HTMLImageElement, back: HTMLImageElement) {
     cover.renderOrder = 2;
     add(new T.BoxGeometry(74,.78,.8),lip,36.2,side*1.8);
   }
-  const foil = hologram(cardFace(front));
+  const foil = hologram(cardFace(card,front));
   const stock = new T.MeshStandardMaterial({color:0xa3b2cb,roughness:.35});
   const paper = new T.ExtrudeGeometry(rounded(64,89.6,3.6),{depth:.54,bevelEnabled:false});
   add(paper,stock,-14,-.27);
@@ -116,7 +116,7 @@ function slab(front: HTMLImageElement, back: HTMLImageElement) {
   const ink = (map: T.Texture) => new T.MeshBasicMaterial({map,toneMapped:false});
   add(printPlane(64,89.6,3.6),ink(cardBack(back)),-14,-.31,true);
   const labels = [false,true].map(reverse => {
-    const material = ink(gradingLabel(1,reverse));
+    const material = ink(gradingLabel(card,1,reverse));
     add(printPlane(70,19.44,.38),material,51,reverse ? -.22 : .22,reverse);
     return material;
   });
@@ -125,7 +125,7 @@ function slab(front: HTMLImageElement, back: HTMLImageElement) {
     setEdition(n: number) {
       labels.forEach((m,i) => {
         m.map?.dispose();
-        m.map = gradingLabel(n,i===1);
+        m.map = gradingLabel(card,n,i===1);
       });
     },
   };
@@ -138,10 +138,10 @@ async function loadArt(url: string) {
   return image;
 }
 
-export async function cardScene(canvas: HTMLCanvasElement, signal: AbortSignal) {
-  const [front, back] = await Promise.all([loadArt(frontUrl), loadArt(backUrl)]);
+export async function cardScene(canvas: HTMLCanvasElement, signal: AbortSignal, card: ChampionCard) {
+  const [front, back] = await Promise.all([loadArt(card.art), loadArt(backUrl)]);
   signal.throwIfAborted();
-  const {root, tilt, setEdition} = slab(front, back);
+  const {root, tilt, setEdition} = slab(card, front, back);
   const studio = createStudio(canvas,root);
   studio.scene.environmentIntensity = .84;
   const current = {...poses.Front};

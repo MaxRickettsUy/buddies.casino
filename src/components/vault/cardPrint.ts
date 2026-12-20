@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { ChampionCard } from './championCards.ts';
 
 type Ink = CanvasRenderingContext2D;
 
@@ -34,23 +35,22 @@ function frame(c: Ink) {
   c.clip();
 }
 
-// Keep the name in the open sky and the print number below the blade.
-export function cardFace(art: HTMLImageElement) {
+export function cardFace(card: ChampionCard, art: HTMLImageElement) {
   return print(1000,1400,c => {
     frame(c);
-    // Keep the wheel hub beyond the left edge and the shoes above the edition line.
     c.fillStyle = '#100e1c';
     c.fillRect(21,21,958,1358);
-    c.drawImage(art,-1,-56,980,1372);
+    const [x,y,width,height] = card.placement;
+    c.drawImage(art,x,y,width,height);
 
     c.save();
     c.font = 'bold 78px "Helvetica Neue", Arial, sans-serif';
     c.letterSpacing = '-2px';
     c.lineWidth = 10;
     c.strokeStyle = '#fafaff';
-    c.strokeText('Chuggo',64,88);
+    c.strokeText(card.name,64,88);
     c.fillStyle = '#181a29';
-    c.fillText('Chuggo',64,88);
+    c.fillText(card.name,64,88);
     c.restore();
 
     const shadow = c.createLinearGradient(0,1275,0,1316);
@@ -62,7 +62,7 @@ export function cardFace(art: HTMLImageElement) {
     c.fillStyle = '#fff2cf';
     c.fillText('SHOVELTOSS',62,1341);
     c.textAlign = 'right';
-    c.fillText('007 / 020   ✦   1ST EDITION',938,1341);
+    c.fillText(card.roster+' / 020   ✦   1ST EDITION',938,1341);
   });
 }
 
@@ -74,9 +74,10 @@ export function cardBack(art: HTMLImageElement) {
 }
 
 // The roster number belongs to the character. The serial belongs to the slab.
-export function gradingLabel(edition: number, reverse = false) {
-  const year = '2021';
-  const series = year.slice(-2) + '007';
+export function gradingLabel(card: ChampionCard, edition: number, reverse = false) {
+  const {year,roster,run} = card;
+  const name = card.name.toUpperCase();
+  const series = year.slice(-2) + roster;
   const number = String(edition).padStart(2,'0');
   return print(1440,400,c => {
     c.fillStyle = '#d22f3b';
@@ -87,14 +88,14 @@ export function gradingLabel(edition: number, reverse = false) {
     c.font = 'bold 60px Arial';
     c.fillText(reverse ? 'VAULT GRADING' : year+' SHOVELTOSS',65,85);
     c.font = 'bold 68px Arial';
-    c.fillText(reverse ? 'CHAMPION SERIES' : 'CHUGGO',65,165);
+    c.fillText(reverse ? 'CHAMPION SERIES' : name,65,165);
     c.font = 'bold 50px Arial';
-    c.fillText(reverse ? 'CHUGGO   •   007 / 020' : '1ST EDITION   •   HOLO',65,240);
+    c.fillText(reverse ? name+'   •   '+roster+' / 020' : '1ST EDITION   •   HOLO',65,240);
     c.textAlign = 'right';
     c.font = 'bold 54px Arial';
-    c.fillText(reverse ? 'EDITION' : '#007',1373,83);
+    c.fillText(reverse ? 'EDITION' : '#'+roster,1373,83);
     c.font = 'bold 50px Arial';
-    c.fillText(reverse ? 'NO. '+number+' OF 15' : 'GEM MINT',1373,155);
+    c.fillText(reverse ? 'NO. '+number+' OF '+run : 'GEM MINT',1373,155);
     c.font = 'bold 91px Arial';
     c.fillText(reverse ? '10 / 10' : '10',1373,243);
     c.font = 'bold 43px monospace';

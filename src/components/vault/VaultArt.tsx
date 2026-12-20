@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Download, Moon, RotateCcw, Rotate3D, Sun } from 'lucide-preact';
 import type { watchScene } from './watchScene.ts';
+import { championCards } from './championCards.ts';
 import './vaultArt.css';
 
 const catalogue = {
@@ -14,15 +15,13 @@ const catalogue = {
     alt:'Five gold coins with raised BC initials',
     views:['Set','Front','Edge','Reverse'],
   },
-  card: {
-    name:'Chuggo', file:'chuggo', run:15, price:'$50,000', editionView:'Grade',
-    alt:'Chuggo sits beside his unicycle, resting an arm on a planted shovel as rain falls over a distant circus',
-    views:['Front','Holo','Art','Grade','Back'],
-  },
+  ...championCards,
 } as const;
 const item = new URLSearchParams(location.search).get('item');
-const key = item === 'card' || item === 'coins' ? item : 'watch';
-const {name,file,run,views,editionView,price,alt} = catalogue[key];
+const key = item === 'card' || item === 'buck' || item === 'coins' ? item : 'watch';
+const product = catalogue[key];
+const card = 'roster' in product ? product : null;
+const {name,file,run,views,editionView,price,alt} = product;
 const filename = file + '.png';
 const still = '/art/vault/' + filename;
 type View = typeof views[number];
@@ -34,9 +33,9 @@ type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdit
 };
 
 async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Scene> {
-  if (key === 'card') {
+  if (card) {
     const {cardScene} = await import('./cardScene.ts');
-    return cardScene(canvas,signal);
+    return cardScene(canvas,signal,card);
   }
   const create = key === 'coins'
     ? (await import('./coinScene.ts')).coinScene
@@ -106,7 +105,7 @@ export default function VaultArt() {
     a.click();
   }
 
-  return <main class={'vault-art va-' + key + (night && active ? ' undersea' : '')}>
+  return <main class={'vault-art va-' + (card ? 'card' : key) + (night && active ? ' undersea' : '')}>
     <header>
       <span class="wordmark small">buddies.casino</span>
       <nav aria-label="Vault collectibles">
@@ -154,10 +153,10 @@ export default function VaultArt() {
         {mode === 'unavailable' && <span class="va-hint">Still view · 3D requires WebGL</span>}
       </section>
       <section class="va-details">
-        {key === 'card' ? <>
+        {card ? <>
           <div class="va-label va-maker">Shoveltoss</div>
-          <h1>Chuggo <em>Holo</em></h1>
-          <p>First edition &ensp;·&ensp; #007 / 020 &ensp;·&ensp; Gem Mint 10</p>
+          <h1>{name} <em>Holo</em></h1>
+          <p>First edition &ensp;·&ensp; #{card.roster} / 020 &ensp;·&ensp; Gem Mint 10</p>
         </> : key === 'coins' ? <>
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
@@ -171,7 +170,7 @@ export default function VaultArt() {
           <div><dt>Vault value</dt><dd>{price} <small>chips</small></dd></div>
           <div><dt>Numbered edition</dt><dd>
             {!interactive ? 'Run of '+run : key !== 'watch' ? (
-              <select aria-label={key === 'card' ? 'Inspect card edition' : 'Inspect coin edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
+              <select aria-label={card ? 'Inspect card edition' : 'Inspect coin edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
                 {Array.from({length:run}, (_,i) =>
                   <option key={i} value={i+1}>No. {String(i+1).padStart(2,'0')} of {run}</option>
                 )}
