@@ -1,6 +1,6 @@
 # The Vault: the plan
 
-Part 8 of the casino, after the games. The watch, BC Gold Coins, Chuggo, [Buck](buck-art.md) and [Assman’s jersey](assman-jersey.md) have a development and staging preview at `/vault-art`. The shop and ownership system are still planned.
+Part 8 of the casino, after the games. The Deepwater 300, Baudemars Royal Flush, BC Gold Coins, Chuggo, [Buck](buck-art.md) and [Assman’s jersey](assman-jersey.md) have a development and staging preview at `/vault-art`. The shop and ownership system are still planned.
 
 Players win a lot of play money and have nothing to spend it on. The Vault is a shop for a few very expensive things, each made in a numbered run, so the richest players can turn winnings into something to show off. Like the other plans, each phase below ships on its own, and nothing about the games changes.
 
@@ -31,6 +31,8 @@ Players win a lot of play money and have nothing to spend it on. The Vault is a 
 
 The prices sit where a good player can reach the jersey after a few weeks, and only the very top of the leaderboard reaches the watch. Every name, team, creature and mark is invented.
 
+The **Baudemars Royal Flush** is available at `/vault-art?item=royal-flush`. Its 41 mm steel case has a fixed octagonal bezel with eight screws, a blue textured dial and an integrated bracelet. **Spin rotor** turns the watch over to show the gold winding weight and the numbered rim. It uses the same three sample editions and $250,000 preview value as the Deepwater.
+
 ## 8.3 Buying and selling
 
 - **Who can buy:** anyone with a wallet, which means anyone who has sat down at a table once. NPCs never buy.
@@ -59,7 +61,7 @@ The prices sit where a good player can reach the jersey after a few weeks, and o
   For the jersey, open `/vault-art?item=jersey` at edition 01. Use **Save PNG** in **Front** and **Back** to export `assman-jersey.png` and `assman-jersey-back.png` into `public/art/vault/`.
   For the cards, open `/vault-art?item=card` for Chuggo or `/vault-art?item=buck` for Buck. At edition 01 select **Front**, then **Save PNG**. Save the file as `public/art/vault/chuggo.png` or `public/art/vault/buck.png`.
   For the coins, open `/vault-art?item=coins`, select **Save PNG** and save the set as `public/art/vault/bc-gold-coins.png`.
-  For the watch, use **Save PNG** there and save it as `public/art/vault/deepwater-300.png`. The export uses a fixed pose, time and date so the hands always frame the name.
+  For either watch, choose **Save PNG** and save the file under `public/art/vault/` as `deepwater-300.png` or `royal-flush.png`. The export uses a fixed pose, time and date so the hands always frame the name.
 
 ## 8.6 Phases
 

@@ -20,7 +20,7 @@ export function print(diameter: number, resolution: number, paint: (c: Ink) => v
   return map;
 }
 
-function caps(c: Ink, label: string, y: number, size: number, tracking: number, serif = false) {
+export function caps(c: Ink, label: string, y: number, size: number, tracking: number, serif = false) {
   c.font = 'bold ' + size + 'px ' + (serif ? 'Georgia, serif' : 'Arial, sans-serif');
   const letters = Array.from(label);
   const widths = letters.map(ch => c.measureText(ch).width);
@@ -104,14 +104,14 @@ export function backPrint(edition: number) {
 }
 
 /** A fine directional grain on the satin surfaces, with dark edges at the link seams. */
-export function grain() {
-  return print(256,256,c => {
+export function grain(width = 256) {
+  return print(width,width,c => {
     let seed = 273;
-    for (let x = -128; x < 128; x++) {
+    for (let x = -width/2; x < width/2; x++) {
       seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-      const light = Math.floor((217 + 38 * seed / 2 ** 32) * (1 - .33 * (Math.abs(x) / 128) ** 12));
+      const light = Math.floor((217 + 38 * seed / 2 ** 32) * (1 - .33 * (Math.abs(x) * 2 / width) ** 12));
       c.fillStyle = 'rgb(' + light + ',' + light + ',' + light + ')';
-      c.fillRect(x,-128,1,256);
+      c.fillRect(x,-width/2,1,width);
     }
   });
 }

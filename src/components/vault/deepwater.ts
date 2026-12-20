@@ -1,105 +1,32 @@
 import * as T from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { part, box, disc, turned, polygon, teeth, ink, articulatedBand, movement } from './watchParts.ts';
 import { backPrint, bezelPrint, dialPrint, grain, monogram, print } from './watchPrint.ts';
 
 const tau = Math.PI * 2;
 type Parent = T.Object3D;
-type Point = [number, number];
-
-function part(parent: Parent, geometry: T.BufferGeometry, material: T.Material, x = 0, y = 0, z = 0) {
-  const mesh = new T.Mesh(geometry, material);
-  mesh.position.set(x,y,z);
-  parent.add(mesh);
-  return mesh;
-}
-
-function box(parent: Parent, mat: T.Material, w: number, h: number, d: number, r: number, x: number, y: number, z: number) {
-  return part(parent, new RoundedBoxGeometry(w,h,d,2,r), mat, x,y,z);
-}
-
-function disc(parent: Parent, mat: T.Material, r: number, depth: number, z: number, x = 0, y = 0) {
-  const g = new T.CylinderGeometry(r,r,depth,r > 8 ? 160 : 48).rotateX(Math.PI/2);
-  return part(parent,g,mat,x,y,z);
-}
-
-// Turn an axial cross-section on a lathe. The outer rim runs from the back toward the face.
-function turned(parent: Parent, mat: T.Material, profile: Point[]) {
-  const points = [...profile,profile[0]].map(([r,z]) => new T.Vector2(r,z));
-  return part(parent, new T.LatheGeometry(points,192).rotateX(Math.PI/2), mat);
-}
-
-function polygon(parent: Parent, mat: T.Material, path: Point[], z: number, depth: number, bevel: number) {
-  const shape = new T.Shape(path.map(([x,y]) => new T.Vector2(x,y)));
-  const g = new T.ExtrudeGeometry(shape, {depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3});
-  return part(parent,g,mat,0,0,z);
-}
-
-/** A whole coin edge in one draw call. */
-function teeth(parent: Parent, mat: T.Material, radius: number, count: number, w: number, h: number, z: number) {
-  const tooth = new RoundedBoxGeometry(w,.6,h,1,.12).translate(0,radius,z);
-  const row = Array.from({length: count}, (_,i) => tooth.clone().rotateZ(i * tau / count));
-  part(parent,mergeGeometries(row),mat);
-  tooth.dispose();
-  row.forEach(g => g.dispose());
-}
-
-function ink(map: T.Texture) {
-  return new T.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false});
-}
 
 function bracelet(root: Parent, satin: T.Material, polished: T.Material, accent: T.Material, dark: T.Material) {
-  // The two halves meet at the clasp. Bend each successive hinge from the last
-  // pin instead of stretching a band when the caseback is inspected.
-  const path = new T.CatmullRomCurve3([
-    new T.Vector3(0,21,-1.6), new T.Vector3(0,29,-7), new T.Vector3(0,34,-18),
-    new T.Vector3(0,34,-32), new T.Vector3(0,29,-45), new T.Vector3(0,18,-53),
-    new T.Vector3(0,0,-56),
-  ]);
-  const points = path.getSpacedPoints(11);
-  const chains = [-1,1].map(sign => {
-    const links = points.slice(1).map((end,i) => {
-      const start = points[i];
-      const length = start.distanceTo(end);
-      const angle = Math.atan2(end.z-start.z,end.y-start.y);
-      const link = new T.Group();
-      root.add(link);
-      const width = Math.max(16.5,20.3-i*.82);
-      const side = (width - 7.8)/2;
-      const clasp = i >= 9;
-      if (clasp) {
-        box(link,satin,17.2,length-.06,3.8,.55,0,0,0);
-        box(link,accent,14.9,length-.15,.55,.24,0,0,1.95);
-      } else {
-        for (const s of [-1,1]) {
-          const x = (width-side)/2;
-          box(link,satin,side-.09,length-.12,3.65,.58,s*x,0,0);
-          const pin = disc(link,dark,.7,.1,0,0,0);
-          pin.rotation.y = Math.PI/2;
-          pin.position.set(s*width/2,0,0);
-          const head = disc(link,polished,.53,.1,0);
-          head.rotation.y = Math.PI/2;
-          head.position.set(s*(width/2+.022),0,0);
-        }
-        box(link,accent,7.7,length-.14,4.05,.6,0,0,.12);
+  return articulatedBand(root,11,(link,i,length) => {
+    const width = Math.max(16.5,20.3-i*.82);
+    const side = (width - 7.8)/2;
+    const clasp = i >= 9;
+    if (clasp) {
+      box(link,satin,17.2,length-.06,3.8,.55,0,0,0);
+      box(link,accent,14.9,length-.15,.55,.24,0,0,1.95);
+    } else {
+      for (const s of [-1,1]) {
+        const x = (width-side)/2;
+        box(link,satin,side-.09,length-.12,3.65,.58,s*x,0,0);
+        const pin = disc(link,dark,.7,.1,0,0,0);
+        pin.rotation.y = Math.PI/2;
+        pin.position.set(s*width/2,0,0);
+        const head = disc(link,polished,.53,.1,0);
+        head.rotation.y = Math.PI/2;
+        head.position.set(s*(width/2+.022),0,0);
       }
-      // The lower half faces down the bracelet with its outer face still pointing out.
-      link.rotation.z = sign < 0 ? Math.PI : 0;
-      return {link, length, angle};
-    });
-    return (open: number) => {
-      let y = 21, z = -1.6;
-      for (const {link,length,angle} of links) {
-        const a = T.MathUtils.lerp(angle,-.17,open);
-        const dy = Math.cos(a)*length, dz = Math.sin(a)*length;
-        link.rotation.x = sign*a;
-        link.position.set(0,sign*(y+dy/2),z+dz/2);
-        y += dy;
-        z += dz;
-      }
-    };
+      box(link,accent,7.7,length-.14,4.05,.6,0,0,.12);
+    }
   });
-  return (open: number) => chains.forEach(bend => bend(open));
 }
 
 /** All dimensions in mm. Local +Z faces the glass and +Y is twelve o'clock. */
@@ -244,26 +171,13 @@ export function deepwater() {
     const a = i*tau/12;
     part(root,new T.PlaneGeometry(8,8),halo,11.65*Math.sin(a),11.65*Math.cos(a),3.08);
   }
-  let lastDay = 0;
-  function setTime(time: Date) {
-    const s = time.getSeconds()+time.getMilliseconds()/1000;
-    const m = time.getMinutes()+s/60;
-    hour.rotation.z = -(time.getHours()%12+m/60)*tau/12;
-    minute.rotation.z = -m*tau/60;
-    seconds.rotation.z = -s*tau/60;
-    if (lastDay === time.getDate()) return;
-    lastDay = time.getDate();
-    calendar.map?.dispose();
-    calendar.map = print(4.9,256,c => {
-      c.fillStyle='#fbfaf3';
-      c.fillRect(-2.5,-2.5,5,5);
-      c.fillStyle='#07090b';
-      c.font='bold 3.18px Arial';
-      c.fillText(String(lastDay),0,.18);
-    });
-    calendar.needsUpdate = true;
-  }
-  setTime(new Date());
+  const setTime = movement(hour,minute,seconds,calendar,day => print(4.9,256,c => {
+    c.fillStyle='#fbfaf3';
+    c.fillRect(-2.5,-2.5,5,5);
+    c.fillStyle='#07090b';
+    c.font='bold 3.18px Arial';
+    c.fillText(String(day),0,.18);
+  }));
   return {
     root, bezel, setTime, openBracelet,
     setEdition(n: number) {

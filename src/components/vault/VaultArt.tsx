@@ -10,6 +10,11 @@ const catalogue = {
     alt:'BOLEX Deepwater 300 in stainless steel with a black dial',
     views:['Classic','Dial','Profile','Caseback'],
   },
+  'royal-flush': {
+    name:'Royal Flush', file:'royal-flush', run:3, price:'$250,000', editionView:'Caseback',
+    alt:'Baudemars Royal Flush in steel with an octagonal bezel and blue dial',
+    views:['Classic','Dial','Profile','Caseback'],
+  },
   coins: {
     name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$100,000', editionView:'Reverse',
     alt:'Five gold coins with raised BC initials',
@@ -23,7 +28,9 @@ const catalogue = {
   },
 } as const;
 const item = new URLSearchParams(location.search).get('item');
-const key = item === 'card' || item === 'buck' || item === 'coins' || item === 'jersey' ? item : 'watch';
+const key = item === 'royal-flush' || item === 'card' || item === 'buck' || item === 'coins' || item === 'jersey' ? item : 'watch';
+const royal = key === 'royal-flush';
+const watch = key === 'watch' || royal;
 const product = catalogue[key];
 const card = 'roster' in product ? product : null;
 const {name,file,run,views,editionView,price,alt} = product;
@@ -31,7 +38,7 @@ type View = typeof views[number];
 type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
   photograph(side?: 'Front' | 'Back'): string;
   view(view: View): void;
-  turnBezel?(): void;
+  turn?(): void;
   setNight?(on: boolean): void;
 };
 
@@ -44,11 +51,14 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
     const {jerseyScene} = await import('./jerseyScene.ts');
     return jerseyScene(canvas,signal,run);
   }
-  const create = key === 'coins'
-    ? (await import('./coinScene.ts')).coinScene
-    : (await import('./watchScene.ts')).watchScene;
+  if (key === 'coins') {
+    const {coinScene} = await import('./coinScene.ts');
+    signal.throwIfAborted();
+    return coinScene(canvas);
+  }
+  const {watchScene} = await import('./watchScene.ts');
   signal.throwIfAborted();
-  return create(canvas);
+  return watchScene(canvas,royal);
 }
 
 /** Development catalogue and still export. No inventory or player connection. */
@@ -180,6 +190,10 @@ export default function VaultArt() {
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
           <p>5 × 200 g &ensp;·&ensp; 999.9 fine gold &ensp;·&ensp; Reeded edge</p>
+        </> : royal ? <>
+          <div class="va-label va-maker">Baudemars</div>
+          <h1>Royal <em>Flush</em></h1>
+          <p>41 mm &ensp;·&ensp; Stainless steel &ensp;·&ensp; Midnight blue</p>
         </> : <>
           <div class="va-label va-maker">Bolex</div>
           <h1>Deepwater <em>300</em></h1>
@@ -188,7 +202,7 @@ export default function VaultArt() {
         <dl>
           <div><dt>Vault value</dt><dd>{price} <small>chips</small></dd></div>
           <div><dt>Numbered edition</dt><dd>
-            {!interactive ? 'Run of '+run : key !== 'watch' ? (
+            {!interactive ? 'Run of '+run : !watch ? (
               <select aria-label={'Inspect '+(card ? 'card' : key === 'coins' ? 'coin' : key)+' edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
                 {Array.from({length:run}, (_,i) =>
                   <option key={i} value={i+1}>No. {String(i+1).padStart(2,'0')} of {run}</option>
@@ -199,11 +213,12 @@ export default function VaultArt() {
             )}
           </dd></div>
         </dl>
-        {interactive && key === 'watch' && <div class="va-tools">
+        {interactive && watch && <div class="va-tools">
           <button onClick={() => {
-            if (view !== 'Classic' && view !== 'Dial') inspect('Dial');
-            scene.current?.turnBezel?.();
-          }}><RotateCcw size={17}/> Turn bezel</button>
+            if (royal) inspect('Caseback');
+            else if (view !== 'Classic' && view !== 'Dial') inspect('Dial');
+            scene.current?.turn?.();
+          }}><RotateCcw size={17}/>{royal ? 'Spin rotor' : 'Turn bezel'}</button>
           <button aria-pressed={night} onClick={() => {
             if (!night && view !== 'Classic' && view !== 'Dial') inspect('Dial');
             setNight(!night);

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { deepwater } from './deepwater.ts';
+import { royalFlush } from './royalFlush.ts';
 
 import { createStudio } from './studio.ts';
 
@@ -12,14 +13,15 @@ const poses = {
 export type View = keyof typeof poses;
 type Pose = typeof poses[View];
 
-export function watchScene(canvas: HTMLCanvasElement) {
-  const watch = deepwater();
+export function watchScene(canvas: HTMLCanvasElement, royal = false) {
+  const watch = royal ? royalFlush() : deepwater();
+  const wheel = 'rotor' in watch ? watch.rotor : watch.bezel;
   const studio = createStudio(canvas, watch.root);
   const { scene, key } = studio;
   let night = false;
   const current = {...poses.Classic};
   const target = {...current};
-  let bezel = 0;
+  let targetAngle = 0;
   const pivot = new T.Vector3();
 
   function draw(pose: Pose, time: Date, angle: number, dark: boolean) {
@@ -30,7 +32,7 @@ export function watchScene(canvas: HTMLCanvasElement) {
     watch.root.position.copy(pivot.set(0,0,offset).applyQuaternion(watch.root.quaternion));
     watch.root.position.z -= offset;
     watch.openBracelet(open);
-    watch.bezel.rotation.z = angle;
+    wheel.rotation.z = angle;
     watch.setTime(time);
     watch.setNight(dark);
     scene.environmentIntensity = dark ? .018 : .52;
@@ -42,15 +44,19 @@ export function watchScene(canvas: HTMLCanvasElement) {
   function animate(now: number) {
     frame = requestAnimationFrame(animate);
     // The seconds hand sweeps eight times per second, like a 4 Hz movement.
-    const moving = (Object.keys(current) as (keyof Pose)[]).some(k => target[k] !== current[k]) || bezel !== watch.bezel.rotation.z;
+    const moving = (Object.keys(current) as (keyof Pose)[]).some(k => target[k] !== current[k]) || targetAngle !== wheel.rotation.z;
     if (!moving && now-last < 125) return;
     const t = Math.min(.065,(now-last)/1000);
     last = now;
-    function step(from: number, to: number) {
-      return Math.abs(from-to)<.0001 ? to : T.MathUtils.damp(from,to,10,t);
+    function step(from: number, to: number, speed = 10) {
+      return Math.abs(from-to)<.0001 ? to : T.MathUtils.damp(from,to,speed,t);
     }
     for (const k of Object.keys(current) as (keyof Pose)[]) current[k] = step(current[k],target[k]);
-    draw(current,new Date(),step(watch.bezel.rotation.z,bezel),night);
+    // Wait until the caseback faces the viewer before starting the rotor.
+    const angle = wheel.rotation.z;
+    const waiting = royal && target.open === 1 && current.open < .95;
+    const next = step(angle,targetAngle,royal ? 3.8 : 10);
+    draw(current,new Date(),waiting ? angle : next,night);
   }
   animate(performance.now());
 
@@ -64,12 +70,12 @@ export function watchScene(canvas: HTMLCanvasElement) {
       target.yaw += dx;
       target.pitch = T.MathUtils.clamp(target.pitch+dy,-1.4,1.4);
     },
-    turnBezel() { bezel += Math.PI/6; },
+    turn() { targetAngle += royal ? 2*Math.PI : Math.PI/6; },
     setNight(on: boolean) { night = on; },
     setEdition: watch.setEdition,
     // Reproducible catalogue photograph, independent of the current inspection view.
     photograph() {
-      const {z} = watch.bezel.rotation;
+      const {z} = wheel.rotation;
       return studio.photograph(
         () => draw(poses.Classic,new Date(2026,0,8,10,9,32),0,false),
         () => draw(current,new Date(),z,night),
