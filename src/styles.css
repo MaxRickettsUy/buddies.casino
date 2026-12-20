@@ -10033,27 +10033,12 @@ button.c-ring {
 .objective-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.objective-tier {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.objective.tier-medium .objective-tier {
-  color: var(--brass);
-}
-
-.objective.tier-hard .objective-tier {
-  color: var(--brass-hi);
+  align-items: baseline;
+  gap: 12px;
 }
 
 .objective-reward {
+  flex: none;
   font-family: var(--serif);
   font-weight: 600;
   font-size: 17px;

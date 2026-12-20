@@ -1,5 +1,5 @@
 import { useEffect } from 'preact/hooks';
-import type { ObjectiveView, ObjectivesView, Tier } from '../../shared/objectives.ts';
+import type { ObjectiveView, ObjectivesView } from '../../shared/objectives.ts';
 import { money } from '../format.ts';
 import { type ObjectiveNote, useObjectives } from '../net.ts';
 
@@ -9,17 +9,14 @@ import { type ObjectiveNote, useObjectives } from '../net.ts';
  * never pop up on their own.
  */
 
-const TIER_NAMES: Record<Tier, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-
 function Row({ o }: { o: ObjectiveView }) {
   const share = Math.min(1, o.progress / o.target);
   return (
-    <li class={`objective tier-${o.tier}${o.done ? ' done' : ''}`}>
+    <li class={`objective${o.done ? ' done' : ''}`}>
       <div class="objective-head">
-        <span class="objective-tier">{TIER_NAMES[o.tier]}</span>
+        <p class="objective-label">{o.label}</p>
         <span class="objective-reward">{o.done ? 'Done' : money(o.reward)}</span>
       </div>
-      <p class="objective-label">{o.label}</p>
       {o.target > 1 || !o.done ? (
         <div class="objective-progress">
           <span class="objective-bar" role="progressbar" aria-valuemin={0} aria-valuemax={o.target} aria-valuenow={o.progress} aria-label={o.label}>
