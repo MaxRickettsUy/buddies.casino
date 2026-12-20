@@ -20,6 +20,7 @@ const EMOJI_KEY = 'holecard.emoji';
  */
 const WELCOMED_KEY = 'holecard.welcomed.1';
 const SECRETS_KEY = 'holecard.secretsShown.1';
+const MORE_BETS_KEY = 'holecard.moreBetsShown.1';
 /** Set when you log out, so the next first-visit card opens on logging back in. */
 const LOGGED_OUT_KEY = 'holecard.loggedOut';
 
@@ -90,6 +91,9 @@ export const markWelcomed = () => void store(WELCOMED_KEY, '1');
 /** Whether this browser has been told about the secret tables; and marking that it has. */
 export const secretsShown = () => store(SECRETS_KEY) === '1';
 export const markSecretsShown = () => void store(SECRETS_KEY, '1');
+/** Whether this browser has been shown craps' More bets button (on a phone); and marking that it has. */
+export const moreBetsShown = () => store(MORE_BETS_KEY) === '1';
+export const markMoreBetsShown = () => void store(MORE_BETS_KEY, '1');
 /** Whether someone logged out on this browser (and hasn't signed up or logged in since). */
 export const loggedOut = () => store(LOGGED_OUT_KEY) === '1';
 /** Keep a name (from the profile page) for the next time you sit down. */
@@ -274,7 +278,7 @@ export function adoptAccount(accountToken: string, name: string) {
 export function logOut() {
   lastObjectives = null;
   // The introductions too, so a new account here gets the welcome and the secret tables.
-  for (const key of [TOKEN_KEY, NAME_KEY, TABLE_KEY, WELCOMED_KEY, SECRETS_KEY]) forget(key);
+  for (const key of [TOKEN_KEY, NAME_KEY, TABLE_KEY, WELCOMED_KEY, SECRETS_KEY, MORE_BETS_KEY]) forget(key);
   store(LOGGED_OUT_KEY, '1');
 }
 /** This browser's player token, for the leaderboard page to find your row. */

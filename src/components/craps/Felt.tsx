@@ -1,5 +1,7 @@
+import { ChevronUp, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BETS, type Bets, HARDWAYS, POINTS, type Point, edgeLabel, oddsStep, paysLabel } from '../../../shared/craps.ts';
+import { markMoreBetsShown, moreBetsShown } from '../../net.ts';
 import type { SeatBets } from '../roulette/Layout.tsx';
 import { Die } from './Dice.tsx';
 
@@ -7,8 +9,8 @@ import { Die } from './Dice.tsx';
  * The craps felt (docs/craps-plan.md, 5.7): one end of a real table. Across the top the six point
  * boxes, where Place bets go, Come and Don't Come bets travel and the puck marks the point; then
  * Don't Come and Come, the Field, Don't Pass and the Pass Line, each line bet with its odds beside
- * it. The proposition box (Hardways and one-roll bets) opens as a drawer on a phone and sits beside
- * the felt on a wide screen.
+ * it. The proposition box (Hardways and one-roll bets) sits beside the felt on a wide screen; on a
+ * phone it's a drawer, opened by More bets, which a popover points out the first time you sit down.
  *
  * Each place a finger can go is a target, named by the bet a chip there makes (`place6`,
  * `odds-pass`). A point box's strips are the odds behind your Come or Don't Come bet on its
@@ -103,6 +105,12 @@ export function Felt({
   const felt = useRef<HTMLDivElement>(null);
   const [pressed, setPressed] = useState<{ target: string; x: number; y: number } | null>(null);
   const [propsOpen, setPropsOpen] = useState(false);
+  const [intro, setIntro] = useState(() => !moreBetsShown());
+  const introUp = intro && !wide;
+  const introDone = () => {
+    markMoreBetsShown();
+    setIntro(false);
+  };
   const finger = useRef<number | null>(null);
   const fingers = useRef(new Set<number>());
   const called = useRef(false);
@@ -119,6 +127,18 @@ export function Felt({
     el.addEventListener('touchend', end, { passive: false });
     return () => el.removeEventListener('touchend', end);
   }, []);
+
+  // A tap anywhere else at the table puts the popover away (and still does what it does). Taps on a
+  // card over the table, such as the welcome, don't count: it hasn't been seen yet.
+  useEffect(() => {
+    if (!introUp) return;
+    const tap = (e: PointerEvent) => {
+      const el = e.target as Element;
+      if (el.closest('main') && !el.closest('.cp-intro')) introDone();
+    };
+    document.addEventListener('pointerdown', tap);
+    return () => document.removeEventListener('pointerdown', tap);
+  }, [introUp]);
 
   const targetAt = (e: PointerEvent) => {
     const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-bet]');
@@ -155,7 +175,7 @@ export function Felt({
                 <Die face={n / 2} size={15} />
               </span>
               <span class="cp-prop-pays">
-                Hard {n} pays {paysLabel(`hard${n}`)}
+                <span class="cp-prop-who">Hard {n}</span> <span class="cp-prop-verb">pays</span> {paysLabel(`hard${n}`)}
               </span>
             </>,
           ),
@@ -163,13 +183,15 @@ export function Felt({
       </div>
       <p class="cp-props-head">One roll</p>
       <div class="cp-oneroll">
-        {/* Two to a row, so the whole box fits a phone's drawer. */}
+        {/* Two to a row beside the felt, and four in a phone's drawer, so it all shows at once. */}
         {spot(
           'any7',
           'cp-prop',
           <>
             <span class="cp-prop-name">Any 7</span>
-            <span class="cp-prop-pays">pays {paysLabel('any7')}</span>
+            <span class="cp-prop-pays">
+              <span class="cp-prop-verb">pays</span> {paysLabel('any7')}
+            </span>
           </>,
         )}
         {spot(
@@ -177,7 +199,9 @@ export function Felt({
           'cp-prop',
           <>
             <span class="cp-prop-name">Any craps</span>
-            <span class="cp-prop-pays">pays {paysLabel('anycraps')}</span>
+            <span class="cp-prop-pays">
+              <span class="cp-prop-verb">pays</span> {paysLabel('anycraps')}
+            </span>
           </>,
         )}
         {(
@@ -197,7 +221,7 @@ export function Felt({
                 <Die face={b} size={15} />
               </span>
               <span class="cp-prop-pays">
-                {BETS.get(id)!.label} pays {paysLabel(id)}
+                <span class="cp-prop-who">{BETS.get(id)!.label}</span> <span class="cp-prop-verb">pays</span> {paysLabel(id)}
               </span>
             </>,
           ),
@@ -322,14 +346,33 @@ export function Felt({
           {spot('pass', 'cp-pass', <span class="cp-label big">Pass Line</span>)}
           {spot('odds-pass', `cp-odds${point ? '' : ' idle'}`, <span class="cp-label tiny">Odds</span>)}
         </div>
-        {/* Under the felt: quick chat, the Props drawer (on a phone) and the rules, reactions. */}
+        {/* Under the felt: quick chat, More bets (on a phone) and the rules, reactions. */}
         <div class="cp-corners">
           <div class="rl-corner-slot cp-corner cp-corner-start">{corners?.[0]}</div>
           <div class="cp-felt-buttons">
             {!wide && (
-              <button type="button" class={`cp-props-tab${propsOpen ? ' open' : ''}`} onClick={() => setPropsOpen(!propsOpen)} aria-expanded={propsOpen}>
-                {propsOpen ? 'Close props' : 'Props'}
+              <button type="button" class={`cp-props-tab more${propsOpen ? ' open' : ''}`} onClick={() => setPropsOpen(!propsOpen)} aria-expanded={propsOpen}>
+                {propsOpen ? 'Close' : 'More bets'}
+                <ChevronUp size={15} aria-hidden="true" />
               </button>
+            )}
+            {introUp && !propsOpen && (
+              <div class="cp-intro" role="note">
+                <button
+                  type="button"
+                  class="cp-intro-open"
+                  onClick={() => {
+                    introDone();
+                    setPropsOpen(true);
+                  }}
+                >
+                  <strong>12 more bets in here</strong>
+                  <span>Hardways, Yo, the Horn and other one-roll bets.</span>
+                </button>
+                <button type="button" class="cp-intro-close" aria-label="Got it" onClick={introDone}>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
             )}
             {onRules && (
               <button type="button" class="cp-props-tab" onClick={onRules}>

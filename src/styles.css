@@ -8349,7 +8349,7 @@ button.c-ring {
   outline-offset: 1px;
 }
 
-/* Under the felt: quick chat, the Props tab, reactions. */
+/* Under the felt: quick chat, More bets, reactions. */
 .cp-corners {
   position: relative;
   z-index: 8;
@@ -8382,9 +8382,84 @@ button.c-ring {
   cursor: pointer;
 }
 
+/* More bets: brighter than the rest of the felt's furniture, since half the table's bets are in it. */
+.cp-props-tab.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 16px 12px;
+  border-color: var(--brass-hi);
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  white-space: nowrap;
+}
+
 .cp-props-tab.open {
   background: var(--brass);
   color: var(--ink);
+}
+
+.cp-props-tab.open svg {
+  transform: rotate(180deg);
+}
+
+/* The first time you sit down on a phone: what More bets holds, pointing at it. It waits a moment,
+   so the table is seen first (and a wide screen, which has no drawer, never shows it). */
+.cp-intro {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  display: flex;
+  align-items: flex-start;
+  width: min(264px, 100%);
+  border-radius: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.8);
+  transform: translateX(-50%);
+  animation: fade-in 0.25s ease 0.6s both;
+}
+
+.cp-intro::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.cp-intro button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cp-intro-open {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  padding: 10px 0 11px 14px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.cp-intro-open strong {
+  font-size: 14.5px;
+}
+
+.cp-intro-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
 }
 
 /* The proposition box: beside the felt on a wide screen; a drawer over it on a phone. */
@@ -8420,6 +8495,11 @@ button.c-ring {
   flex-direction: column;
   gap: 6px;
   height: 100%;
+}
+
+/* In the drawer, four bets to a row with the name over what it pays, so all twelve show at once. */
+.cp-props-wrap.drawer {
+  container-type: size;
 }
 
 .cp-props-head {
@@ -8478,8 +8558,54 @@ button.c-ring {
   left: 84%;
 }
 
-/* What you're pressing, named above your thumb (the roulette peek, a little wider). */
+.drawer .cp-hardways,
+.drawer .cp-oneroll {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.drawer .cp-hardways {
+  flex: 1;
+}
+
+.drawer .cp-prop-pays {
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.drawer .cp-prop-who {
+  display: block;
+  color: var(--ivory);
+}
+
+.drawer .cp-prop-verb {
+  display: none;
+}
+
+.drawer .cp-prop-name {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.drawer .cp-prop > .cp-chips {
+  left: 82%;
+  top: 24%;
+}
+
+/* A short phone's drawer: the names say enough without the dice and headings. */
+@container (max-height: 200px) {
+  .cp-props-head,
+  .cp-prop-dice {
+    display: none;
+  }
+  .cp-prop {
+    min-height: 40px;
+    gap: 1px;
+  }
+}
+
+/* What you're pressing, named above your thumb (the roulette peek, a little wider), over the drawer too. */
 .cp-peek {
+  z-index: 9;
   max-width: 280px;
   white-space: normal;
   text-align: center;

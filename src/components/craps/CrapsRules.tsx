@@ -110,22 +110,22 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
 
               <dt>Hardways</dt>
               <dd>
-                A number thrown as a pair, like 3 and 3 for a hard 6. You win if the pair comes before a 7 or before the same number thrown another way. Hard 6 or 8 pays {pays('hard6')}. Hard 4 or 10 pays {pays('hard4')}. Hardways are off during the come-out roll. Find them under Props.
+                A number thrown as a pair, like 3 and 3 for a hard 6. You win if the pair comes before a 7 or before the same number thrown another way. Hard 6 or 8 pays {pays('hard6')}. Hard 4 or 10 pays {pays('hard4')}. Hardways are off during the come-out roll. On a phone, find them under More bets.
               </dd>
 
               <dt>One-roll bets</dt>
               <dd>
-                Bets on the next throw only. Any 7 pays {pays('any7')}. Any craps, meaning a 2, 3 or 12, pays {pays('anycraps')}. A bet on 2 alone, or on 12 alone, pays {pays('aces')}. A bet on 3 alone, or on 11 alone, pays {pays('yo')}. Find them under Props.
+                Bets on the next throw only. Any 7 pays {pays('any7')}. Any craps, meaning a 2, 3 or 12, pays {pays('anycraps')}. A bet on 2 alone, or on 12 alone, pays {pays('aces')}. A bet on 3 alone, or on 11 alone, pays {pays('yo')}. On a phone, find them under More bets.
               </dd>
 
               <dt>Horn</dt>
               <dd>
-                One bet split equally across 2, 3, 11 and 12, so it goes up in $4 steps. Only the part on the number thrown wins, and the other three parts lose. On the whole bet, a 2 or 12 pays 27 to 4, and a 3 or 11 pays 3 to 1. Find it under Props.
+                One bet split equally across 2, 3, 11 and 12, so it goes up in $4 steps. Only the part on the number thrown wins, and the other three parts lose. On the whole bet, a 2 or 12 pays 27 to 4, and a 3 or 11 pays 3 to 1. On a phone, find it under More bets.
               </dd>
 
               <dt>C and E</dt>
               <dd>
-                One bet split in half: half on any craps (2, 3 or 12) and half on 11, so it goes up in $2 steps. On the whole bet, craps pays 3 to 1 and 11 pays 7 to 1. Find it under Props.
+                One bet split in half: half on any craps (2, 3 or 12) and half on 11, so it goes up in $2 steps. On the whole bet, craps pays 3 to 1 and 11 pays 7 to 1. On a phone, find it under More bets.
               </dd>
             </dl>
           </section>
