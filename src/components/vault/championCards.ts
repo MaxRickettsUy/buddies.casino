@@ -2,7 +2,7 @@ import buck from './buck.jpg';
 import chuggo from './chuggo.jpg';
 
 const series = {
-  year: '2021', run: 15, price: '$50,000', editionView: 'Grade',
+  run: 15, price: '$50,000', editionView: 'Grade',
   views: ['Front','Holo','Art','Grade','Back'],
 } as const;
 
@@ -10,13 +10,13 @@ const series = {
 // of the order in which the champions enter the Vault.
 export const championCards = {
   card: {
-    ...series, name: 'Chuggo', file: 'chuggo', roster: '007', art: chuggo,
+    ...series, name: 'Chuggo', file: 'chuggo', year: '2021', roster: '007', art: chuggo,
     alt: 'Chuggo sits beside his unicycle, resting an arm on a planted shovel as rain falls over a distant circus',
     // Keep the wheel hub just beyond the left edge.
     placement: [-1,-56,980,1372],
   },
   buck: {
-    ...series, name: 'Buck', file: 'buck', roster: '004', art: buck,
+    ...series, name: 'Buck', file: 'buck', year: '2018', roster: '004', art: buck,
     alt: 'Buck carries a shovel across his shoulder in a golden field, the horizon reflected in his sunglasses',
     placement: [21,-25,958,1341],
   },

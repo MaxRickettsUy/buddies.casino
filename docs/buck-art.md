@@ -1,6 +1,6 @@
-# Buck • 2021 First edition
+# Buck • 2018 First edition
 
-Buck is fourth in the 20-character roster in `shoveltoss-game/index.html` and belongs to its champion list. His card number is 004/020. The 88 on his cutoff shirt comes from his racing print. Each of the 15 preview copies has its own slab serial, from VG-21004-01 to VG-21004-15.
+Buck is fourth in the 20-character roster in `shoveltoss-game/index.html` and belongs to its champion list. His card number is 004/020. The 88 on his cutoff shirt comes from his racing print. Each of the 15 preview copies has its own slab serial, from VG-18004-01 to VG-18004-15.
 
 The built-in ImageGen tool used `shoveltoss-game/assets/character/buck/hero.png` as the character reference and [Chuggo’s illustration](../src/components/vault/chuggo.jpg) as the style reference. Buck carries his shovel with the blade on the right beneath a bank of teal storm clouds. The brim of his straw hat cuts across his sunglasses, which reflect the pale light over the wheat field. The cards share the shovel emblem, foil, and grading design.
 
@@ -30,7 +30,7 @@ Preserve the man from the SECOND image in his field. Keep Buck's adult identity,
 
 Match Chuggo's airy softly graded dusk background and its very fine paper tooth. A broad QUIET sky of deep inky blue violet at the top fading through heather plum and muted coral to warm glowing apricot at the low horizon. It's a different evening in Buck's world. No rain. Only one or two very soft dusky cloud silhouettes. Keep his golden wheat field as a low simple band of amber shapes, sparse inked wheat in foreground, the same tiny distant water tower on the left. Minimal detail and lots of open color as in the clown artwork. No clown, no makeup, no circus, no unicycle, no other figures. No border, title, type or card effects. Only the art.
 
-## Final illustration prompt
+## Storm portrait prompt
 
 The first reference is the ink study. The second is the original storm portrait.
 
@@ -43,3 +43,11 @@ Redraw the FIRST supplied card illustration of Buck with targeted changes to exp
 3. Completely CHANGE the first picture's colors. No pink, purple, plum, peach or orange sunset. Buck has his OWN distinct palette: cool graphite and desaturated storm blue, deep petrol teal, pale straw, weathered ochre and muted wheat gold. Natural tan skin in cool shadows, thin pale side-light from a break in the clouds. An imposing bank of rolling storm clouds fills most of the background sky like the second reference, rendered in broad stylized flat shapes and soft layers. A bright narrow band of pale yellow daylight at the low horizon over the windswept wheat field, small water tower in the distance. No lightning or rain, no special effects. Simple and moody.
 
 Retain the FIRST reference's exact illustrative line language: expressive tapered dark ink contours, deliberate flat gouache and cel shading in two to three values, slightly stylized features, simplified skin and folds, matte paper grain. No photorealism, no oil painting, no excessive details. A clean graphic image that reads at trading card size. Mid thigh framing with open sky at top left for name added later. Keep the entire hat within the frame. No written words anywhere, only the number 88 on the shirt.
+
+## Final framing prompt
+
+The reference is the storm portrait above.
+
+Reframe this exact supplied Buck trading card artwork into a somewhat wider, more environmental portrait. Keep it a full bleed vertical 5:7 painting. Zoom the camera OUT by about 28 percent to show more of his body and setting. Imagine extending this painting at the left, right and especially the bottom while leaving the original painted details and pose intact. We should now see both his knees and some of his lower legs in dark worn jeans, his firm wide stance among swaying golden wheat, with a few stalks in the foreground partly obscuring his shins at the bottom. Show enough field at the sides to make him feel grounded in the landscape. He should still be the clear, large focal subject at trading card size. Keep the top of his straw hat about 15% down from the top of the frame. Leave a clear margin of stormy sky either side of the shovel, which should now span only 70 to 74 percent of the canvas width. Strong slightly low angle, uncluttered composition. Retain open sky in upper left for lettering to come later. The distant tiny water tower stays on the low horizon left of him.
+
+This is a camera pullback only. Match the existing art exactly: Buck is the same adult man, same stern closed mouth with NO smile, dark stubble, shaggy mullet, same extra-wide woven straw hat with a very low brim physically obscuring the upper half of his dark aviator sunglasses. Same golden horizon reflected in the lenses. Same sleeveless black race shirt with large cream-edged red 88 and vintage race car graphic below, wallet chain, dark jeans. Same one straight shovel balanced across his shoulders behind the neck, one hand gripping the wooden handle on our LEFT, the broad scuffed spade blade on the RIGHT, other arm relaxed holding a silver can with one red stripe down by his thigh. Keep every detail, silhouette and gesture. Retain heavy layered dark teal storm clouds, narrow band of pale daylight, muted golden wheat and warm edge lighting. Same crisp dark hand-drawn ink contours, expressive cel-shaded shapes, gouache on soft printed paper texture. No change to palette, no new scenery or props. No borders, text, type, labels or special effects. Only the 88 printed on the shirt.
