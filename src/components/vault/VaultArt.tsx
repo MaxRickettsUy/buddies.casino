@@ -1,26 +1,48 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Download, Moon, RotateCcw, Rotate3D, Sun } from 'lucide-preact';
-import type { CoinView, coinScene } from './coinScene.ts';
-import type { View as WatchView, watchScene } from './watchScene.ts';
+import type { watchScene } from './watchScene.ts';
 import './vaultArt.css';
 
-type View = CoinView | WatchView;
-const coins = new URLSearchParams(location.search).get('item') === 'coins';
-const filename = coins ? 'bc-gold-coins.png' : 'deepwater-300.png';
+const catalogue = {
+  watch: {
+    name:'Deepwater 300', file:'deepwater-300', run:3, price:'$250,000', editionView:'Caseback',
+    alt:'BOLEX Deepwater 300 in stainless steel with a black dial',
+    views:['Classic','Dial','Profile','Caseback'],
+  },
+  coins: {
+    name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$100,000', editionView:'Reverse',
+    alt:'Five gold coins with raised BC initials',
+    views:['Set','Front','Edge','Reverse'],
+  },
+  card: {
+    name:'Chuggo', file:'chuggo', run:15, price:'$50,000', editionView:'Grade',
+    alt:'Chuggo sits beside his unicycle, resting an arm on a planted shovel as rain falls over a distant circus',
+    views:['Front','Holo','Art','Grade','Back'],
+  },
+} as const;
+const item = new URLSearchParams(location.search).get('item');
+const key = item === 'card' || item === 'coins' ? item : 'watch';
+const {name,file,run,views,editionView,price,alt} = catalogue[key];
+const filename = file + '.png';
 const still = '/art/vault/' + filename;
-const name = coins ? 'BC Gold Coins' : 'BOLEX Deepwater 300';
-const views: View[] = coins ? ['Set','Front','Edge','Reverse'] : ['Classic','Dial','Profile','Caseback'];
-const run = coins ? 10 : 3;
+type View = typeof views[number];
+type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
+  photograph(side?: 'Front' | 'Back'): string;
+  view(view: View): void;
+  turnBezel?(): void;
+  setNight?(on: boolean): void;
+};
 
-function loadScene() {
-  return coins
-    ? import('./coinScene.ts').then(m => m.coinScene)
-    : import('./watchScene.ts').then(m => m.watchScene);
-}
-
-type Scene = ReturnType<typeof watchScene | typeof coinScene>;
-function isWatch(scene: Scene | null): scene is ReturnType<typeof watchScene> {
-  return !!scene && 'turnBezel' in scene;
+async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Scene> {
+  if (key === 'card') {
+    const {cardScene} = await import('./cardScene.ts');
+    return cardScene(canvas,signal);
+  }
+  const create = key === 'coins'
+    ? (await import('./coinScene.ts')).coinScene
+    : (await import('./watchScene.ts')).watchScene;
+  signal.throwIfAborted();
+  return create(canvas);
 }
 
 /** Development catalogue and still export. No inventory or player connection. */
@@ -41,18 +63,19 @@ export default function VaultArt() {
     const element = canvas.current!;
     function lost() { setMode('unavailable'); }
     element.addEventListener('webglcontextlost',lost);
-    let cancelled = false;
-    loadScene().then(createScene => {
-      if (cancelled || !canvas.current) return;
-      scene.current = createScene(canvas.current);
+    const load = new AbortController();
+    loadScene(element,load.signal).then(model => {
+      if (load.signal.aborted) return model.dispose();
+      scene.current = model;
       setMode('ready');
     }).catch(error => {
+      if (load.signal.aborted) return;
       console.error(error);
-      if (!cancelled) setMode('unavailable');
+      setMode('unavailable');
     });
     return () => {
       element.removeEventListener('webglcontextlost',lost);
-      cancelled = true;
+      load.abort();
       scene.current?.dispose();
       scene.current = null;
     };
@@ -61,17 +84,15 @@ export default function VaultArt() {
   function inspect(next: View) {
     if (next === 'Caseback' || next === 'Profile') {
       setNight(false);
-      if (isWatch(scene.current)) scene.current.setNight(false);
+      scene.current?.setNight?.(false);
     }
     setView(next);
-    if (next === 'Set' || next === 'Front' || next === 'Edge' || next === 'Reverse') {
-      if (!isWatch(scene.current)) scene.current?.view(next);
-    } else if (isWatch(scene.current)) scene.current.view(next);
+    scene.current?.view(next);
   }
   function chooseEdition(n: number) {
     scene.current?.setEdition(n);
     setEdition(n);
-    inspect(coins ? 'Reverse' : 'Caseback');
+    inspect(editionView);
   }
   function rotate(x: number,y: number) {
     setView(null);
@@ -79,17 +100,20 @@ export default function VaultArt() {
   }
   function save() {
     const a = document.createElement('a');
-    a.download = filename;
-    a.href = scene.current?.photograph() ?? still;
+    const back = interactive && view === 'Back';
+    a.download = back ? file + '-back.png' : filename;
+    a.href = scene.current?.photograph(back ? 'Back' : 'Front') ?? still;
     a.click();
   }
 
-  return <main class={'vault-art' + (night && active ? ' undersea' : '')}>
+  return <main class={'vault-art va-' + key + (night && active ? ' undersea' : '')}>
     <header>
       <span class="wordmark small">buddies.casino</span>
       <nav aria-label="Vault collectibles">
-        <a href="/vault-art" aria-current={!coins ? 'page' : undefined}>Deepwater 300</a>
-        <a href="/vault-art?item=coins" aria-current={coins ? 'page' : undefined}>BC Gold Coins</a>
+        {Object.entries(catalogue).map(([id,product]) =>
+          <a key={id} href={id === 'watch' ? '/vault-art' : '/vault-art?item='+id}
+            aria-current={id === key ? 'page' : undefined}>{product.name}</a>
+        )}
       </nav>
       <button onClick={save} disabled={mode === 'loading'}><Download size={16}/> Save PNG</button>
     </header>
@@ -117,7 +141,7 @@ export default function VaultArt() {
               rotate(e.key==='ArrowRight' ? .2 : e.key==='ArrowLeft' ? -.2 : 0,
                 e.key==='ArrowDown' ? .2 : e.key==='ArrowUp' ? -.2 : 0);
             }}
-          /> : <img src={still} alt={coins ? 'Five gold coins with raised BC initials' : 'BOLEX Deepwater 300 in stainless steel with a black dial'} />}
+          /> : <img src={still} alt={alt} />}
           {mode === 'loading' && <span role="status">Loading {name}…</span>}
         </div>
         {interactive && <>
@@ -130,7 +154,11 @@ export default function VaultArt() {
         {mode === 'unavailable' && <span class="va-hint">Still view · 3D requires WebGL</span>}
       </section>
       <section class="va-details">
-        {coins ? <>
+        {key === 'card' ? <>
+          <div class="va-label va-maker">Shoveltoss</div>
+          <h1>Chuggo <em>Holo</em></h1>
+          <p>First edition &ensp;·&ensp; #007 / 020 &ensp;·&ensp; Gem Mint 10</p>
+        </> : key === 'coins' ? <>
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
           <p>5 × 200 g &ensp;·&ensp; 999.9 fine gold &ensp;·&ensp; Reeded edge</p>
@@ -140,10 +168,10 @@ export default function VaultArt() {
           <p>41 mm &ensp;·&ensp; 904L stainless steel &ensp;·&ensp; Black ceramic</p>
         </>}
         <dl>
-          <div><dt>Vault value</dt><dd>{coins ? '$100,000' : '$250,000'} <small>chips</small></dd></div>
+          <div><dt>Vault value</dt><dd>{price} <small>chips</small></dd></div>
           <div><dt>Numbered edition</dt><dd>
-            {!interactive ? 'Run of '+run : coins ? (
-              <select aria-label="Inspect coin edition" value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
+            {!interactive ? 'Run of '+run : key !== 'watch' ? (
+              <select aria-label={key === 'card' ? 'Inspect card edition' : 'Inspect coin edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
                 {Array.from({length:run}, (_,i) =>
                   <option key={i} value={i+1}>No. {String(i+1).padStart(2,'0')} of {run}</option>
                 )}
@@ -153,15 +181,15 @@ export default function VaultArt() {
             )}
           </dd></div>
         </dl>
-        {interactive && !coins && <div class="va-tools">
+        {interactive && key === 'watch' && <div class="va-tools">
           <button onClick={() => {
             if (view !== 'Classic' && view !== 'Dial') inspect('Dial');
-            if (isWatch(scene.current)) scene.current.turnBezel();
+            scene.current?.turnBezel?.();
           }}><RotateCcw size={17}/> Turn bezel</button>
           <button aria-pressed={night} onClick={() => {
             if (!night && view !== 'Classic' && view !== 'Dial') inspect('Dial');
             setNight(!night);
-            if (isWatch(scene.current)) scene.current.setNight(!night);
+            scene.current?.setNight?.(!night);
           }}>{night ? <Sun size={17}/> : <Moon size={17}/>}{night ? 'Daylight' : 'Night lume'}</button>
         </div>}
       </section>

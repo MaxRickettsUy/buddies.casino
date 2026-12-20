@@ -37,7 +37,7 @@ function environment() {
   return env;
 }
 
-// Both models use millimetres and the same lens, lighting and transparent still export.
+// All models use millimetres and the same lens, lighting and transparent still export.
 export function createStudio(canvas: HTMLCanvasElement, root: T.Group) {
   const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -63,9 +63,9 @@ export function createStudio(canvas: HTMLCanvasElement, root: T.Group) {
   return {
     scene, key,
     onResize(callback: () => void) { onResize = callback; },
-    render(span: number) {
+    render(span: number, minAspect = 1) {
       camera.aspect = width/height;
-      camera.fov = T.MathUtils.radToDeg(2*Math.atan(span / (430*Math.min(1,camera.aspect))));
+      camera.fov = T.MathUtils.radToDeg(2*Math.atan(span / (430*Math.min(1,camera.aspect/minAspect))));
       camera.updateProjectionMatrix();
       renderer.render(scene,camera);
     },
