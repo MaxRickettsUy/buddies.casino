@@ -15,6 +15,11 @@ const catalogue = {
     alt:'Baudemars Royal Flush in steel with an octagonal bezel and blue dial',
     views:['Classic','Dial','Profile','Caseback'],
   },
+  santos: {
+    name:'Santos', file:'bartier-santos', run:3, price:'$250,000', editionView:'Caseback',
+    alt:'Bartier Santos with a silver square dial, black Roman numerals and blued hands',
+    views:['Classic','Dial','Profile','Caseback'],
+  },
   coins: {
     name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$100,000', editionView:'Reverse',
     alt:'Five gold coins with raised BC initials',
@@ -28,9 +33,9 @@ const catalogue = {
   },
 } as const;
 const item = new URLSearchParams(location.search).get('item');
-const key = item === 'royal-flush' || item === 'card' || item === 'buck' || item === 'coins' || item === 'jersey' ? item : 'watch';
+const key = item && Object.hasOwn(catalogue,item) ? item as keyof typeof catalogue : 'watch';
 const royal = key === 'royal-flush';
-const watch = key === 'watch' || royal;
+const watch = key === 'watch' || royal || key === 'santos';
 const product = catalogue[key];
 const card = 'roster' in product ? product : null;
 const {name,file,run,views,editionView,price,alt} = product;
@@ -38,6 +43,7 @@ type View = typeof views[number];
 type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
   photograph(side?: 'Front' | 'Back'): string;
   view(view: View): void;
+  setTwoTone?(on: boolean): void;
   turn?(): void;
   setNight?(on: boolean): void;
 };
@@ -58,7 +64,7 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
   }
   const {watchScene} = await import('./watchScene.ts');
   signal.throwIfAborted();
-  return watchScene(canvas,royal);
+  return watchScene(canvas,key === 'santos' || royal ? key : 'watch');
 }
 
 /** Development catalogue and still export. No inventory or player connection. */
@@ -68,12 +74,13 @@ export default function VaultArt() {
   const drag = useRef<{x: number; y: number; id: number} | null>(null);
   const [mode,setMode] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'loading');
   const [view,setView] = useState<View | null>(views[0]);
+  const [twoTone,setTwoTone] = useState(false);
   const [night,setNight] = useState(false);
   const [edition,setEdition] = useState(1);
   const interactive = mode === 'ready';
   const active = interactive || mode === 'loading';
   const back = view === 'Back' && (interactive || key === 'jersey');
-  const filename = file + (back ? '-back.png' : '.png');
+  const filename = file + (back ? '-back' : twoTone ? '-two-tone' : '') + '.png';
   const still = '/art/vault/' + filename;
 
   useEffect(() => {
@@ -85,6 +92,7 @@ export default function VaultArt() {
     const load = new AbortController();
     loadScene(element,load.signal).then(model => {
       if (load.signal.aborted) return model.dispose();
+      model.setTwoTone?.(twoTone);
       scene.current = model;
       setMode('ready');
     }).catch(error => {
@@ -190,6 +198,10 @@ export default function VaultArt() {
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
           <p>5 × 200 g &ensp;·&ensp; 999.9 fine gold &ensp;·&ensp; Reeded edge</p>
+        </> : key === 'santos' ? <>
+          <div class="va-label va-maker">Bartier</div>
+          <h1><em>Santos</em></h1>
+          <p>35.1 mm &ensp;·&ensp; {twoTone ? 'Steel and gold' : 'Stainless steel'} &ensp;·&ensp; Silver opaline</p>
         </> : royal ? <>
           <div class="va-label va-maker">Baudemars</div>
           <h1>Royal <em>Flush</em></h1>
@@ -213,7 +225,15 @@ export default function VaultArt() {
             )}
           </dd></div>
         </dl>
-        {interactive && watch && <div class="va-tools">
+        {key === 'santos' && <div class="va-tools" role="group" aria-label="Finish">
+          {[false,true].map(gold =>
+            <button key={String(gold)} disabled={mode==='loading'} aria-pressed={twoTone===gold} onClick={() => {
+              scene.current?.setTwoTone?.(gold);
+              setTwoTone(gold);
+            }}>{gold ? 'Two-tone' : 'Steel'}</button>
+          )}
+        </div>}
+        {interactive && watch && key !== 'santos' && <div class="va-tools">
           <button onClick={() => {
             if (royal) inspect('Caseback');
             else if (view !== 'Classic' && view !== 'Dial') inspect('Dial');

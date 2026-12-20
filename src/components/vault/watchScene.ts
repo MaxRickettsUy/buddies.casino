@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { deepwater } from './deepwater.ts';
 import { royalFlush } from './royalFlush.ts';
-
+import { santos } from './santos.ts';
 import { createStudio } from './studio.ts';
 
 const poses = {
@@ -13,13 +13,17 @@ const poses = {
 export type View = keyof typeof poses;
 type Pose = typeof poses[View];
 
-export function watchScene(canvas: HTMLCanvasElement, royal = false) {
-  const watch = royal ? royalFlush() : deepwater();
-  const wheel = 'rotor' in watch ? watch.rotor : watch.bezel;
+export function watchScene(canvas: HTMLCanvasElement, model: 'watch' | 'royal-flush' | 'santos') {
+  const royal = model === 'royal-flush';
+  const watch = model === 'santos' ? santos() : royal ? royalFlush() : deepwater();
+  const wheel = 'rotor' in watch ? watch.rotor : 'bezel' in watch ? watch.bezel : null;
   const studio = createStudio(canvas, watch.root);
   const { scene, key } = studio;
   let night = false;
-  const current = {...poses.Classic};
+  const views = model === 'santos' ? {
+    ...poses, Dial: {...poses.Dial,span:46}, Caseback: {...poses.Caseback,span:46},
+  } : poses;
+  const current = {...views.Classic};
   const target = {...current};
   let targetAngle = 0;
   const pivot = new T.Vector3();
@@ -32,9 +36,9 @@ export function watchScene(canvas: HTMLCanvasElement, royal = false) {
     watch.root.position.copy(pivot.set(0,0,offset).applyQuaternion(watch.root.quaternion));
     watch.root.position.z -= offset;
     watch.openBracelet(open);
-    wheel.rotation.z = angle;
+    if (wheel) wheel.rotation.z = angle;
     watch.setTime(time);
-    watch.setNight(dark);
+    if ('setNight' in watch) watch.setNight(dark);
     scene.environmentIntensity = dark ? .018 : .52;
     key.intensity = dark ? .035 : .75;
     studio.render(span);
@@ -44,7 +48,7 @@ export function watchScene(canvas: HTMLCanvasElement, royal = false) {
   function animate(now: number) {
     frame = requestAnimationFrame(animate);
     // The seconds hand sweeps eight times per second, like a 4 Hz movement.
-    const moving = (Object.keys(current) as (keyof Pose)[]).some(k => target[k] !== current[k]) || targetAngle !== wheel.rotation.z;
+    const moving = (Object.keys(current) as (keyof Pose)[]).some(k => target[k] !== current[k]) || targetAngle !== (wheel?.rotation.z ?? 0);
     if (!moving && now-last < 125) return;
     const t = Math.min(.065,(now-last)/1000);
     last = now;
@@ -53,7 +57,7 @@ export function watchScene(canvas: HTMLCanvasElement, royal = false) {
     }
     for (const k of Object.keys(current) as (keyof Pose)[]) current[k] = step(current[k],target[k]);
     // Wait until the caseback faces the viewer before starting the rotor.
-    const angle = wheel.rotation.z;
+    const angle = wheel?.rotation.z ?? 0;
     const waiting = royal && target.open === 1 && current.open < .95;
     const next = step(angle,targetAngle,royal ? 3.8 : 10);
     draw(current,new Date(),waiting ? angle : next,night);
@@ -62,7 +66,7 @@ export function watchScene(canvas: HTMLCanvasElement, royal = false) {
 
   return {
     view(view: View) {
-      Object.assign(target,poses[view]);
+      Object.assign(target,views[view]);
       // Take the short way round, even after multiple turns by hand.
       current.yaw = target.yaw + Math.atan2(Math.sin(current.yaw-target.yaw),Math.cos(current.yaw-target.yaw));
     },
@@ -70,12 +74,13 @@ export function watchScene(canvas: HTMLCanvasElement, royal = false) {
       target.yaw += dx;
       target.pitch = T.MathUtils.clamp(target.pitch+dy,-1.4,1.4);
     },
-    turn() { targetAngle += royal ? 2*Math.PI : Math.PI/6; },
+    setTwoTone: 'setTwoTone' in watch ? watch.setTwoTone : undefined,
+    turn() { if (wheel) targetAngle += royal ? 2*Math.PI : Math.PI/6; },
     setNight(on: boolean) { night = on; },
     setEdition: watch.setEdition,
     // Reproducible catalogue photograph, independent of the current inspection view.
     photograph() {
-      const {z} = wheel.rotation;
+      const z = wheel?.rotation.z ?? 0;
       return studio.photograph(
         () => draw(poses.Classic,new Date(2026,0,8,10,9,32),0,false),
         () => draw(current,new Date(),z,night),

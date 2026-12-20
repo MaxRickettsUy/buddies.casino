@@ -83,8 +83,8 @@ export function articulatedBand(root: Parent, count: number, makeLink: (link: T.
   return (open: number) => chains.forEach(bend => bend(open));
 }
 
-export function movement(hour: T.Group, minute: T.Group, seconds: T.Group, calendar: T.MeshBasicMaterial,
-  datePrint: (day: number) => T.Texture) {
+export function movement(hour: T.Group, minute: T.Group, seconds: T.Group, calendar?: T.MeshBasicMaterial,
+  datePrint?: (day: number) => T.Texture) {
   let lastDay = 0;
   function setTime(time: Date) {
     const s = time.getSeconds()+time.getMilliseconds()/1000;
@@ -92,7 +92,7 @@ export function movement(hour: T.Group, minute: T.Group, seconds: T.Group, calen
     hour.rotation.z = -(time.getHours()%12+m/60)*tau/12;
     minute.rotation.z = -m*tau/60;
     seconds.rotation.z = -s*tau/60;
-    if (lastDay === time.getDate()) return;
+    if (!calendar || !datePrint || lastDay === time.getDate()) return;
     lastDay = time.getDate();
     calendar.map?.dispose();
     calendar.map = datePrint(lastDay);
