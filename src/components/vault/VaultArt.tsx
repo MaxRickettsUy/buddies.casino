@@ -16,14 +16,17 @@ const catalogue = {
     views:['Set','Front','Edge','Reverse'],
   },
   ...championCards,
+  jersey: {
+    name:'Assman', file:'assman-jersey', run:25, price:'$25,000', editionView:'Plate',
+    alt:'Assman’s signed royal blue No. 69 hockey jersey in a walnut frame',
+    views:['Front','Angle','Signature','Plate','Back'],
+  },
 } as const;
 const item = new URLSearchParams(location.search).get('item');
-const key = item === 'card' || item === 'buck' || item === 'coins' ? item : 'watch';
+const key = item === 'card' || item === 'buck' || item === 'coins' || item === 'jersey' ? item : 'watch';
 const product = catalogue[key];
 const card = 'roster' in product ? product : null;
 const {name,file,run,views,editionView,price,alt} = product;
-const filename = file + '.png';
-const still = '/art/vault/' + filename;
 type View = typeof views[number];
 type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
   photograph(side?: 'Front' | 'Back'): string;
@@ -36,6 +39,10 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
   if (card) {
     const {cardScene} = await import('./cardScene.ts');
     return cardScene(canvas,signal,card);
+  }
+  if (key === 'jersey') {
+    const {jerseyScene} = await import('./jerseyScene.ts');
+    return jerseyScene(canvas,signal,run);
   }
   const create = key === 'coins'
     ? (await import('./coinScene.ts')).coinScene
@@ -55,6 +62,9 @@ export default function VaultArt() {
   const [edition,setEdition] = useState(1);
   const interactive = mode === 'ready';
   const active = interactive || mode === 'loading';
+  const back = view === 'Back' && (interactive || key === 'jersey');
+  const filename = file + (back ? '-back.png' : '.png');
+  const still = '/art/vault/' + filename;
 
   useEffect(() => {
     document.title = name + ' · The Vault | buddies.casino';
@@ -99,8 +109,7 @@ export default function VaultArt() {
   }
   function save() {
     const a = document.createElement('a');
-    const back = interactive && view === 'Back';
-    a.download = back ? file + '-back.png' : filename;
+    a.download = filename;
     a.href = scene.current?.photograph(back ? 'Back' : 'Front') ?? still;
     a.click();
   }
@@ -140,7 +149,7 @@ export default function VaultArt() {
               rotate(e.key==='ArrowRight' ? .2 : e.key==='ArrowLeft' ? -.2 : 0,
                 e.key==='ArrowDown' ? .2 : e.key==='ArrowUp' ? -.2 : 0);
             }}
-          /> : <img src={still} alt={alt} />}
+          /> : <img src={still} alt={back ? 'ASSMAN above number 69 on the back of the blue hockey jersey' : alt} />}
           {mode === 'loading' && <span role="status">Loading {name}…</span>}
         </div>
         {interactive && <>
@@ -149,7 +158,13 @@ export default function VaultArt() {
             {views.map(v => <button key={v} aria-pressed={view===v} onClick={() => inspect(v)}>{v}</button>)}
           </div>
         </>}
-        {mode === 'still' && <button onClick={() => setMode('loading')}>View in 3D</button>}
+        {!active && key === 'jersey' && <button onClick={() => setView(back ? 'Front' : 'Back')}>
+          {back ? 'Show front' : 'Show back'}
+        </button>}
+        {mode === 'still' && <button onClick={() => {
+          setView(views[0]);
+          setMode('loading');
+        }}>View in 3D</button>}
         {mode === 'unavailable' && <span class="va-hint">Still view · 3D requires WebGL</span>}
       </section>
       <section class="va-details">
@@ -157,6 +172,10 @@ export default function VaultArt() {
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>{name} <em>Holo</em></h1>
           <p>First edition &ensp;·&ensp; #{card.roster} / 020 &ensp;·&ensp; Gem Mint 10</p>
+        </> : key === 'jersey' ? <>
+          <div class="va-label va-maker">Shoveltoss</div>
+          <h1>Assman’s <em>Hockey Jersey</em></h1>
+          <p>No. 69 &ensp;·&ensp; Signed in black ink &ensp;·&ensp; Walnut frame</p>
         </> : key === 'coins' ? <>
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
@@ -170,7 +189,7 @@ export default function VaultArt() {
           <div><dt>Vault value</dt><dd>{price} <small>chips</small></dd></div>
           <div><dt>Numbered edition</dt><dd>
             {!interactive ? 'Run of '+run : key !== 'watch' ? (
-              <select aria-label={card ? 'Inspect card edition' : 'Inspect coin edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
+              <select aria-label={'Inspect '+(card ? 'card' : key === 'coins' ? 'coin' : key)+' edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
                 {Array.from({length:run}, (_,i) =>
                   <option key={i} value={i+1}>No. {String(i+1).padStart(2,'0')} of {run}</option>
                 )}

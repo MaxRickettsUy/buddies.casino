@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { cardBack, cardFace, gradingLabel } from './cardPrint.ts';
-import { createStudio } from './studio.ts';
+import { inspectionScene } from './inspectionScene.ts';
 import type { ChampionCard } from './championCards.ts';
 import backUrl from './shoveltoss-back.jpg';
 
@@ -12,7 +12,6 @@ const poses = {
   Back: { yaw: -Math.PI, pitch: 0, span: 144, focus: 0 },
 };
 export type CardView = keyof typeof poses;
-type Pose = typeof poses[CardView];
 
 function rounded(w: number, h: number, r: number) {
   const path = new T.Shape();
@@ -142,57 +141,9 @@ export async function cardScene(canvas: HTMLCanvasElement, signal: AbortSignal, 
   const [front, back] = await Promise.all([loadArt(card.art), loadArt(backUrl)]);
   signal.throwIfAborted();
   const {root, tilt, setEdition} = slab(card, front, back);
-  const studio = createStudio(canvas,root);
-  studio.scene.environmentIntensity = .84;
-  const current = {...poses.Front};
-  const goal = {...current};
-  const axes = Object.keys(current) as (keyof Pose)[];
-  let frame = 0, last = 0;
-
-  function draw({yaw,pitch,span,focus}: Pose) {
-    root.rotation.set(pitch,yaw,0,'YXZ');
-    root.position.set(0,-focus,0).applyQuaternion(root.quaternion);
+  return inspectionScene(canvas,root,poses,setEdition,({yaw,pitch,span}) => {
     tilt.set(Math.sin(yaw),Math.sin(pitch));
     // Keep at least 76 mm across the frame while zooming into the label.
-    studio.render(span, Math.max(.65,76/span));
-  }
-  function wake() {
-    if (!frame) frame = requestAnimationFrame(animate);
-  }
-  function animate(now: number) {
-    frame = 0;
-    const dt = Math.min(.065,(now-last)/1000);
-    last = now;
-    for (const k of axes) {
-      current[k] = Math.abs(goal[k]-current[k]) < .0001 ? goal[k] : T.MathUtils.damp(current[k],goal[k],10,dt);
-    }
-    draw(current);
-    if (axes.some(k => current[k] !== goal[k])) wake();
-  }
-  studio.onResize(wake);
-  draw(current);
-  return {
-    view(view: CardView) {
-      Object.assign(goal,poses[view]);
-      const delta = current.yaw-goal.yaw;
-      current.yaw = goal.yaw + Math.atan2(Math.sin(delta),Math.cos(delta));
-      wake();
-    },
-    rotate(dx: number,dy: number) {
-      goal.yaw += dx;
-      goal.pitch = T.MathUtils.clamp(goal.pitch+dy,-1.15,1.15);
-      wake();
-    },
-    setEdition(n: number) {
-      setEdition(n);
-      wake();
-    },
-    photograph(side: 'Front' | 'Back' = 'Front') {
-      return studio.photograph(() => draw(poses[side]), () => draw(current));
-    },
-    dispose() {
-      cancelAnimationFrame(frame);
-      studio.dispose();
-    },
-  };
+    return Math.max(.65,76/span);
+  });
 }
