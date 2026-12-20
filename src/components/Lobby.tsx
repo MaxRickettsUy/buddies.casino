@@ -67,7 +67,7 @@ interface GameInfo {
   /** Its room's address: /blackjack, /poker. */
   path: string;
   name: string;
-  /** One line, for its door at the entrance. */
+  /** One line, for its row in the table menu's Games tab. */
   tagline: string;
   /** A little more, at the top of its room. */
   blurb: string;
@@ -660,7 +660,6 @@ function Entrance({
                     </span>
                   )}
                 </span>
-                <span class="door-tagline">{g.tagline}</span>
                 {/* What it costs, then who's playing on a line of its own (held open until the tables load, so the door doesn't grow). */}
                 <span class="door-meta">
                   {g.stakes}

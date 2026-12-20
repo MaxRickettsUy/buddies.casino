@@ -676,12 +676,6 @@ a.door:active {
   white-space: nowrap;
 }
 
-.door-tagline {
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-
 .door-meta {
   margin-top: 2px;
   font-size: 12.5px;
