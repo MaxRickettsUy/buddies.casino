@@ -14,13 +14,23 @@ const poses = {
 export type View = keyof typeof poses;
 type Pose = typeof poses[View];
 
+type WatchRig = {
+  root: T.Group;
+  openBracelet(open: number): void;
+  setTime(time: Date): void;
+  setEdition(n: number): void;
+  rotor?: T.Object3D;
+  bezel?: T.Object3D;
+  setNight?(on: boolean): void;
+};
+
 const watches = { watch: deepwater, 'royal-flush': royalFlush, santos, nautilus };
 export type WatchModel = keyof typeof watches;
 
 export function watchScene(canvas: HTMLCanvasElement, model: WatchModel) {
-  const watch = watches[model]();
-  const rotor = 'rotor' in watch;
-  const wheel = rotor ? watch.rotor : 'bezel' in watch ? watch.bezel : null;
+  const watch: WatchRig = watches[model]();
+  const rotor = Boolean(watch.rotor);
+  const wheel = watch.rotor ?? watch.bezel ?? null;
   const studio = createStudio(canvas, watch.root);
   const { scene, key } = studio;
   let night = false;
@@ -42,7 +52,7 @@ export function watchScene(canvas: HTMLCanvasElement, model: WatchModel) {
     watch.openBracelet(open);
     if (wheel) wheel.rotation.z = angle;
     watch.setTime(time);
-    if ('setNight' in watch) watch.setNight(dark);
+    watch.setNight?.(dark);
     scene.environmentIntensity = dark ? .018 : .52;
     key.intensity = dark ? .035 : .75;
     studio.render(span);
@@ -78,7 +88,6 @@ export function watchScene(canvas: HTMLCanvasElement, model: WatchModel) {
       target.yaw += dx;
       target.pitch = T.MathUtils.clamp(target.pitch+dy,-1.4,1.4);
     },
-    setTwoTone: 'setTwoTone' in watch ? watch.setTwoTone : undefined,
     turn() { if (wheel) targetAngle += rotor ? 2*Math.PI : Math.PI/6; },
     setNight(on: boolean) { night = on; },
     setEdition: watch.setEdition,

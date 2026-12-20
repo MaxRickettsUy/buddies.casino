@@ -6,6 +6,7 @@ import type { RouletteMove, RouletteView } from './roulette.ts';
 import type { ShovelMove, ShoveltossView } from './shoveltoss.ts';
 import type { BaccaratMove, BaccaratView } from './baccarat.ts';
 import type { SideBet, SideBets, SideResult } from './sidebets.ts';
+import type { LeaderVaultItem, OwnedVaultItem } from './vault.ts';
 
 // Wire protocol shared by the server and the browser. The server is the only
 // source of truth: it sends the whole public table state after every change.
@@ -303,6 +304,8 @@ export interface PlayerRecord {
   found: number;
   /** Daily objectives they've done, all time (shared/objectives.ts). */
   objectives: number;
+  /** Numbered Vault collectibles they own, shown in their profile showcase. */
+  vault: OwnedVaultItem[];
 }
 
 /** Your own profile panel: who you are, how you're doing, and the card backs you've collected. */
@@ -335,6 +338,8 @@ export interface LeaderRow {
   profit: number;
   hands: number;
   you: boolean;
+  /** Their priciest owned Vault item, if any (shown beside their row on the leaderboard). */
+  vaultItem: LeaderVaultItem | null;
 }
 
 /** Which standings: everything, or one game's (docs/casino-plan.md: overall plus a view per game). */

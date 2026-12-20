@@ -10,7 +10,7 @@ Players win a lot of play money and have nothing to spend it on. The Vault is a 
 |---|---|
 | What it is | **The Vault**, a shop of a few rare, very expensive items, each a numbered edition |
 | Where it lives | A door in the lobby (beside Leaderboard), opening onto its own page at `/vault`, like a game's room |
-| The first drop | Four items, from $2,500 to $25,000 (8.2) |
+| The first drop | Eight items, from $2,500 to $25,000 (8.2) |
 | Brands | **None.** Each item is inspired by a real thing, with names, marks and characters of our own |
 | Editions | Fewer of the pricier items: 25, 15, 10 and 3. Each copy carries its number, "No. 2 of 10" |
 | The leaderboard | An item counts at its full price in what you hold, so **buying doesn't change your profit** |
@@ -26,16 +26,14 @@ Players win a lot of play money and have nothing to spend it on. The Vault is a 
 |---|---|---|---|---|
 | **Signed jersey** | A framed, signed game jersey | $2,500 | 25 | Assman’s No. 69 hockey jersey from Shoveltoss, signed in black marker across the hem and mounted behind glass in a walnut frame with a numbered brass plate |
 | **Chuggo holo card** | A top-grade first edition trading card | $5,000 | 15 | [Chuggo](chuggo-art.md), Shoveltoss champion 007/020, on a full-art foil card in a clear slab with a numbered Vault Grading label reading GEM MINT 10 |
+| **Buck holo card** | A top-grade first edition trading card | $5,000 | 15 | [Buck](buck-art.md), Shoveltoss champion 004/020 (2018 First edition), on a full-art foil card in a clear slab with a numbered Vault Grading label reading GEM MINT 10 |
 | **BC Gold Coins** | A numbered set of bullion coins | $10,000 | 10 sets | Five 200 g coins in 999.9 fine gold. Each has raised BC initials, a reeded edge and the same set number on the reverse. Each set is one collectible. |
 | **BOLEX Deepwater 300** | A classic stainless steel dive watch | $25,000 | 3 | 41 mm brushed and polished 904L steel, black ceramic turning bezel, luminous markers, magnified date at 3, live hands, link bracelet and a numbered caseback |
+| **Baudemars Royal Flush** | An octagonal luxury steel sports watch | $25,000 | 3 | 41 mm steel case, fixed octagonal bezel with eight screws, blue textured dial, integrated bracelet and exhibition gold rotor |
+| **Bartier Santos** | A classic square steel dress watch | $25,000 | 3 | 35.1 mm curved stainless steel case with exposed bezel screws, silver opaline Roman dial, blued sword hands and a numbered caseback |
+| **Batek Bhilippe Nautilus** | A porthole luxury steel sports watch | $25,000 | 3 | 40 mm steel case with side hinges, ribbed blue dial, luminous hands, date at 3 and exhibition gold half-moon rotor |
 
 The prices sit where a good player can reach the jersey after a strong run or a week of daily objectives, and the top of the leaderboard reaches the watches. Every name, team, creature and mark is invented.
-
-The **Baudemars Royal Flush** is available at `/vault-art?item=royal-flush`. Its 41 mm steel case has a fixed octagonal bezel with eight screws, a blue textured dial and an integrated bracelet. **Spin rotor** turns the watch over to show the gold winding weight and the numbered rim. It uses the same three sample editions and $25,000 preview value as the Deepwater.
-
-The **Bartier Santos** is available in development and on staging at `/vault-art?item=santos`. Choose **Steel** or **Two-tone** to change the finish of the curved bezel, crown and bracelet screws. Both versions share the same three numbered backs and $25,000 preview value. **Save PNG** exports the selected finish as `bartier-santos.png` or `bartier-santos-two-tone.png`.
-
-The **Batek Bhilippe Nautilus** is available in development and on staging at `/vault-art?item=nautilus`. Its 40 mm steel case has side hinges, a blue ribbed dial, luminous hands and a date at three. **Spin rotor** reveals the gold half-moon winding weight and numbered caseback. The preview uses the same three editions and $25,000 value as the other watches. **Save PNG** exports `public/art/vault/batek-nautilus.png`.
 
 ## 8.3 Buying and selling
 

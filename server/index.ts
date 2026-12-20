@@ -12,6 +12,7 @@ import { BUYBACK_BELOW, BUYBACK_NAMES, BUYBACKS_PER_DAY } from '../shared/buybac
 import { Buybacks, buybacksLeft, noteBuyback } from './buyback.ts';
 import { creditWeekly, weeklyAvailable } from './weekly.ts';
 import { objectivesView, whenObjectiveDone } from './objectives.ts';
+import { buyVaultItem, sellVaultItem, vaultView } from './vault.ts';
 import { validTimeZone } from './npc.ts';
 import { giveGifts } from './gifts.ts';
 import { accountApi, cleanName, usernameProblem } from './accounts.ts';
@@ -479,6 +480,10 @@ function readJson(req: http.IncomingMessage, limit = 1024): Promise<unknown> {
  * - GET /api/weekly: { available, view? }, view being a game you've started and not collected.
  * - POST /api/weekly/start: starts this week's game (or returns the one you're playing), using up the week.
  * - POST /api/weekly/move, { move }: a move in it. POST /api/weekly/collect: { amount }, into your bankroll.
+ * And the Vault (server/vault.ts), by the token header:
+ * - GET /api/vault: the catalogue, remaining editions, owners and your spendable bankroll.
+ * - POST /api/vault/buy, { id }: buys the lowest free edition from your bankroll (not money in play).
+ * - POST /api/vault/sell, { id }: sells your copy back to the house for half its price.
  * And POST /api/profile, { name, emoji }: your username and icon, from the profile page. They're
  * saved to your wallet and shown straight away at any table you're sitting at; the name must be
  * free (server/accounts.ts), and the old one is released.
@@ -522,6 +527,33 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
     })
   )
     return;
+  if (path === '/api/vault' || path.startsWith('/api/vault/')) {
+    if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
+    if (req.method === 'GET' && path === '/api/vault') return reply(200, vaultView(wallets, token));
+    if (req.method !== 'POST' || (path !== '/api/vault/buy' && path !== '/api/vault/sell')) return reply(404, { error: 'Not found' });
+    if (!token) return reply(400, { error: 'Reload the page and try again.' });
+    void readJson(req)
+      .then((body) => {
+        const id = (body as { id?: unknown } | null)?.id;
+        try {
+          if (path === '/api/vault/buy') {
+            const { item, bankroll } = buyVaultItem(wallets, token, id, staked(token));
+            for (const r of rooms.values()) if (r.players.has(token)) broadcast(r);
+            scheduleSave();
+            return reply(200, { item, bankroll, vault: vaultView(wallets, token), profile: wallets.profile(token, staked(token)) });
+          }
+          const { item, proceeds, loss, bankroll } = sellVaultItem(wallets, token, id);
+          for (const r of rooms.values()) if (r.players.has(token)) broadcast(r);
+          scheduleSave();
+          return reply(200, { item, proceeds, loss, bankroll, vault: vaultView(wallets, token), profile: wallets.profile(token, staked(token)) });
+        } catch (e) {
+          if (isGameError(e)) return reply(400, { error: e.message });
+          throw e;
+        }
+      })
+      .catch((e) => failed(res, e));
+    return;
+  }
   if (path === '/api/weekly' || path.startsWith('/api/weekly/')) {
     if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
     // Only someone with a bankroll plays: a newcomer gets theirs when they first sit down.

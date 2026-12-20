@@ -1,8 +1,9 @@
 import buck from './buck.jpg';
 import chuggo from './chuggo.jpg';
+import { VAULT_BY_ID } from '../../../shared/vault.ts';
 
 const series = {
-  run: 15, price: '$5,000', editionView: 'Grade',
+  run: VAULT_BY_ID.chuggo.run, price: '$' + VAULT_BY_ID.chuggo.price.toLocaleString('en-US'), editionView: 'Grade',
   views: ['Front','Holo','Art','Grade','Back'],
 } as const;
 

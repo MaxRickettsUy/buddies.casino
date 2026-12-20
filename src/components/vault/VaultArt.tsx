@@ -2,38 +2,41 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Download, Moon, RotateCcw, Rotate3D, Sun } from 'lucide-preact';
 import type { WatchModel, watchScene } from './watchScene.ts';
 import { championCards } from './championCards.ts';
+import { VAULT_BY_ID } from '../../../shared/vault.ts';
 import './vaultArt.css';
+
+const formatPrice = (n: number) => '$' + n.toLocaleString('en-US');
 
 const catalogue = {
   watch: {
-    name:'Deepwater 300', file:'deepwater-300', run:3, price:'$25,000', editionView:'Caseback',
-    alt:'BOLEX Deepwater 300 in stainless steel with a black dial',
+    name:VAULT_BY_ID.deepwater.shortName, file:'deepwater-300', run:VAULT_BY_ID.deepwater.run, price:formatPrice(VAULT_BY_ID.deepwater.price), editionView:'Caseback',
+    alt:VAULT_BY_ID.deepwater.alt,
     views:['Classic','Dial','Profile','Caseback'],
   },
   'royal-flush': {
-    name:'Royal Flush', file:'royal-flush', run:3, price:'$25,000', editionView:'Caseback',
-    alt:'Baudemars Royal Flush in steel with an octagonal bezel and blue dial',
+    name:VAULT_BY_ID['royal-flush'].shortName, file:'royal-flush', run:VAULT_BY_ID['royal-flush'].run, price:formatPrice(VAULT_BY_ID['royal-flush'].price), editionView:'Caseback',
+    alt:VAULT_BY_ID['royal-flush'].alt,
     views:['Classic','Dial','Profile','Caseback'],
   },
   santos: {
-    name:'Santos', file:'bartier-santos', run:3, price:'$25,000', editionView:'Caseback',
-    alt:'Bartier Santos with a silver square dial, black Roman numerals and blued hands',
+    name:VAULT_BY_ID.santos.shortName, file:'bartier-santos', run:VAULT_BY_ID.santos.run, price:formatPrice(VAULT_BY_ID.santos.price), editionView:'Caseback',
+    alt:VAULT_BY_ID.santos.alt,
     views:['Classic','Dial','Profile','Caseback'],
   },
   nautilus: {
-    name:'Nautilus', file:'batek-nautilus', run:3, price:'$25,000', editionView:'Caseback',
-    alt:'Batek Bhilippe Nautilus with a ribbed blue dial, steel bracelet and porthole bezel',
+    name:VAULT_BY_ID.nautilus.shortName, file:'batek-nautilus', run:VAULT_BY_ID.nautilus.run, price:formatPrice(VAULT_BY_ID.nautilus.price), editionView:'Caseback',
+    alt:VAULT_BY_ID.nautilus.alt,
     views:['Classic','Dial','Profile','Caseback'],
   },
   coins: {
-    name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$10,000', editionView:'Reverse',
-    alt:'Five gold coins with raised BC initials',
+    name:VAULT_BY_ID.coins.shortName, file:'bc-gold-coins', run:VAULT_BY_ID.coins.run, price:formatPrice(VAULT_BY_ID.coins.price), editionView:'Reverse',
+    alt:VAULT_BY_ID.coins.alt,
     views:['Set','Front','Edge','Reverse'],
   },
   ...championCards,
   jersey: {
-    name:'Assman', file:'assman-jersey', run:25, price:'$2,500', editionView:'Plate',
-    alt:'Assman’s signed royal blue No. 69 hockey jersey in a walnut frame',
+    name:VAULT_BY_ID.jersey.shortName, file:'assman-jersey', run:VAULT_BY_ID.jersey.run, price:formatPrice(VAULT_BY_ID.jersey.price), editionView:'Plate',
+    alt:VAULT_BY_ID.jersey.alt,
     views:['Front','Angle','Signature','Plate','Back'],
   },
 } as const;
@@ -49,7 +52,6 @@ type View = typeof views[number];
 type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
   photograph(side?: 'Front' | 'Back'): string;
   view(view: View): void;
-  setTwoTone?(on: boolean): void;
   turn?(): void;
   setNight?(on: boolean): void;
 };
@@ -80,13 +82,12 @@ export default function VaultArt() {
   const drag = useRef<{x: number; y: number; id: number} | null>(null);
   const [mode,setMode] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'loading');
   const [view,setView] = useState<View | null>(views[0]);
-  const [twoTone,setTwoTone] = useState(false);
   const [night,setNight] = useState(false);
   const [edition,setEdition] = useState(1);
   const interactive = mode === 'ready';
   const active = interactive || mode === 'loading';
   const back = view === 'Back' && (interactive || key === 'jersey');
-  const filename = file + (back ? '-back' : twoTone ? '-two-tone' : '') + '.png';
+  const filename = file + (back ? '-back' : '') + '.png';
   const still = '/art/vault/' + filename;
 
   useEffect(() => {
@@ -98,7 +99,6 @@ export default function VaultArt() {
     const load = new AbortController();
     loadScene(element,load.signal).then(model => {
       if (load.signal.aborted) return model.dispose();
-      model.setTwoTone?.(twoTone);
       scene.current = model;
       setMode('ready');
     }).catch(error => {
@@ -207,7 +207,7 @@ export default function VaultArt() {
         </> : key === 'santos' ? <>
           <div class="va-label va-maker">Bartier</div>
           <h1><em>Santos</em></h1>
-          <p>35.1 mm &ensp;·&ensp; {twoTone ? 'Steel and gold' : 'Stainless steel'} &ensp;·&ensp; Silver opaline</p>
+          <p>35.1 mm &ensp;·&ensp; Stainless steel &ensp;·&ensp; Silver opaline</p>
         </> : key === 'nautilus' ? <>
           <div class="va-label va-maker">Batek Bhilippe</div>
           <h1><em>Nautilus</em></h1>
@@ -235,14 +235,6 @@ export default function VaultArt() {
             )}
           </dd></div>
         </dl>
-        {key === 'santos' && <div class="va-tools" role="group" aria-label="Finish">
-          {[false,true].map(gold =>
-            <button key={String(gold)} disabled={mode==='loading'} aria-pressed={twoTone===gold} onClick={() => {
-              scene.current?.setTwoTone?.(gold);
-              setTwoTone(gold);
-            }}>{gold ? 'Two-tone' : 'Steel'}</button>
-          )}
-        </div>}
         {interactive && watch && key !== 'santos' && <div class="va-tools">
           <button onClick={() => {
             if (rotor) inspect('Caseback');

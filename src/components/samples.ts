@@ -189,6 +189,7 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
     blackjackNet: 440 - 136 + 60 - 45 - 25 + 20,
     found: 2,
     objectives: 7,
+    vault: [],
     ...over,
   };
 }
@@ -215,6 +216,7 @@ export function sampleLeaderboard(game: LeaderGame = 'all', youRank = 2): Leader
     profit: Math.round(2400 / (i + 1) - 180),
     hands: 40 + ((i * 37) % 300),
     you: i + 1 === youRank,
+    vaultItem: null,
   }));
   return { game, top, you: top[youRank - 1] ?? null };
 }

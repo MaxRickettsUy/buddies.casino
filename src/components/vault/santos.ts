@@ -250,9 +250,5 @@ export function santos() {
       serial.map?.dispose();
       serial.map=engraving(n);
     },
-    setTwoTone(on: boolean) {
-      bezel.color.setHex(on ? 0xffc15a : 0xe1e6ee);
-      pins.color.copy(bezel.color);
-    },
   };
 }

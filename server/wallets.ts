@@ -6,6 +6,7 @@ import { FIND_REWARD } from '../shared/looks.ts';
 import { isThemeCode, lookOf } from './secrets.ts';
 import type { ObjectiveProgress } from './objectives.ts';
 import { GameError } from './table.ts';
+import { type OwnedVaultItem, VAULT_BY_ID, bestVaultItem, isVaultItemId, vaultValue } from '../shared/vault.ts';
 
 /**
  * A player's money, kept per browser token rather than per table, so the same bankroll follows
@@ -71,10 +72,14 @@ export interface Wallet {
   objectives?: ObjectiveProgress;
   /** Daily objectives done, all time. */
   objectivesDone?: number;
+  /** Numbered Vault collectibles owned by this wallet (shared/vault.ts). */
+  vault?: OwnedVaultItem[];
+  /** Cumulative chips lost selling Vault items back for half price, kept out of game nets. */
+  vaultLoss?: number;
 }
 
-/** Everything a wallet holds: its bankroll and its chips on tables. */
-export const holdings = (w: Wallet) => w.bankroll + (w.onTables ?? 0);
+/** Everything a wallet holds: its bankroll, chips on tables, and Vault items at full price. */
+export const holdings = (w: Wallet) => w.bankroll + (w.onTables ?? 0) + vaultValue(w.vault);
 
 /** Profit: everything held, less everything put in (the starting bankroll, rebuys and buybacks). */
 export const profitOf = (w: Wallet) => holdings(w) - moneyIn(w.stats);
@@ -175,6 +180,27 @@ export class Wallets {
       w.weeklyAt ??= old.dailyAt;
       delete old.dailyAt;
     }
+    // Keep only valid, non-duplicate Vault editions when restoring from a save.
+    if (w.vault) {
+      const seenItems = new Set<string>();
+      const taken = new Set<string>();
+      for (const other of this.map.values()) {
+        if (other.token === w.token || !other.vault?.length) continue;
+        for (const v of other.vault) taken.add(`${v.id}:${v.edition}`);
+      }
+      const clean = w.vault.filter((v) => {
+        if (!v || !isVaultItemId(v.id)) return false;
+        const item = VAULT_BY_ID[v.id];
+        if (!Number.isInteger(v.edition) || v.edition < 1 || v.edition > item.run) return false;
+        const key = `${v.id}:${v.edition}`;
+        if (seenItems.has(v.id) || taken.has(key)) return false;
+        seenItems.add(v.id);
+        taken.add(key);
+        return true;
+      });
+      if (clean.length > 0) w.vault = clean;
+      else delete w.vault;
+    }
     this.map.set(w.token, w);
     if (!w.username) return;
     const holder = this.names.get(nameKey(w.username));
@@ -227,6 +253,8 @@ export class Wallets {
       delete w.buybacks;
       delete w.games;
       delete w.slotBonus;
+      delete w.vault;
+      delete w.vaultLoss;
     }
     return true;
   }
@@ -240,7 +268,7 @@ export class Wallets {
     if (!w) return null;
     // Your own finds, each with its code, so its card back takes you back to its table.
     const backs = (w.backs ?? []).filter(isThemeCode).map((code) => ({ look: lookOf(code), code }));
-    return { ...record(w), name: w.name ?? null, username: w.username ?? null, hasPassword: !!w.password, total: holdings(w) + staked, bankroll: w.bankroll, backs };
+    return { ...record(w), name: w.name ?? null, username: w.username ?? null, hasPassword: !!w.password, total: w.bankroll + (w.onTables ?? 0) + staked, bankroll: w.bankroll, backs };
   }
 
   /**
@@ -281,6 +309,7 @@ export class Wallets {
       profit: profit(w),
       hands: hands(w),
       you: w.token === token,
+      vaultItem: bestVaultItem(w.vault),
     });
     const mine = token ? ranked.findIndex((w) => w.token === token) : -1;
     return {
@@ -313,9 +342,12 @@ function roundsOf(game: keyof typeof OTHER_GAMES, w: Wallet): number {
   return w.games?.shoveltoss?.tosses ?? 0;
 }
 
-/** Blackjack's share of a player's profit: everything the other games' nets don't account for. */
+/**
+ * Blackjack's share of a player's profit: everything the other games' nets and Vault sell-back
+ * losses don't account for.
+ */
 export function blackjackNet(w: Wallet) {
-  return OTHER_GAME_KINDS.reduce((n, g) => n - (OTHER_GAMES[g](w)?.net ?? 0), profitOf(w));
+  return OTHER_GAME_KINDS.reduce((n, g) => n - (OTHER_GAMES[g](w)?.net ?? 0), profitOf(w) + (w.vaultLoss ?? 0));
 }
 
 /** A player's record as anyone can see it (a name that fails the name check shows as Player). */
@@ -335,6 +367,7 @@ function record(w: Wallet): PlayerRecord {
     baccarat: w.games?.baccarat ?? null,
     found: (w.backs ?? []).filter(isThemeCode).length,
     objectives: w.objectivesDone ?? 0,
+    vault: (w.vault ?? []).map((v) => ({ ...v })),
   };
 }
 
