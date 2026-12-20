@@ -2,7 +2,7 @@ import buck from './buck.jpg';
 import chuggo from './chuggo.jpg';
 
 const series = {
-  run: 15, price: '$50,000', editionView: 'Grade',
+  run: 15, price: '$5,000', editionView: 'Grade',
   views: ['Front','Holo','Art','Grade','Back'],
 } as const;
 

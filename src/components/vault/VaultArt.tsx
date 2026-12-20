@@ -6,33 +6,33 @@ import './vaultArt.css';
 
 const catalogue = {
   watch: {
-    name:'Deepwater 300', file:'deepwater-300', run:3, price:'$250,000', editionView:'Caseback',
+    name:'Deepwater 300', file:'deepwater-300', run:3, price:'$25,000', editionView:'Caseback',
     alt:'BOLEX Deepwater 300 in stainless steel with a black dial',
     views:['Classic','Dial','Profile','Caseback'],
   },
   'royal-flush': {
-    name:'Royal Flush', file:'royal-flush', run:3, price:'$250,000', editionView:'Caseback',
+    name:'Royal Flush', file:'royal-flush', run:3, price:'$25,000', editionView:'Caseback',
     alt:'Baudemars Royal Flush in steel with an octagonal bezel and blue dial',
     views:['Classic','Dial','Profile','Caseback'],
   },
   santos: {
-    name:'Santos', file:'bartier-santos', run:3, price:'$250,000', editionView:'Caseback',
+    name:'Santos', file:'bartier-santos', run:3, price:'$25,000', editionView:'Caseback',
     alt:'Bartier Santos with a silver square dial, black Roman numerals and blued hands',
     views:['Classic','Dial','Profile','Caseback'],
   },
   nautilus: {
-    name:'Nautilus', file:'batek-nautilus', run:3, price:'$250,000', editionView:'Caseback',
+    name:'Nautilus', file:'batek-nautilus', run:3, price:'$25,000', editionView:'Caseback',
     alt:'Batek Bhilippe Nautilus with a ribbed blue dial, steel bracelet and porthole bezel',
     views:['Classic','Dial','Profile','Caseback'],
   },
   coins: {
-    name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$100,000', editionView:'Reverse',
+    name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$10,000', editionView:'Reverse',
     alt:'Five gold coins with raised BC initials',
     views:['Set','Front','Edge','Reverse'],
   },
   ...championCards,
   jersey: {
-    name:'Assman', file:'assman-jersey', run:25, price:'$25,000', editionView:'Plate',
+    name:'Assman', file:'assman-jersey', run:25, price:'$2,500', editionView:'Plate',
     alt:'Assman’s signed royal blue No. 69 hockey jersey in a walnut frame',
     views:['Front','Angle','Signature','Plate','Back'],
   },
