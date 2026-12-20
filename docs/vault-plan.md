@@ -1,6 +1,6 @@
 # The Vault: the plan
 
-Part 8 of the casino, after the games. The Deepwater 300, Baudemars Royal Flush, Bartier Santos, BC Gold Coins, Chuggo, [Buck](buck-art.md) and [Assman’s jersey](assman-jersey.md) have a development and staging preview at `/vault-art`. The shop and ownership system are still planned.
+Part 8 of the casino, after the games. The Deepwater 300, Baudemars Royal Flush, Bartier Santos, Batek Bhilippe Nautilus, BC Gold Coins, Chuggo, [Buck](buck-art.md) and [Assman’s jersey](assman-jersey.md) have a development and staging preview at `/vault-art`. The shop and ownership system are still planned.
 
 Players win a lot of play money and have nothing to spend it on. The Vault is a shop for a few very expensive things, each made in a numbered run, so the richest players can turn winnings into something to show off. Like the other plans, each phase below ships on its own, and nothing about the games changes.
 
@@ -34,6 +34,8 @@ The prices sit where a good player can reach the jersey after a few weeks, and o
 The **Baudemars Royal Flush** is available at `/vault-art?item=royal-flush`. Its 41 mm steel case has a fixed octagonal bezel with eight screws, a blue textured dial and an integrated bracelet. **Spin rotor** turns the watch over to show the gold winding weight and the numbered rim. It uses the same three sample editions and $250,000 preview value as the Deepwater.
 
 The **Bartier Santos** is available in development and on staging at `/vault-art?item=santos`. Choose **Steel** or **Two-tone** to change the finish of the curved bezel, crown and bracelet screws. Both versions share the same three numbered backs and $250,000 preview value. **Save PNG** exports the selected finish as `bartier-santos.png` or `bartier-santos-two-tone.png`.
+
+The **Batek Bhilippe Nautilus** is available in development and on staging at `/vault-art?item=nautilus`. Its 40 mm steel case has side hinges, a blue ribbed dial, luminous hands and a date at three. **Spin rotor** reveals the gold half-moon winding weight and numbered caseback. The preview uses the same three editions and $250,000 value as the other watches. **Save PNG** exports `public/art/vault/batek-nautilus.png`.
 
 ## 8.3 Buying and selling
 

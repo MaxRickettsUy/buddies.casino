@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Download, Moon, RotateCcw, Rotate3D, Sun } from 'lucide-preact';
-import type { watchScene } from './watchScene.ts';
+import type { WatchModel, watchScene } from './watchScene.ts';
 import { championCards } from './championCards.ts';
 import './vaultArt.css';
 
@@ -20,6 +20,11 @@ const catalogue = {
     alt:'Bartier Santos with a silver square dial, black Roman numerals and blued hands',
     views:['Classic','Dial','Profile','Caseback'],
   },
+  nautilus: {
+    name:'Nautilus', file:'batek-nautilus', run:3, price:'$250,000', editionView:'Caseback',
+    alt:'Batek Bhilippe Nautilus with a ribbed blue dial, steel bracelet and porthole bezel',
+    views:['Classic','Dial','Profile','Caseback'],
+  },
   coins: {
     name:'BC Gold Coins', file:'bc-gold-coins', run:10, price:'$100,000', editionView:'Reverse',
     alt:'Five gold coins with raised BC initials',
@@ -35,7 +40,8 @@ const catalogue = {
 const item = new URLSearchParams(location.search).get('item');
 const key = item && Object.hasOwn(catalogue,item) ? item as keyof typeof catalogue : 'watch';
 const royal = key === 'royal-flush';
-const watch = key === 'watch' || royal || key === 'santos';
+const rotor = royal || key === 'nautilus';
+const watch: WatchModel | null = key === 'watch' || rotor || key === 'santos' ? key : null;
 const product = catalogue[key];
 const card = 'roster' in product ? product : null;
 const {name,file,run,views,editionView,price,alt} = product;
@@ -64,7 +70,7 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
   }
   const {watchScene} = await import('./watchScene.ts');
   signal.throwIfAborted();
-  return watchScene(canvas,key === 'santos' || royal ? key : 'watch');
+  return watchScene(canvas,watch ?? 'watch');
 }
 
 /** Development catalogue and still export. No inventory or player connection. */
@@ -202,6 +208,10 @@ export default function VaultArt() {
           <div class="va-label va-maker">Bartier</div>
           <h1><em>Santos</em></h1>
           <p>35.1 mm &ensp;·&ensp; {twoTone ? 'Steel and gold' : 'Stainless steel'} &ensp;·&ensp; Silver opaline</p>
+        </> : key === 'nautilus' ? <>
+          <div class="va-label va-maker">Batek Bhilippe</div>
+          <h1><em>Nautilus</em></h1>
+          <p>40 mm &ensp;·&ensp; Stainless steel &ensp;·&ensp; Ribbed blue dial</p>
         </> : royal ? <>
           <div class="va-label va-maker">Baudemars</div>
           <h1>Royal <em>Flush</em></h1>
@@ -235,10 +245,10 @@ export default function VaultArt() {
         </div>}
         {interactive && watch && key !== 'santos' && <div class="va-tools">
           <button onClick={() => {
-            if (royal) inspect('Caseback');
+            if (rotor) inspect('Caseback');
             else if (view !== 'Classic' && view !== 'Dial') inspect('Dial');
             scene.current?.turn?.();
-          }}><RotateCcw size={17}/>{royal ? 'Spin rotor' : 'Turn bezel'}</button>
+          }}><RotateCcw size={17}/>{rotor ? 'Spin rotor' : 'Turn bezel'}</button>
           <button aria-pressed={night} onClick={() => {
             if (!night && view !== 'Classic' && view !== 'Dial') inspect('Dial');
             setNight(!night);

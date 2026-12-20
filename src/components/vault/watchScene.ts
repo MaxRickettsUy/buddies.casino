@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { deepwater } from './deepwater.ts';
 import { royalFlush } from './royalFlush.ts';
+import { nautilus } from './nautilus.ts';
 import { santos } from './santos.ts';
 import { createStudio } from './studio.ts';
 
@@ -13,10 +14,13 @@ const poses = {
 export type View = keyof typeof poses;
 type Pose = typeof poses[View];
 
-export function watchScene(canvas: HTMLCanvasElement, model: 'watch' | 'royal-flush' | 'santos') {
-  const royal = model === 'royal-flush';
-  const watch = model === 'santos' ? santos() : royal ? royalFlush() : deepwater();
-  const wheel = 'rotor' in watch ? watch.rotor : 'bezel' in watch ? watch.bezel : null;
+const watches = { watch: deepwater, 'royal-flush': royalFlush, santos, nautilus };
+export type WatchModel = keyof typeof watches;
+
+export function watchScene(canvas: HTMLCanvasElement, model: WatchModel) {
+  const watch = watches[model]();
+  const rotor = 'rotor' in watch;
+  const wheel = rotor ? watch.rotor : 'bezel' in watch ? watch.bezel : null;
   const studio = createStudio(canvas, watch.root);
   const { scene, key } = studio;
   let night = false;
@@ -58,8 +62,8 @@ export function watchScene(canvas: HTMLCanvasElement, model: 'watch' | 'royal-fl
     for (const k of Object.keys(current) as (keyof Pose)[]) current[k] = step(current[k],target[k]);
     // Wait until the caseback faces the viewer before starting the rotor.
     const angle = wheel?.rotation.z ?? 0;
-    const waiting = royal && target.open === 1 && current.open < .95;
-    const next = step(angle,targetAngle,royal ? 3.8 : 10);
+    const waiting = rotor && target.open === 1 && current.open < .95;
+    const next = step(angle,targetAngle,rotor ? 3.8 : 10);
     draw(current,new Date(),waiting ? angle : next,night);
   }
   animate(performance.now());
@@ -75,7 +79,7 @@ export function watchScene(canvas: HTMLCanvasElement, model: 'watch' | 'royal-fl
       target.pitch = T.MathUtils.clamp(target.pitch+dy,-1.4,1.4);
     },
     setTwoTone: 'setTwoTone' in watch ? watch.setTwoTone : undefined,
-    turn() { if (wheel) targetAngle += royal ? 2*Math.PI : Math.PI/6; },
+    turn() { if (wheel) targetAngle += rotor ? 2*Math.PI : Math.PI/6; },
     setNight(on: boolean) { night = on; },
     setEdition: watch.setEdition,
     // Reproducible catalogue photograph, independent of the current inspection view.
