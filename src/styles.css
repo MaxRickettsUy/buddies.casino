@@ -637,9 +637,13 @@ a.door:active {
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px 16px;
+  container-type: inline-size;
 }
 
+/* A door's name keeps to one line: it's --size unless that's too wide for the door, then as big as
+   fits. --chars is the name's length; a letter averages about half an em here, so 0.52 leaves a little over. */
 .door-name {
+  --size: 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -647,9 +651,10 @@ a.door:active {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 600;
-  font-size: 24px;
+  font-size: min(var(--size), calc(100cqi / (var(--chars) * 0.52)));
   line-height: 1.15;
   font-variation-settings: 'opsz' 28;
+  white-space: nowrap;
 }
 
 /* A game you'll only find here, beside its name. */
@@ -1162,11 +1167,30 @@ a.door:hover .art-holdem .card {
     transform: translateX(calc((var(--i) - 1) * (var(--cw) + 3px)));
   }
   .door-text {
+    flex: 1 1 0;
+    min-width: 0;
     justify-content: center;
     padding: 12px 14px;
   }
+  /* There's no room beside a name here, so the badge has a line of its own over it. */
   .door-name {
-    font-size: 21px;
+    --size: 21px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .door-exclusive {
+    order: -1;
+    align-self: flex-start;
+  }
+}
+
+/* The smallest phones: a narrower scene, so the names don't shrink much. */
+@media (max-width: 359px) {
+  .doors .art {
+    flex-basis: 108px;
+    padding-inline: 10px;
   }
 }
 

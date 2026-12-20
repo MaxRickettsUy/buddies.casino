@@ -630,7 +630,7 @@ function Entrance({
           <a class="door" href="/leaderboard" onClick={navClick('/leaderboard', go)}>
             <LeaderboardArt />
             <span class="door-text">
-              <span class="door-name">Leaderboard</span>
+              <span class="door-name" style={{ '--chars': 11 }}>Leaderboard</span>
             </span>
           </a>
           <div class="door door-soon">
@@ -639,7 +639,7 @@ function Entrance({
               <span class="door-soon-badge">Coming soon</span>
             </div>
             <span class="door-text">
-              <span class="door-name">The Vault</span>
+              <span class="door-name" style={{ '--chars': 9 }}>The Vault</span>
             </span>
           </div>
         </div>
@@ -651,7 +651,7 @@ function Entrance({
             <a key={g.game} class="door" href={g.path} onClick={navClick(g.path, go)}>
               <GameArt game={g.game} />
               <span class="door-text">
-                <span class="door-name">
+                <span class="door-name" style={{ '--chars': g.name.length }}>
                   {g.name}
                   {g.exclusive && (
                     <span class="door-exclusive">
