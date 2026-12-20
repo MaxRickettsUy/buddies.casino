@@ -682,8 +682,33 @@ a.door:active {
   color: var(--brass-hi);
 }
 
+/* Who's playing, told apart from the stakes over it: a dot, green and in white while anyone is. */
 .door-meta.door-playing {
-  margin-top: -2px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 0;
+  color: var(--muted);
+}
+
+.door-playing.live::before,
+.door-playing.idle::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.door-meta.door-playing.live {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.door-playing.live::before {
+  background: var(--up);
+  box-shadow: 0 0 0 3px rgb(143 240 164 / 0.18);
 }
 
 /* The leaderboard and the Vault: two square doors side by side over the games, centred and smaller

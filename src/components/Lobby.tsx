@@ -670,7 +670,9 @@ function Entrance({
                     </>
                   ) : null}
                 </span>
-                <span class="door-meta door-playing">{tables ? whoIsPlaying(tables, g.game) : '\u00a0'}</span>
+                <span class={`door-meta door-playing${!tables ? '' : tables.some((t) => gameOf(t) === g.game && t.people.length > 0) ? ' live' : ' idle'}`}>
+                  {tables ? whoIsPlaying(tables, g.game) : '\u00a0'}
+                </span>
               </span>
             </a>
           ))}
