@@ -216,7 +216,7 @@ export function sampleLeaderboard(game: LeaderGame = 'all', youRank = 2): Leader
     hands: 40 + ((i * 37) % 300),
     you: i + 1 === youRank,
   }));
-  return { game, top, you: top[youRank - 1] ?? null, yourHands: 212, minHands: 20 };
+  return { game, top, you: top[youRank - 1] ?? null };
 }
 
 export function sampleObjectives(done = 1): ObjectivesView {

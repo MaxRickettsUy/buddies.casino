@@ -25,14 +25,26 @@ test('overall: profit from everything, chips on tables included', () => {
   assert.equal(b.you?.name, 'Cy');
 });
 
-test("Hold'em: ranked by Hold'em net, among those with 20 Hold'em hands", () => {
+test("Hold'em: ranked by Hold'em net, among those who've played it", () => {
   const b = wallets().leaderboard('t-ana', 10, 'holdem');
   assert.deepEqual(b.top.map((r) => [r.name, r.profit]), [['Bo', 500], ['Cy', 150]]);
   assert.equal(b.you, null, "Ana has played no Hold'em");
-  assert.equal(b.yourHands, 0);
 });
 
-test("blackjack: everything but Hold'em, among those with 20 blackjack hands", () => {
+test('one hand is enough to be ranked; none is not', () => {
+  const ws = wallets();
+  const di = ws.get('t-di');
+  Object.assign(di, { name: 'Di', bankroll: 1010 });
+  assert.equal(ws.leaderboard('t-di', 10, 'all').you, null, 'no hands yet');
+  di.stats.hands = 1;
+  for (const game of ['all', 'blackjack'] as const) {
+    const { you } = ws.leaderboard('t-di', 10, game);
+    assert.deepEqual([you?.name, you?.profit, you?.hands], ['Di', 10, 1]);
+  }
+  assert.equal(ws.leaderboard('t-di', 10, 'holdem').you, null, "not at a game they haven't played");
+});
+
+test("blackjack: everything but Hold'em, among those who've played it", () => {
   const b = wallets().leaderboard(null, 10, 'blackjack');
   assert.deepEqual(b.top.map((r) => [r.name, r.profit]), [['Ana', 300], ['Cy', -100]]);
 });

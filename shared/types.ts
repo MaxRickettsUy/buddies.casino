@@ -344,11 +344,8 @@ export const isLeaderGame = (g: unknown): g is LeaderGame => g === 'all' || isGa
 export interface Leaderboard {
   game: LeaderGame;
   top: LeaderRow[];
-  /** Your own row: ranked (maybe below the top), or null until you've played `minHands`. */
+  /** Your own row: ranked (maybe below the top), or null until you've played a hand. */
   you: LeaderRow | null;
-  /** Hands you've played, for "play N more to be ranked". */
-  yourHands: number;
-  minHands: number;
 }
 
 export const CHAT_MAX_LENGTH = 240;

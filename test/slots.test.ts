@@ -84,7 +84,7 @@ test('duplicate, stale, unaffordable, invalid and unseated moves cannot spend ch
   assert.equal(b.wallet.bankroll, 5);
   assert.equal(room.view().nets[a.id], -5);
   assert.deepEqual(room.view().players.find(p => p.id === a.id)?.last?.paid, 0);
-  assert.equal(wallets.leaderboard('a',10,'slots').yourHands, 1);
+  assert.equal(wallets.leaderboard('a',10,'slots').you?.hands, 1);
   assert.equal(wallets.profile('a')?.slots?.net, -5);
 });
 

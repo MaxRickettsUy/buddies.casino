@@ -101,7 +101,7 @@ export function LeaderboardPage() {
 
         {error && <p class="lb-note">{error}</p>}
         {!board && !error && <p class="lb-note">Loading…</p>}
-        {board && board.top.length === 0 && <p class="lb-note">Nobody's ranked yet. Play {board.minHands} {unit(game)[1]} to be first on the board.</p>}
+        {board && board.top.length === 0 && <p class="lb-note">Nobody's ranked yet. Play a {unit(game)[0]} to be first on the board.</p>}
         {board && board.top.length > 0 && (
           <ol class="lb-list">
             {board.top.map((r) => (
@@ -116,11 +116,6 @@ export function LeaderboardPage() {
               </>
             )}
           </ol>
-        )}
-        {board && !board.you && board.yourHands > 0 && (
-          <p class="lb-note">
-            You've played {board.yourHands} {unit(game)[board.yourHands === 1 ? 0 : 1]}. {board.minHands - board.yourHands} more to be ranked.
-          </p>
         )}
         <LobbyLinks profile={false} leaderboard={false} />
       </main>

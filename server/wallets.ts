@@ -89,8 +89,6 @@ export const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowe
 const WALLET_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 /** Most wallets kept at once. A wallet is about 1 KB saved, so this bounds the save file too. */
 const MAX_WALLETS = 10_000;
-/** Hands needed before you're ranked, so one lucky blackjack can't top the board. */
-const MIN_HANDS = 20;
 const LEADERBOARD_SIZE = 10;
 
 export class Wallets {
@@ -264,15 +262,15 @@ export class Wallets {
   /**
    * The all-time top `size` players by profit, and where `token` stands: across everything (rebuys
    * and buybacks count as money put in), or for one game. Each game but blackjack ranks its own
-   * net; blackjack's is everything else. Each needs MIN_HANDS hands (or spins, or tosses) of what
-   * it ranks; a craps hand is one shooter's turn with the dice.
+   * net; blackjack's is everything else. Anyone who has played one hand (or spin, or toss) of what
+   * it ranks is on it; a craps hand is one shooter's turn with the dice.
    */
   leaderboard(token: string | null, size = LEADERBOARD_SIZE, game: LeaderGame = 'all'): Leaderboard {
     const profit = (w: Wallet) => (game === 'all' ? profitOf(w) : game === 'blackjack' ? blackjackNet(w) : (OTHER_GAMES[game](w)?.net ?? 0));
     const played = (w: Wallet, g: Exclude<LeaderGame, 'all'>) => (g === 'blackjack' ? w.stats.hands : roundsOf(g, w));
     const hands = (w: Wallet) => (game === 'all' ? (['blackjack', ...OTHER_GAME_KINDS] as const).reduce((n, g) => n + played(w, g), 0) : played(w, game));
     const ranked = [...this.map.values()]
-      .filter((w) => w.name && hands(w) >= MIN_HANDS)
+      .filter((w) => w.name && hands(w) > 0)
       .sort((a, b) => profit(b) - profit(a) || hands(b) - hands(a));
     const row = (w: Wallet, i: number): LeaderRow => ({
       rank: i + 1,
@@ -285,13 +283,10 @@ export class Wallets {
       you: w.token === token,
     });
     const mine = token ? ranked.findIndex((w) => w.token === token) : -1;
-    const own = token ? this.map.get(token) : undefined;
     return {
       game,
       top: ranked.slice(0, size).map(row),
       you: mine >= 0 ? row(ranked[mine], mine) : null,
-      yourHands: own ? hands(own) : 0,
-      minHands: MIN_HANDS,
     };
   }
 }
