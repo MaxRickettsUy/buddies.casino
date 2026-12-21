@@ -7,6 +7,8 @@ import './vaultArt.css';
 
 const formatPrice = (n: number) => '$' + n.toLocaleString('en-US');
 
+const chain = VAULT_BY_ID['jesus-piece'];
+const bracelet = VAULT_BY_ID['tennis-bracelet'];
 const catalogue = {
   watch: {
     name:VAULT_BY_ID.deepwater.shortName, file:'deepwater-300', run:VAULT_BY_ID.deepwater.run, price:formatPrice(VAULT_BY_ID.deepwater.price), editionView:'Caseback',
@@ -33,6 +35,16 @@ const catalogue = {
     alt:VAULT_BY_ID.coins.alt,
     views:['Set','Front','Edge','Reverse'],
   },
+  'jesus-piece': {
+    name:chain.shortName, file:'jesus-piece', run:chain.run, price:formatPrice(chain.price), editionView:'Reverse',
+    alt:chain.alt,
+    views:['Front','Chain','Detail','Reverse'],
+  },
+  'tennis-bracelet': {
+    name:bracelet.shortName, file:bracelet.artKey, run:bracelet.run, price:formatPrice(bracelet.price), editionView:'Clasp',
+    alt:bracelet.alt,
+    views:['Front','Top','Diamonds','Clasp'],
+  },
   ...championCards,
   jersey: {
     name:VAULT_BY_ID.jersey.shortName, file:'assman-jersey', run:VAULT_BY_ID.jersey.run, price:formatPrice(VAULT_BY_ID.jersey.price), editionView:'Plate',
@@ -48,6 +60,10 @@ const watch: WatchModel | null = key === 'watch' || rotor || key === 'santos' ? 
 const product = catalogue[key];
 const card = 'roster' in product ? product : null;
 const {name,file,run,views,editionView,price,alt} = product;
+const editionLabels: Partial<Record<keyof typeof catalogue,string>> = {
+  coins:'coin', 'jesus-piece':'chain', 'tennis-bracelet':'bracelet',
+};
+const editionLabel = card ? 'card' : editionLabels[key] ?? key;
 type View = typeof views[number];
 type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
   photograph(side?: 'Front' | 'Back'): string;
@@ -64,6 +80,16 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
   if (key === 'jersey') {
     const {jerseyScene} = await import('./jerseyScene.ts');
     return jerseyScene(canvas,signal,run);
+  }
+  if (key === 'jesus-piece') {
+    const {jesusPieceScene} = await import('./jesusPieceScene.ts');
+    signal.throwIfAborted();
+    return jesusPieceScene(canvas,run);
+  }
+  if (key === 'tennis-bracelet') {
+    const {tennisBraceletScene} = await import('./tennisBraceletScene.ts');
+    signal.throwIfAborted();
+    return tennisBraceletScene(canvas,run);
   }
   if (key === 'coins') {
     const {coinScene} = await import('./coinScene.ts');
@@ -200,6 +226,14 @@ export default function VaultArt() {
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>Assman’s <em>Hockey Jersey</em></h1>
           <p>No. 69 &ensp;·&ensp; Signed in black ink &ensp;·&ensp; Walnut frame</p>
+        </> : key === 'jesus-piece' ? <>
+          <div class="va-label va-maker">{chain.maker}</div>
+          <h1>{chain.shortName} <em>Chain</em></h1>
+          <p>{chain.subtitle}</p>
+        </> : key === 'tennis-bracelet' ? <>
+          <div class="va-label va-maker">{bracelet.maker}</div>
+          <h1>Tennis <em>Bracelet</em></h1>
+          <p>{bracelet.subtitle}</p>
         </> : key === 'coins' ? <>
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
@@ -225,7 +259,7 @@ export default function VaultArt() {
           <div><dt>Vault value</dt><dd>{price} <small>chips</small></dd></div>
           <div><dt>Numbered edition</dt><dd>
             {!interactive ? 'Run of '+run : !watch ? (
-              <select aria-label={'Inspect '+(card ? 'card' : key === 'coins' ? 'coin' : key)+' edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
+              <select aria-label={'Inspect '+editionLabel+' edition'} value={edition} onChange={e => chooseEdition(Number(e.currentTarget.value))}>
                 {Array.from({length:run}, (_,i) =>
                   <option key={i} value={i+1}>No. {String(i+1).padStart(2,'0')} of {run}</option>
                 )}

@@ -1,7 +1,7 @@
 /**
  * The Vault catalogue and shared types (docs/vault-plan.md).
  *
- * Eight numbered collectibles across four price tiers ($2,500 to $25,000). Prices are fixed, one of
+ * Ten numbered collectibles across four price tiers ($2,500 to $25,000). Prices are fixed, one of
  * each item per player, and any owned item can be sold back to the house for half its price.
  */
 
@@ -10,6 +10,8 @@ export type VaultItemId =
   | 'chuggo'
   | 'buck'
   | 'coins'
+  | 'jesus-piece'
+  | 'tennis-bracelet'
   | 'deepwater'
   | 'royal-flush'
   | 'santos'
@@ -85,6 +87,30 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     image: '/art/vault/bc-gold-coins.png',
     alt: 'Five gold coins with raised BC initials',
     artKey: 'coins',
+  },
+  {
+    id: 'jesus-piece',
+    name: 'Jesus Piece Chain',
+    shortName: 'Jesus Piece',
+    maker: 'The Vault',
+    subtitle: '18k yellow gold · Cuban links · Diamond halo',
+    price: 10_000,
+    run: 10,
+    image: '/art/vault/jesus-piece.png',
+    alt: 'Gold Cuban-link chain with a sculpted Jesus pendant, crown of thorns and diamond halo',
+    artKey: 'jesus-piece',
+  },
+  {
+    id: 'tennis-bracelet',
+    name: '5 Carat Tennis Bracelet',
+    shortName: 'Tennis Bracelet',
+    maker: 'The Vault',
+    subtitle: '5.00 ct total · 50 round diamonds · 18k white gold',
+    price: 10_000,
+    run: 10,
+    image: '/art/vault/tennis-bracelet.png',
+    alt: 'White gold tennis bracelet with a single row of 50 round brilliant diamonds and a numbered box clasp',
+    artKey: 'tennis-bracelet',
   },
   {
     id: 'deepwater',

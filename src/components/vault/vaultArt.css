@@ -35,7 +35,7 @@
 .vault-art button:hover { background: #ffffff14; }
 .vault-art button[aria-pressed=true] { background: var(--light); color: #0a1717; }
 .vault-art header button { justify-self: end; }
-.vault-art nav { display: flex; gap: 24px; align-items: center; }
+.vault-art nav { display: flex; gap: clamp(14px, 1.4vw, 24px); align-items: center; }
 .vault-art nav a {
   color: var(--dim);
   text-decoration: none;
@@ -69,6 +69,8 @@
 .va-stage { grid-template: minmax(0,1fr) / minmax(0,1fr); width: 100%; height: clamp(350px,calc(100svh - 273px),min(54vw,760px)); }
 .va-stage > * { grid-area: 1/1; }
 .va-stage canvas, .va-stage img { display: block; width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; }
+/* Soften the crop where the links extend past the top of the portrait. */
+.va-jesus-piece .va-stage :is(canvas, img) { mask-image: linear-gradient(transparent, black 6%); }
 .va-stage canvas { touch-action: none; cursor: grab; }
 .va-stage canvas:active { cursor: grabbing; }
 .va-hint { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); }
@@ -90,7 +92,7 @@
 .va-details dd button { width: 40px; padding: 0; }
 .va-tools { display: flex; gap: 12px; }
 .va-tools button { min-height: 46px; flex: 1; padding: 0 6px; }
-@media (max-width: 1190px) {
+@media (max-width: 1340px) {
   .vault-art header { height: auto; grid-template: 58px auto / auto auto; }
   .vault-art nav { gap: 0 clamp(12px,3vw,24px); grid-row: 2; grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; }
 }
@@ -118,6 +120,8 @@
 }
 
 @media (max-width: 560px) {
-  .vault-art nav { display: grid; grid-template-columns: repeat(4,auto); gap: 0 clamp(6px,2.8vw,16px); text-align: center; }
-  .vault-art nav a { padding: 9px 0; }
+  .vault-art nav { display: grid; grid-template-columns: repeat(12,1fr); gap: 0; text-align: center; }
+  .vault-art nav a { padding: 9px 0; grid-column: span 4; justify-self: center; }
+  .vault-art nav a:nth-last-child(-n+3) { grid-column: span 3; }
+  .vault-art nav a:nth-last-child(2) { grid-column: span 2; }
 }

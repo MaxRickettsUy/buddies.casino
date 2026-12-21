@@ -20,7 +20,7 @@ function richPlayer(ws: Wallets, token: string, name: string, bankroll: number) 
 }
 
 describe('the Vault catalogue', () => {
-  test('first drop has all eight items at the reduced prices and runs', () => {
+  test('first drop has all ten items at the reduced prices and runs', () => {
     assert.deepEqual(
       VAULT_ITEMS.map((i) => [i.id, i.price, i.run]),
       [
@@ -28,6 +28,8 @@ describe('the Vault catalogue', () => {
         ['chuggo', 5000, 15],
         ['buck', 5000, 15],
         ['coins', 10000, 10],
+        ['jesus-piece', 10000, 10],
+        ['tennis-bracelet', 10000, 10],
         ['deepwater', 25000, 3],
         ['royal-flush', 25000, 3],
         ['santos', 25000, 3],
