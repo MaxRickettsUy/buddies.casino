@@ -48,14 +48,18 @@ import { Navigate } from './nav.ts';
 
 const codeFromPath = (path: string) => path.match(/^\/t\/([A-Za-z]{4})\/?$/)?.[1]?.toUpperCase() ?? null;
 
-type StandaloneRoute = { kind: 'leaderboard' } | { kind: 'profile' } | { kind: 'player'; id: string };
+type StandaloneRoute = { kind: 'leaderboard' } | { kind: 'vault' } | { kind: 'profile' } | { kind: 'player'; id: string };
 function standaloneRoute(pathname: string): StandaloneRoute | null {
   const clean = pathname.replace(/\/$/, '') || '/';
   if (clean === '/leaderboard') return { kind: 'leaderboard' };
+  if (clean === '/vault') return { kind: 'vault' };
   if (clean === '/profile') return { kind: 'profile' };
   if (/^\/p\/[^/]+$/.test(clean)) return { kind: 'player', id: decodeURIComponent(clean.slice(3)).toUpperCase() };
   return null;
 }
+
+// The Vault shop: fetched only when opened, keeping three.js out of the main bundle.
+const VaultPage = lazy(() => import('./components/vault/VaultPage.tsx'));
 
 function App() {
   const conn = useConnection();
@@ -184,6 +188,10 @@ function App() {
         <PageChat conn={conn}>
           {standalone.kind === 'leaderboard' ? (
             <LeaderboardPage />
+          ) : standalone.kind === 'vault' ? (
+            <Suspense fallback={null}>
+              <VaultPage />
+            </Suspense>
           ) : standalone.kind === 'profile' ? (
             <ProfilePage />
           ) : (

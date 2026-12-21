@@ -633,15 +633,12 @@ function Entrance({
               <span class="door-name" style={{ '--chars': 11 }}>Leaderboard</span>
             </span>
           </a>
-          <div class="door door-soon">
-            <div class="door-art">
-              <VaultArt />
-              <span class="door-soon-badge">Coming soon</span>
-            </div>
+          <a class="door" href="/vault" onClick={navClick('/vault', go)}>
+            <VaultArt />
             <span class="door-text">
               <span class="door-name" style={{ '--chars': 9 }}>The Vault</span>
             </span>
-          </div>
+          </a>
         </div>
 
         <TodayCard />
