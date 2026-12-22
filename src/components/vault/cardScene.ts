@@ -39,8 +39,9 @@ function printPlane(w: number, h: number, r: number) {
 
 // Disperse the studio light across the film as the slab turns. The printed
 // image remains fixed to the stock, with finer sparkles in the reflective trim.
-function hologram(map: T.Texture) {
+function hologram(map: T.Texture, finish: ChampionCard['foil']) {
   const material = new T.MeshBasicMaterial({map, toneMapped:false});
+  if (finish === 'ice') material.defines = { ICE_FOIL: 1 };
   const tilt = new T.Vector2();
   material.onBeforeCompile = shader => {
     shader.uniforms.tilt = {value:tilt};
@@ -48,7 +49,12 @@ function hologram(map: T.Texture) {
       #include <map_fragment>
       vec2 p = vMapUv;
       float sweep = p.x - .62 * p.y + tilt.x * 1.6 + tilt.y * 1.2;
-      vec3 rainbow = .52 + .48 * cos(6.283 * (sweep*1.65 + vec3(0., .67, .33)));
+      #ifdef ICE_FOIL
+        float silver = .5 + .5 * cos(6.283 * sweep * 1.65);
+        vec3 sheen = mix(vec3(.045, .43, 1.), vec3(.8, .88, .96), silver * silver);
+      #else
+        vec3 sheen = .52 + .48 * cos(6.283 * (sweep*1.65 + vec3(0., .67, .33)));
+      #endif
       float gleam = pow(.5 + .5 * cos(7.5 * sweep - 4.), 7.);
       float rim = 1. - step(.021, min(p.x,1.-p.x)) * step(.015,min(p.y,1.-p.y));
       float power = .12 + .38 * min(1., length(tilt)*2.8);
@@ -59,8 +65,8 @@ function hologram(map: T.Texture) {
       float glint = max(0., 1. - 2.*length(d) - 8.*min(d.x,d.y));
       float sparkle = glint * step(.91,dust) * pow(.5 + .5*cos(37.*sweep + 87.*dust),12.);
       float lines = .9 + .1 * sin((p.x+.9*p.y)*510.);
-      diffuseColor.rgb += rainbow * (power * gleam * lines + 1.5 * sparkle);
-      diffuseColor.rgb = mix(diffuseColor.rgb, rainbow + .28, .52 * rim);
+      diffuseColor.rgb += sheen * (power * gleam * lines + 1.5 * sparkle);
+      diffuseColor.rgb = mix(diffuseColor.rgb, sheen + .28, .52 * rim);
     `);
   };
   return {material, tilt};
@@ -107,13 +113,13 @@ function slab(card: ChampionCard, front: HTMLImageElement, back: HTMLImageElemen
     cover.renderOrder = 2;
     add(new T.BoxGeometry(74,.78,.8),lip,36.2,side*1.8);
   }
-  const foil = hologram(cardFace(card,front));
+  const foil = hologram(cardFace(card,front),card.foil);
   const stock = new T.MeshStandardMaterial({color:0xa3b2cb,roughness:.35});
   const paper = new T.ExtrudeGeometry(rounded(64,89.6,3.6),{depth:.54,bevelEnabled:false});
   add(paper,stock,-14,-.27);
   add(printPlane(64,89.6,3.6),foil.material,-14,.31);
   const ink = (map: T.Texture) => new T.MeshBasicMaterial({map,toneMapped:false});
-  add(printPlane(64,89.6,3.6),ink(cardBack(back)),-14,-.31,true);
+  add(printPlane(64,89.6,3.6),ink(cardBack(back,card.foil)),-14,-.31,true);
   const labels = [false,true].map(reverse => {
     const material = ink(gradingLabel(card,1,reverse));
     add(printPlane(70,19.44,.38),material,51,reverse ? -.22 : .22,reverse);

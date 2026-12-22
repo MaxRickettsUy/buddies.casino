@@ -20,12 +20,13 @@ function richPlayer(ws: Wallets, token: string, name: string, bankroll: number) 
 }
 
 describe('the Vault catalogue', () => {
-  test('has all eight items at their prices and runs, none over $100,000', () => {
+  test('has all items at their prices and runs, none over $100,000', () => {
     assert.deepEqual(
       VAULT_ITEMS.map((i) => [i.id, i.price, i.run]),
       [
         ['chuggo', 5000, 5],
         ['buck', 5000, 5],
+        ['alexsama', 5000, 5],
         ['coins', 10000, 10],
         ['jersey', 25000, 1],
         ['santos', 35000, 3],

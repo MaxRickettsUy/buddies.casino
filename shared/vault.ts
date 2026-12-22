@@ -1,7 +1,7 @@
 /**
  * The Vault catalogue and shared types (docs/vault-plan.md).
  *
- * Eight numbered collectibles priced from $5,000 to $100,000. Prices are fixed, one of
+ * Numbered collectibles priced from $5,000 to $100,000. Prices are fixed, one of
  * each item per player, and any owned item can be sold back to the house for 75% of its price.
  */
 
@@ -9,6 +9,7 @@ export type VaultItemId =
   | 'jersey'
   | 'chuggo'
   | 'buck'
+  | 'alexsama'
   | 'coins'
   | 'deepwater'
   | 'royal-flush'
@@ -62,6 +63,18 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     image: '/art/vault/buck.png',
     alt: 'Buck carries a shovel across his shoulder in a golden field, the horizon reflected in his sunglasses',
     artKey: 'buck',
+  },
+  {
+    id: 'alexsama',
+    name: 'Alexsama Holo Card',
+    shortName: 'Alexsama',
+    maker: 'Shoveltoss',
+    subtitle: '2017 First edition · #001 / 020 · Gem Mint 10',
+    price: 5_000,
+    run: 5,
+    image: '/art/vault/alexsama.png',
+    alt: 'Alexsama sits cross-legged with his head bowed and a shovel across his lap. Behind him, his coach looks into the distance with a vape between his lips.',
+    artKey: 'alexsama',
   },
   {
     id: 'coins',

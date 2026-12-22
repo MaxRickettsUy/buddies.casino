@@ -23,14 +23,9 @@ const VIEWER_META: Record<VaultItemId, ViewerMeta> = {
     views: ['Front', 'Angle', 'Signature', 'Plate', 'Back'],
     backStill: '/art/vault/assman-jersey-back.png',
   },
-  chuggo: {
-    views: ['Front', 'Holo', 'Art', 'Grade', 'Back'],
-    card: 'card',
-  },
-  buck: {
-    views: ['Front', 'Holo', 'Art', 'Grade', 'Back'],
-    card: 'buck',
-  },
+  chuggo: { views: championCards.card.views, card: 'card' },
+  buck: { views: championCards.buck.views, card: 'buck' },
+  alexsama: { views: championCards.alexsama.views, card: 'alexsama' },
   coins: {
     views: ['Set', 'Front', 'Edge', 'Reverse'],
   },

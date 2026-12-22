@@ -1,6 +1,6 @@
 # The Vault: the plan
 
-Part 8 of the casino, after the games. All four phases (8a–8d) are now built — see [vault.md](vault.md) for the live reference. The dev/staging studio exporter remains available at `/vault-art` for the Deepwater 300, Baudemars Royal Flush, Bartier Santos, Batek Bhilippe Nautilus, BC Gold Coins, Chuggo, [Buck](buck-art.md) and [Assman’s jersey](assman-jersey.md).
+Part 8 of the casino, after the games. All four phases (8a–8d) are now built — see [vault.md](vault.md) for the live reference. The dev/staging studio exporter remains available at `/vault-art` for the Deepwater 300, Baudemars Royal Flush, Bartier Santos, Batek Bhilippe Nautilus, BC Gold Coins, Chuggo, [Buck](buck-art.md), [Alexsama](alexsama-art.md) and [Assman’s jersey](assman-jersey.md).
 
 Players win a lot of play money and have nothing to spend it on. The Vault is a shop for a few very expensive things, each made in a numbered run, so the richest players can turn winnings into something to show off. Like the other plans, each phase below ships on its own, and nothing about the games changes.
 

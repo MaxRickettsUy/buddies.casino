@@ -118,6 +118,6 @@
 }
 
 @media (max-width: 560px) {
-  .vault-art nav { display: grid; grid-template-columns: repeat(4,auto); gap: 0 clamp(6px,2.8vw,16px); text-align: center; }
+  .vault-art nav { display: grid; grid-template-columns: repeat(3,auto); gap: 0 clamp(6px,2.8vw,16px); text-align: center; }
   .vault-art nav a { padding: 9px 0; }
 }

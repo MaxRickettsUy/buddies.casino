@@ -17,15 +17,17 @@ function print(w: number, h: number, paint: (c: Ink) => void) {
   return map;
 }
 
-function spectrum(c: Ink, length: number) {
+function spectrum(c: Ink, length: number, foil: ChampionCard['foil'] = 'rainbow') {
   const g = c.createLinearGradient(0, 0, length, length * .6);
-  const colors = ['#a7c9ed','#fff','#e2bafe','#94f6ff','#fffbdc','#f7b9cb','#bbcdf9','#ebffff','#cebbf9'];
+  const colors = foil === 'ice'
+    ? ['#7993af','#faffff','#87d5ff','#bcc8d6','#ffffff','#79bcef','#dfe9f4','#f4ffff','#8da6be']
+    : ['#a7c9ed','#fff','#e2bafe','#94f6ff','#fffbdc','#f7b9cb','#bbcdf9','#ebffff','#cebbf9'];
   colors.forEach((color, i) => g.addColorStop(i/(colors.length-1), color));
   return g;
 }
 
-function frame(c: Ink) {
-  c.fillStyle = spectrum(c, 1340);
+function frame(c: Ink, foil: ChampionCard['foil']) {
+  c.fillStyle = spectrum(c, 1340, foil);
   c.fillRect(0,0,1000,1400);
   c.beginPath();
   c.roundRect(21,21,958,1358,39);
@@ -37,7 +39,7 @@ function frame(c: Ink) {
 
 export function cardFace(card: ChampionCard, art: HTMLImageElement) {
   return print(1000,1400,c => {
-    frame(c);
+    frame(c, card.foil);
     c.fillStyle = '#100e1c';
     c.fillRect(21,21,958,1358);
     const [x,y,width,height] = card.placement;
@@ -66,9 +68,9 @@ export function cardFace(card: ChampionCard, art: HTMLImageElement) {
   });
 }
 
-export function cardBack(art: HTMLImageElement) {
+export function cardBack(art: HTMLImageElement, foil: ChampionCard['foil']) {
   return print(1000,1400,c => {
-    frame(c);
+    frame(c, foil);
     c.drawImage(art,21,21,958,1358);
   });
 }
