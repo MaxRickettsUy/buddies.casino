@@ -10,240 +10,186 @@ import { BANKROLL_CHANGED } from '../Weekly.tsx';
 
 const padEdition = (edition: number) => `No. ${String(edition).padStart(2, '0')}`;
 
+/** The combination dial's 60 marks: [angle, whether it's one of the twelve long ones]. */
+const DIAL_MARKS = Array.from({ length: 60 }, (_, i) => [i * 6, i % 5 === 0] as const);
+const WHEEL_SPOKES = [0, 72, 144, 216, 288];
+const FRONT_HANDLE = 'M 102 154 C 100 24, 172 28, 170 160';
+const BACK_HANDLE = 'M 132 128 C 132 14, 200 18, 200 132';
+
+/** A twisted gold cord: a dark edge, the cord, then short slanting glints along it. */
+function Rope({ d, back = false }: { d: string; back?: boolean }) {
+  return (
+    <g fill="none" strokeLinecap="round" opacity={back ? 0.75 : 1}>
+      <path d={d} stroke="#4d3813" strokeWidth="7" />
+      <path d={d} stroke={back ? '#8f6f35' : '#cfa958'} strokeWidth="5.2" />
+      <path d={d} stroke={back ? '#b8934c' : '#f8e6b4'} strokeWidth="3.4" strokeLinecap="butt" strokeDasharray="1.8 3.4" />
+    </g>
+  );
+}
+
 /**
- * Heavyweight emerald & brushed-brass boutique shopping bag branded for buddies.casino · THE VAULT,
- * complete with ivory tissue paper, braided gold handles, brass grommets, and a numbered hang-tag.
+ * The bag a purchase comes in: an emerald boutique bag whose face is the Vault's door, with a
+ * combination dial pressed into the paper and a brass handwheel at its centre. Seen from slightly
+ * above and to the right, open, with ivory tissue, rope handles and a tag numbered for the edition.
  */
 function VaultShoppingBag({ edition, run }: { edition: number; run: number }) {
-  const tag = padEdition(edition);
-  const ofRun = `OF ${String(run).padStart(2, '0')}`;
-
   return (
     <div class="vco-bag-wrap">
       <svg
         class="vco-bag-svg"
-        viewBox="0 0 320 380"
+        viewBox="30 38 264 336"
         role="img"
-        aria-label={`buddies.casino The Vault luxury shopping bag, ${tag} of ${run}`}
+        aria-label={`Shopping bag from The Vault at buddies.casino, tagged ${padEdition(edition)} of ${run}`}
       >
         <defs>
-          <radialGradient id="vco-spot" cx="50%" cy="46%" r="54%">
-            <stop offset="0%" stopColor="#2c5c52" stopOpacity="0.58" />
-            <stop offset="100%" stopColor="#071311" stopOpacity="0" />
+          <radialGradient id="vco-shadow">
+            <stop offset="0%" stopColor="#000" stopOpacity="0.7" />
+            <stop offset="60%" stopColor="#000" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="vco-shadow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#000000" stopOpacity="0.65" />
-            <stop offset="70%" stopColor="#000000" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+          <linearGradient id="vco-front" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#2a6757" />
+            <stop offset="50%" stopColor="#1a4a3d" />
+            <stop offset="100%" stopColor="#0f3029" />
+          </linearGradient>
+          <linearGradient id="vco-side" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#12382f" />
+            <stop offset="100%" stopColor="#09201b" />
+          </linearGradient>
+          <radialGradient id="vco-dish">
+            <stop offset="0%" stopColor="#0c2a23" />
+            <stop offset="78%" stopColor="#143d33" />
+            <stop offset="100%" stopColor="#1d5043" />
           </radialGradient>
-          <linearGradient id="vco-front" x1="15%" y1="0%" x2="88%" y2="100%">
-            <stop offset="0%" stopColor="#1b4338" />
-            <stop offset="48%" stopColor="#112e26" />
-            <stop offset="100%" stopColor="#091a16" />
-          </linearGradient>
-          <linearGradient id="vco-side" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0c221c" />
-            <stop offset="100%" stopColor="#06120f" />
-          </linearGradient>
-          <linearGradient id="vco-cuff" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#235246" />
-            <stop offset="100%" stopColor="#13332b" />
-          </linearGradient>
-          <linearGradient id="vco-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f3dfa7" />
+          <linearGradient id="vco-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#f8e8ba" />
             <stop offset="45%" stopColor="#d4b064" />
-            <stop offset="100%" stopColor="#9d7b38" />
+            <stop offset="100%" stopColor="#98732f" />
           </linearGradient>
-          <linearGradient id="vco-tissue" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#fbf5e8" />
-            <stop offset="100%" stopColor="#dfd2b8" />
+          <linearGradient id="vco-tissue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fffaf0" />
+            <stop offset="100%" stopColor="#d3c4a5" />
           </linearGradient>
-          <linearGradient id="vco-tissue-shade" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#efe4cc" />
-            <stop offset="100%" stopColor="#cbbca0" />
-          </linearGradient>
-          <linearGradient id="vco-shine" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f3dfa7" stopOpacity="0" />
-            <stop offset="48%" stopColor="#f3dfa7" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#f3dfa7" stopOpacity="0" />
+          <linearGradient id="vco-tissue-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e9dec7" />
+            <stop offset="100%" stopColor="#a99a7c" />
           </linearGradient>
         </defs>
 
-        {/* Ambient emerald spotlight & floor shadow */}
-        <ellipse cx="160" cy="205" rx="145" ry="145" fill="url(#vco-spot)" />
-        <ellipse cx="164" cy="348" rx="108" ry="18" fill="url(#vco-shadow)" />
+        <ellipse cx="168" cy="347" rx="126" ry="20" fill="url(#vco-shadow)" />
 
-        {/* Back braided handle (behind tissue) */}
+        {/* Inside of the bag, then what stands in it, back to front */}
+        <path d="M 50 132 L 100 114 L 272 128 L 222 146 Z" fill="#061511" />
         <path
-          d="M 118 118 C 118 46, 202 46, 202 118"
-          fill="none"
-          stroke="#7b5f2b"
-          strokeWidth="6.5"
-          strokeLinecap="round"
+          d="M 82 134 C 84 114, 92 98, 102 84 C 112 92, 119 97, 127 100 C 138 88, 149 78, 160 72 C 168 82, 176 90, 185 95 C 198 88, 212 84, 226 83 C 231 98, 240 114, 246 134 L 222 146 Z"
+          fill="url(#vco-tissue-back)"
         />
-
-        {/* Pleated ivory boutique tissue paper peeking out of the bag */}
+        <Rope d={BACK_HANDLE} back />
         <path
-          d="M 74 118 L 88 76 L 122 95 L 146 66 L 178 92 L 210 71 L 234 96 L 246 118 Z"
-          fill="url(#vco-tissue-shade)"
-        />
-        <path
-          d="M 80 118 L 106 82 L 136 102 L 166 74 L 196 99 L 222 83 L 240 118 Z"
+          d="M 60 134 C 61 118, 66 106, 74 95 C 86 101, 96 109, 106 119 C 114 105, 124 95, 137 88 C 147 98, 155 108, 163 121 C 176 108, 191 101, 208 98 C 214 110, 222 120, 236 132 L 222 148 Z"
           fill="url(#vco-tissue)"
         />
         <path
-          d="M 106 82 L 122 118 M 166 74 L 160 118 M 222 83 L 204 118"
-          stroke="#d5c6a8"
-          strokeWidth="1"
-          opacity="0.7"
-        />
-
-        {/* Bag right gusset (3D depth) */}
-        <polygon points="244,116 266,126 262,334 244,346" fill="url(#vco-side)" />
-        <line x1="255" y1="122" x2="253" y2="339" stroke="#1d443a" strokeWidth="1" opacity="0.55" />
-
-        {/* Bag front panel */}
-        <path
-          d="M 68 116 L 244 116 L 244 346 L 68 346 Z"
-          fill="url(#vco-front)"
-          stroke="#c9a45c"
-          strokeOpacity="0.3"
-          strokeWidth="1"
-        />
-
-        {/* Folded top cuff & gold trim hairline */}
-        <rect x="68" y="116" width="176" height="30" fill="url(#vco-cuff)" />
-        <line x1="68" y1="146" x2="244" y2="146" stroke="#081512" strokeWidth="1.4" opacity="0.75" />
-        <line x1="68" y1="147.2" x2="244" y2="147.2" stroke="url(#vco-gold)" strokeWidth="0.7" opacity="0.45" />
-
-        {/* Subtle inner brass frame on front panel */}
-        <rect
-          x="79"
-          y="158"
-          width="154"
-          height="176"
-          rx="2"
+          d="M 74 95 C 77 110, 82 122, 90 137 M 137 88 C 133 106, 132 122, 135 141 M 137 88 C 144 106, 148 122, 150 142 M 208 98 C 200 112, 195 127, 194 144"
           fill="none"
-          stroke="url(#vco-gold)"
-          strokeWidth="0.85"
-          opacity="0.36"
-        />
-
-        {/* Foil-embossed Vault wheel crest */}
-        <g transform="translate(156, 200)" stroke="url(#vco-gold)" fill="none">
-          <circle cx="0" cy="0" r="14" strokeWidth="1.5" />
-          <circle cx="0" cy="0" r="9.5" strokeWidth="0.85" opacity="0.75" />
-          <circle cx="0" cy="0" r="2.8" fill="url(#vco-gold)" stroke="none" />
-          <line x1="-11" y1="0" x2="11" y2="0" strokeWidth="1.25" />
-          <line x1="0" y1="-11" x2="0" y2="11" strokeWidth="1.25" />
-        </g>
-
-        {/* Embossed brand typography */}
-        <text
-          x="156"
-          y="246"
-          textAnchor="middle"
-          fill="url(#vco-gold)"
-          fontFamily="var(--serif)"
-          fontSize="21"
-          fontWeight="500"
-          letterSpacing="-0.02em"
-        >
-          buddies.casino
-        </text>
-        <line x1="120" y1="258" x2="192" y2="258" stroke="url(#vco-gold)" strokeWidth="0.8" opacity="0.55" />
-        <text
-          x="156"
-          y="277"
-          textAnchor="middle"
-          fill="#e8d299"
-          fontFamily="var(--sans)"
-          fontSize="10.5"
-          fontWeight="600"
-          letterSpacing="0.38em"
-        >
-          THE VAULT
-        </text>
-        <text
-          x="156"
-          y="314"
-          textAnchor="middle"
-          fill="#c9a45c"
+          stroke="#b9a985"
+          strokeWidth="1"
           opacity="0.65"
-          fontFamily="var(--sans)"
-          fontSize="8.5"
-          fontWeight="600"
-          letterSpacing="0.28em"
-        >
-          NUMBERED EDITION
-        </text>
+        />
 
-        {/* Subtle diagonal satin sheen across bag face */}
-        <polygon points="68,116 176,116 112,346 68,346" fill="url(#vco-shine)" />
+        {/* Side, folded inwards down its middle */}
+        <path d="M 222 146 L 272 128 L 272 334 L 222 352 Z" fill="url(#vco-side)" />
+        <path d="M 247 137 L 272 128 L 272 334 L 247 298 Z" fill="#000" opacity="0.28" />
+        <path d="M 222 352 L 247 298 L 272 334 Z" fill="#1b4b3e" opacity="0.4" />
+        <path d="M 222 146 L 272 128" stroke="#5c9583" strokeWidth="1" opacity="0.6" />
 
-        {/* Brass grommets */}
-        <g>
-          <circle cx="114" cy="132" r="5.5" fill="#0b1a16" stroke="url(#vco-gold)" strokeWidth="1.8" />
-          <circle cx="198" cy="132" r="5.5" fill="#0b1a16" stroke="url(#vco-gold)" strokeWidth="1.8" />
+        {/* Front, drawn flat (172 × 206) and tilted into place */}
+        <g transform="matrix(1 0.0814 0 1 50 132)">
+          <rect width="172" height="206" fill="url(#vco-front)" />
+          <path d="M 0 0.5 H 172" stroke="#86b8a8" strokeWidth="1" opacity="0.7" />
+          <path d="M 171.5 0 V 206" stroke="#70a797" strokeWidth="1" opacity="0.45" />
+
+          {/* The dial, pressed into the paper: shade along its top edge, light along its bottom */}
+          <g transform="translate(86 85)">
+            <circle cy="-1" r="50" fill="#0a251f" />
+            <circle cy="1" r="50" fill="#4a8472" opacity="0.7" />
+            <circle r="49.5" fill="url(#vco-dish)" />
+            {DIAL_MARKS.map(([angle, long]) => (
+              <path
+                key={angle}
+                d={long ? 'M 0 -46 V -37' : 'M 0 -46 V -41.5'}
+                transform={`rotate(${angle})`}
+                stroke={long ? '#d9b76e' : '#8f8152'}
+                strokeWidth={long ? 1.5 : 0.9}
+              />
+            ))}
+            <circle r="32" fill="none" stroke="#2f6b5b" strokeWidth="1" />
+
+            {/* Brass handwheel: spokes on a broad hub (a ring would make it a ship's helm), over its shadow */}
+            <g transform="translate(1.5 3)" stroke="#04110e" strokeWidth="6" strokeLinecap="round" opacity="0.5">
+              {WHEEL_SPOKES.map((angle) => (
+                <path key={angle} d="M 0 0 V -24" transform={`rotate(${angle})`} />
+              ))}
+            </g>
+            {WHEEL_SPOKES.map((angle) => (
+              <g key={angle} transform={`rotate(${angle})`}>
+                <path d="M -2.8 0 L -1.7 -24 H 1.7 L 2.8 0 Z" fill="#d4b064" />
+                <path d="M 0 0 L 0 -24 H 1.7 L 2.8 0 Z" fill="#98732f" opacity="0.6" />
+                <circle cy="-25" r="4.2" fill="url(#vco-gold)" />
+              </g>
+            ))}
+            <circle r="11" fill="url(#vco-gold)" stroke="#6f5220" strokeWidth="0.8" />
+            <circle r="6.5" fill="none" stroke="#7d5f28" strokeWidth="1" />
+            <circle r="2.4" fill="#6f5220" />
+          </g>
+
+          <text
+            x="86"
+            y="172"
+            textAnchor="middle"
+            fill="url(#vco-gold)"
+            fontFamily="var(--serif)"
+            fontSize="28"
+            fontWeight="600"
+            letterSpacing="-0.01em"
+          >
+            The Vault
+          </text>
+          <text
+            x="86"
+            y="190"
+            textAnchor="middle"
+            fill="#e6cc90"
+            fontFamily="var(--sans)"
+            fontSize="11"
+            fontWeight="500"
+            letterSpacing="0.04em"
+          >
+            at buddies.casino
+          </text>
+
+          {[52, 120].map((x) => (
+            <circle key={x} cx={x} cy="18" r="5.5" fill="#06150f" stroke="url(#vco-gold)" strokeWidth="2" />
+          ))}
         </g>
 
-        {/* Front braided gold-brass ribbon handle */}
-        <path
-          d="M 114 132 C 114 54, 198 54, 198 132"
-          fill="none"
-          stroke="url(#vco-gold)"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 114 132 C 114 54, 198 54, 198 132"
-          fill="none"
-          stroke="#fff6da"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
+        <Rope d={FRONT_HANDLE} />
 
-        {/* Brass edition hang-tag tied to right grommet */}
-        <g class="vco-tag" transform="translate(198, 134) rotate(-8)">
-          <path d="M 0 0 C 8 10, 14 20, 16 32" fill="none" stroke="url(#vco-gold)" strokeWidth="1.4" />
-          <g transform="translate(4, 30)">
-            <rect
-              x="0"
-              y="0"
-              width="46"
-              height="32"
-              rx="4"
-              fill="#0c201b"
-              stroke="url(#vco-gold)"
-              strokeWidth="1.2"
-            />
-            <circle cx="12" cy="6" r="1.8" fill="url(#vco-gold)" />
-            <text
-              x="23"
-              y="18"
-              textAnchor="middle"
-              fill="#f3dfa7"
-              fontFamily="var(--sans)"
-              fontSize="9.5"
-              fontWeight="700"
-              letterSpacing="0.04em"
-            >
-              {tag}
-            </text>
-            <text
-              x="23"
-              y="27"
-              textAnchor="middle"
-              fill="#b8c8c3"
-              fontFamily="var(--sans)"
-              fontSize="6.5"
-              fontWeight="600"
-              letterSpacing="0.16em"
-            >
-              {ofRun}
-            </text>
-          </g>
+        {/* Edition tag, on a cord from the right-hand handle */}
+        <path d="M 170 160 C 184 184, 218 160, 239 187" fill="none" stroke="#e6cc90" strokeWidth="1.3" />
+        <g transform="translate(239 184) rotate(-7)">
+          <path d="M -13 2 L -21 12 V 68 H 23 V 14 L 15 4 Z" fill="#000" opacity="0.35" />
+          <path d="M -13 -4 H 13 L 21 6 V 64 H -21 V 6 Z" fill="#f5eddc" stroke="#c9a45c" strokeWidth="1.2" />
+          <circle cy="4" r="2.6" fill="#0c2a23" stroke="#c9a45c" strokeWidth="1.2" />
+          <text y="20" textAnchor="middle" fill="#7a5c22" fontFamily="var(--sans)" fontSize="8" fontWeight="700">
+            No.
+          </text>
+          <text y="43" textAnchor="middle" fill="#12382f" fontFamily="var(--serif)" fontSize="25" fontWeight="600">
+            {String(edition).padStart(2, '0')}
+          </text>
+          <text y="56" textAnchor="middle" fill="#7a5c22" fontFamily="var(--sans)" fontSize="8" fontWeight="700">
+            of {run}
+          </text>
         </g>
       </svg>
     </div>
