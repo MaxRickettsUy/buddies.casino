@@ -8,7 +8,7 @@ import { NameIcon } from '../Emoji.tsx';
 import { LobbyLinks } from '../Lobby.tsx';
 import { BackToTable, PageBar } from '../PageBar.tsx';
 import { BANKROLL_CHANGED } from '../Weekly.tsx';
-import { VaultCheckoutModal } from './VaultCheckoutModal.tsx';
+import { VaultCheckoutModal, VaultSuccessModal } from './VaultCheckoutModal.tsx';
 import { VaultViewer } from './VaultViewer.tsx';
 import './vault.css';
 
@@ -182,6 +182,7 @@ export default function VaultPage() {
     return isVaultItemId(q) ? q : null;
   });
   const [checkout, setCheckout] = useState<{ item: VaultListing; edition: number; bankroll: number } | null>(null);
+  const [receipt, setReceipt] = useState<{ item: VaultListing; edition: number; bankroll: number } | null>(null);
 
   useEffect(() => {
     document.title = 'The Vault | buddies.casino';
@@ -272,7 +273,7 @@ export default function VaultPage() {
         <LobbyLinks profile={false} leaderboard={false} />
       </main>
 
-      {selected && vault && !checkout && (
+      {selected && vault && !checkout && !receipt && (
         <InspectModal
           item={selected}
           bankroll={vault.bankroll}
@@ -291,11 +292,23 @@ export default function VaultPage() {
           edition={checkout.edition}
           bankroll={checkout.bankroll}
           onClose={() => setCheckout(null)}
-          onDone={() => {
+          onSuccess={(nextVault, done) => {
+            setVault(nextVault);
             setCheckout(null);
+            setReceipt(done);
+          }}
+        />
+      )}
+
+      {receipt && (
+        <VaultSuccessModal
+          item={receipt.item}
+          edition={receipt.edition}
+          bankroll={receipt.bankroll}
+          onDone={() => {
+            setReceipt(null);
             select(null);
           }}
-          onBought={(nextVault) => setVault(nextVault)}
         />
       )}
     </>

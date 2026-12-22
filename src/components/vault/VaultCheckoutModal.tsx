@@ -14,20 +14,12 @@ const padEdition = (edition: number) => `No. ${String(edition).padStart(2, '0')}
  * Heavyweight emerald & brushed-brass boutique shopping bag branded for buddies.casino · THE VAULT,
  * complete with ivory tissue paper, braided gold handles, brass grommets, and a numbered hang-tag.
  */
-function VaultShoppingBag({
-  edition,
-  run,
-  purchased,
-}: {
-  edition: number;
-  run: number;
-  purchased: boolean;
-}) {
-  const tag = `${padEdition(edition)}`;
+function VaultShoppingBag({ edition, run }: { edition: number; run: number }) {
+  const tag = padEdition(edition);
   const ofRun = `OF ${String(run).padStart(2, '0')}`;
 
   return (
-    <div class={`vco-bag-wrap${purchased ? ' purchased' : ''}`}>
+    <div class="vco-bag-wrap">
       <svg
         class="vco-bag-svg"
         viewBox="0 0 320 380"
@@ -36,7 +28,7 @@ function VaultShoppingBag({
       >
         <defs>
           <radialGradient id="vco-spot" cx="50%" cy="46%" r="54%">
-            <stop offset="0%" stopColor="#2c5c52" stopOpacity="0.5" />
+            <stop offset="0%" stopColor="#2c5c52" stopOpacity="0.58" />
             <stop offset="100%" stopColor="#071311" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="vco-shadow" cx="50%" cy="50%" r="50%">
@@ -72,7 +64,7 @@ function VaultShoppingBag({
           </linearGradient>
           <linearGradient id="vco-shine" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#f3dfa7" stopOpacity="0" />
-            <stop offset="48%" stopColor="#f3dfa7" stopOpacity="0.16" />
+            <stop offset="48%" stopColor="#f3dfa7" stopOpacity="0.18" />
             <stop offset="100%" stopColor="#f3dfa7" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -115,7 +107,7 @@ function VaultShoppingBag({
           d="M 68 116 L 244 116 L 244 346 L 68 346 Z"
           fill="url(#vco-front)"
           stroke="#c9a45c"
-          strokeOpacity="0.28"
+          strokeOpacity="0.3"
           strokeWidth="1"
         />
 
@@ -134,7 +126,7 @@ function VaultShoppingBag({
           fill="none"
           stroke="url(#vco-gold)"
           strokeWidth="0.85"
-          opacity="0.34"
+          opacity="0.36"
         />
 
         {/* Foil-embossed Vault wheel crest */}
@@ -259,42 +251,33 @@ function VaultShoppingBag({
 }
 
 /**
- * Dedicated Vault checkout modal featuring the buddies.casino Vault branded luxury shopping bag,
- * receipt breakdown, and cash-register confirmation.
+ * Step 1: Dedicated checkout confirmation modal with item summary and receipt ledger.
  */
 export function VaultCheckoutModal({
   item,
   edition,
   bankroll,
   onClose,
-  onDone,
-  onBought,
+  onSuccess,
 }: {
   item: VaultListing;
   edition: number;
   bankroll: number;
   onClose: () => void;
-  onDone: () => void;
-  onBought: (nextVault: VaultView, edition: number) => void;
+  onSuccess: (nextVault: VaultView, receipt: { item: VaultListing; edition: number; bankroll: number }) => void;
 }) {
-  const go = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<{ edition: number; bankroll: number } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) {
-        if (receipt) onDone();
-        else onClose();
-      }
+      if (e.key === 'Escape' && !busy) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [busy, receipt, onClose, onDone]);
+  }, [busy, onClose]);
 
-  const activeEdition = receipt?.edition ?? edition;
-  const afterBalance = receipt ? receipt.bankroll : Math.max(0, bankroll - item.price);
+  const afterBalance = Math.max(0, bankroll - item.price);
 
   async function completePurchase() {
     setBusy(true);
@@ -315,21 +298,18 @@ export function VaultCheckoutModal({
         throw new Error(body.error ?? 'Could not complete that purchase.');
       }
       playVaultBuy();
-      setReceipt({ edition: body.item.edition, bankroll: body.bankroll ?? afterBalance });
-      onBought(body.vault, body.item.edition);
       window.dispatchEvent(new Event(BANKROLL_CHANGED));
+      const updatedItem = body.vault.items.find((i) => i.id === item.id) ?? item;
+      onSuccess(body.vault, {
+        item: updatedItem,
+        edition: body.item.edition,
+        bankroll: body.bankroll ?? afterBalance,
+      });
     } catch (e) {
       setError((e as Error).message || 'Could not complete that purchase.');
-    } finally {
       setBusy(false);
     }
   }
-
-  const dismiss = () => {
-    if (busy) return;
-    if (receipt) onDone();
-    else onClose();
-  };
 
   const modal = (
     <div
@@ -338,26 +318,138 @@ export function VaultCheckoutModal({
       aria-modal="true"
       aria-label={`Checkout · ${item.name}`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
+        if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
-      <div class="vault-modal vco-modal">
+      <div class="vault-modal vco-confirm-modal">
         <button
           type="button"
           class="vault-modal-close"
-          onClick={dismiss}
+          onClick={onClose}
           disabled={busy}
           aria-label="Close checkout"
         >
           <X size={18} aria-hidden="true" />
         </button>
 
+        <div class="vco-body">
+          <div class="vault-detail-maker">The Vault · Checkout</div>
+          <h2 class="vco-heading">Confirm purchase</h2>
+
+          <div class="vco-item-row">
+            <div class="vco-item-thumb">
+              <img src={item.image} alt={item.alt} />
+            </div>
+            <div class="vco-item-meta">
+              <span class="vco-item-maker">{item.maker}</span>
+              <strong class="vco-item-name">{item.name}</strong>
+              <span class="vco-item-ed">
+                {padEdition(edition)} of {item.run}
+              </span>
+            </div>
+          </div>
+
+          <dl class="vco-ledger">
+            <div>
+              <dt>Item price</dt>
+              <dd class="price">{money(item.price)}</dd>
+            </div>
+            <div>
+              <dt>Available bankroll</dt>
+              <dd>{money(bankroll)}</dd>
+            </div>
+            <div>
+              <dt>Balance after</dt>
+              <dd>{money(afterBalance)}</dd>
+            </div>
+            <div>
+              <dt>House sell-back</dt>
+              <dd>{money(item.sellPrice)} (50%)</dd>
+            </div>
+          </dl>
+
+          <p class="vco-fine">
+            Buying leaves your all-time profit unchanged. Buybacks stay locked while you own a Vault item.
+          </p>
+
+          {error && (
+            <p class="vault-msg error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <div class="vco-actions">
+            <button
+              type="button"
+              class="vault-buy-btn"
+              disabled={busy}
+              onClick={() => void completePurchase()}
+            >
+              {busy ? 'Completing purchase…' : `Complete purchase · ${money(item.price)}`}
+            </button>
+            <button type="button" class="vault-cancel-btn" disabled={busy} onClick={onClose}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return typeof document === 'undefined' ? modal : createPortal(modal, document.body);
+}
+
+/**
+ * Step 2: Separate celebratory checkout success modal featuring the buddies.casino · THE VAULT
+ * branded luxury shopping bag and purchase receipt.
+ */
+export function VaultSuccessModal({
+  item,
+  edition,
+  bankroll,
+  onDone,
+}: {
+  item: VaultListing;
+  edition: number;
+  bankroll: number;
+  onDone: () => void;
+}) {
+  const go = useNavigate();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onDone();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onDone]);
+
+  const modal = (
+    <div
+      class="vault-modal-backdrop vco-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Purchased ${item.name} · ${padEdition(edition)}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onDone();
+      }}
+    >
+      <div class="vault-modal vco-success-modal">
+        <button
+          type="button"
+          class="vault-modal-close"
+          onClick={onDone}
+          aria-label="Close"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+
         <div class="vco-spread">
-          <VaultShoppingBag edition={activeEdition} run={item.run} purchased={Boolean(receipt)} />
+          <VaultShoppingBag edition={edition} run={item.run} />
 
           <div class="vco-body">
-            <div class="vault-detail-maker">The Vault · Checkout</div>
-            <h2 class="vco-heading">{receipt ? 'In your bag' : 'Confirm purchase'}</h2>
+            <div class="vault-detail-maker">buddies.casino · The Vault</div>
+            <h2 class="vco-heading">It’s in the bag</h2>
 
             <div class="vco-item-row">
               <div class="vco-item-thumb">
@@ -367,89 +459,36 @@ export function VaultCheckoutModal({
                 <span class="vco-item-maker">{item.maker}</span>
                 <strong class="vco-item-name">{item.name}</strong>
                 <span class="vco-item-ed">
-                  {padEdition(activeEdition)} of {item.run}
+                  {padEdition(edition)} of {item.run}
                 </span>
               </div>
             </div>
 
-            <dl class="vco-ledger">
-              <div>
-                <dt>Item price</dt>
-                <dd class="price">{money(item.price)}</dd>
-              </div>
-              {!receipt && (
-                <div>
-                  <dt>Available bankroll</dt>
-                  <dd>{money(bankroll)}</dd>
-                </div>
-              )}
-              <div>
-                <dt>{receipt ? 'Remaining bankroll' : 'Balance after'}</dt>
-                <dd>{money(afterBalance)}</dd>
-              </div>
-              <div>
-                <dt>House sell-back</dt>
-                <dd>{money(item.sellPrice)} (50%)</dd>
-              </div>
-            </dl>
+            <div class="vault-owned-box">
+              <span class="vault-owned-title">
+                <Check size={16} aria-hidden="true" />
+                Purchased · {padEdition(edition)} of {item.run}
+              </span>
+              <span class="vault-owned-sub">
+                Added to your profile showcase. Remaining bankroll: {money(bankroll)}.
+              </span>
+            </div>
 
-            {receipt ? (
-              <div class="vco-done">
-                <div class="vault-owned-box">
-                  <span class="vault-owned-title">
-                    <Check size={16} aria-hidden="true" />
-                    Purchased · {padEdition(receipt.edition)} of {item.run}
-                  </span>
-                  <span class="vault-owned-sub">
-                    Added to your profile showcase. Your all-time profit is unchanged.
-                  </span>
-                </div>
-                <div class="vco-actions">
-                  <a
-                    class="vault-buy-btn vco-btn-link"
-                    href="/profile"
-                    onClick={(e) => {
-                      onDone();
-                      navClick('/profile', go)?.(e);
-                    }}
-                  >
-                    View in Profile
-                  </a>
-                  <button type="button" class="vault-cancel-btn" onClick={onDone}>
-                    Back to The Vault
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <p class="vco-fine">
-                  Buying leaves your all-time profit unchanged. Buybacks stay locked while you own a Vault item.
-                </p>
-                {error && (
-                  <p class="vault-msg error" role="alert">
-                    {error}
-                  </p>
-                )}
-                <div class="vco-actions">
-                  <button
-                    type="button"
-                    class="vault-buy-btn"
-                    disabled={busy}
-                    onClick={() => void completePurchase()}
-                  >
-                    {busy ? 'Completing purchase…' : `Complete purchase · ${money(item.price)}`}
-                  </button>
-                  <button
-                    type="button"
-                    class="vault-cancel-btn"
-                    disabled={busy}
-                    onClick={onClose}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </>
-            )}
+            <div class="vco-actions">
+              <a
+                class="vault-buy-btn vco-btn-link"
+                href="/profile"
+                onClick={(e) => {
+                  onDone();
+                  navClick('/profile', go)?.(e);
+                }}
+              >
+                View in Profile
+              </a>
+              <button type="button" class="vault-cancel-btn" onClick={onDone}>
+                Back to The Vault
+              </button>
+            </div>
           </div>
         </div>
       </div>

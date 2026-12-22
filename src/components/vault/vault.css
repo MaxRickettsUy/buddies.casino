@@ -708,14 +708,31 @@
   }
 }
 
-/* Luxury Boutique Checkout Modal */
+/* Luxury Boutique Checkout & Success Modals */
 .vco-backdrop {
   z-index: 70;
 }
 
-.vco-modal {
-  width: min(860px, 100%);
-  background: radial-gradient(ellipse 64% 80% at 24% 48%, #1e3f38 0%, #091815 62%, #050d0c 100%);
+.vco-confirm-modal {
+  width: min(500px, 100%);
+  background: radial-gradient(ellipse 90% 70% at 50% 0%, #1d3c35 0%, #091815 62%, #050d0c 100%);
+}
+
+.vco-success-modal {
+  width: min(840px, 100%);
+  background: radial-gradient(ellipse 64% 80% at 24% 48%, #21473e 0%, #091815 62%, #050d0c 100%);
+  animation: vco-modal-in 0.28s var(--ease-out);
+}
+
+@keyframes vco-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .vco-spread {
@@ -736,10 +753,6 @@
   height: auto;
   display: block;
   filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.45));
-  transition: transform 0.45s var(--ease-out);
-}
-
-.vco-bag-wrap.purchased .vco-bag-svg {
   animation: vco-bag-settle 0.55s var(--ease-out);
 }
 
