@@ -240,7 +240,7 @@ export class Wallets {
     const w = this.map.get(token);
     if (!w) return false;
     if (rich) {
-      // Enough for any one item in the Vault; three clicks buy the lot ($310,000).
+      // Enough for any one item in the Vault; a few clicks buy the lot.
       w.bankroll += 150_000;
       w.history.push(w.bankroll);
       return true;

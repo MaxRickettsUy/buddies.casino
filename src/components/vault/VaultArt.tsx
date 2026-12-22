@@ -34,6 +34,11 @@ const catalogue = {
     views:['Set','Front','Edge','Reverse'],
   },
   ...championCards,
+  'shovel-chain': {
+    name:VAULT_BY_ID['shovel-chain'].shortName, file:'shovel-chain', run:VAULT_BY_ID['shovel-chain'].run,
+    price:formatPrice(VAULT_BY_ID['shovel-chain'].price), editionView:'Clasp', alt:VAULT_BY_ID['shovel-chain'].alt,
+    views:['Front','Chain','Pendant','Clasp','Back'],
+  },
   jersey: {
     name:VAULT_BY_ID.jersey.shortName, file:'assman-jersey', run:VAULT_BY_ID.jersey.run, price:formatPrice(VAULT_BY_ID.jersey.price), editionView:'Plate',
     alt:VAULT_BY_ID.jersey.alt,
@@ -69,6 +74,11 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
     const {coinScene} = await import('./coinScene.ts');
     signal.throwIfAborted();
     return coinScene(canvas);
+  }
+  if (key === 'shovel-chain') {
+    const {shovelChainScene} = await import('./shovelChainScene.ts');
+    signal.throwIfAborted();
+    return shovelChainScene(canvas,run);
   }
   const {watchScene} = await import('./watchScene.ts');
   signal.throwIfAborted();
@@ -196,6 +206,10 @@ export default function VaultArt() {
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>{name} <em>Holo</em></h1>
           <p>First edition &ensp;·&ensp; #{card.roster} / 020 &ensp;·&ensp; Gem Mint 10</p>
+        </> : key === 'shovel-chain' ? <>
+          <div class="va-label va-maker">Shoveltoss</div>
+          <h1>Diamond <em>Shovel Chain</em></h1>
+          <p>{VAULT_BY_ID[key].subtitle}</p>
         </> : key === 'jersey' ? <>
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>Assman’s <em>Hockey Jersey</em></h1>

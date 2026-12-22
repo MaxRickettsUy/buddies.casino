@@ -26,8 +26,12 @@ const VIEWER_META: Record<VaultItemId, ViewerMeta> = {
   chuggo: { views: championCards.card.views, card: 'card' },
   buck: { views: championCards.buck.views, card: 'buck' },
   alexsama: { views: championCards.alexsama.views, card: 'alexsama' },
+  wagie: { views: championCards.wagie.views, card: 'wagie' },
   coins: {
     views: ['Set', 'Front', 'Edge', 'Reverse'],
+  },
+  'shovel-chain': {
+    views: ['Front', 'Chain', 'Pendant', 'Clasp', 'Back'],
   },
   deepwater: {
     views: ['Classic', 'Dial', 'Profile', 'Caseback'],
@@ -67,6 +71,11 @@ async function loadScene(
     const { coinScene } = await import('./coinScene.ts');
     signal.throwIfAborted();
     return coinScene(canvas) as Scene;
+  }
+  if (itemId === 'shovel-chain') {
+    const { shovelChainScene } = await import('./shovelChainScene.ts');
+    signal.throwIfAborted();
+    return shovelChainScene(canvas, VAULT_BY_ID[itemId].run);
   }
   const { watchScene: createWatch } = await import('./watchScene.ts');
   signal.throwIfAborted();

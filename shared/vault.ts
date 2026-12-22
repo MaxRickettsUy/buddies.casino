@@ -10,7 +10,9 @@ export type VaultItemId =
   | 'chuggo'
   | 'buck'
   | 'alexsama'
+  | 'wagie'
   | 'coins'
+  | 'shovel-chain'
   | 'deepwater'
   | 'royal-flush'
   | 'santos'
@@ -77,6 +79,18 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     artKey: 'alexsama',
   },
   {
+    id: 'wagie',
+    name: 'Wagie Holo Card',
+    shortName: 'Wagie',
+    maker: 'Shoveltoss',
+    subtitle: '2016 First edition · #018 / 020 · Gem Mint 10',
+    price: 5_000,
+    run: 5,
+    image: '/art/vault/wagie.png',
+    alt: 'Wagie leans against a wall with his briefcase and shovel, looking down at the pavement as the city lights come on.',
+    artKey: 'wagie',
+  },
+  {
     id: 'coins',
     name: 'BC Gold Coins',
     shortName: 'BC Gold Coins',
@@ -87,6 +101,18 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     image: '/art/vault/bc-gold-coins.png',
     alt: 'Five gold coins with raised BC initials',
     artKey: 'coins',
+  },
+  {
+    id: 'shovel-chain',
+    name: 'Diamond Shovel Chain',
+    shortName: 'Shovel Chain',
+    maker: 'Shoveltoss',
+    subtitle: '18k yellow gold · Curb chain · Pavé diamond pendant',
+    price: 20_000,
+    run: 3,
+    image: '/art/vault/shovel-chain.png',
+    alt: 'A gold curb chain with a diamond-set shovel pendant and a numbered box clasp',
+    artKey: 'shovel-chain',
   },
   {
     id: 'jersey',

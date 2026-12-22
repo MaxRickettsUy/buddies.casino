@@ -87,6 +87,7 @@ export function createStudio(canvas: HTMLCanvasElement, root: T.Group) {
       const materials = new Set<T.Material>();
       root.traverse(obj => {
         if (obj instanceof T.Mesh) {
+          if (obj instanceof T.InstancedMesh) obj.dispose();
           geometries.add(obj.geometry);
           materials.add(obj.material);
         }

@@ -12,14 +12,16 @@ The switch is in `server/flags.ts`, which marks the page for `src/flags.ts` to r
 
 ## The catalogue
 
-Every name, team, character and mark is invented. All nine pieces sit in fixed numbered runs (`shared/vault.ts`):
+Every name, team, character and mark is invented. All eleven pieces sit in fixed numbered runs (`shared/vault.ts`):
 
 | Item | Maker | Price | Run | What you see |
 |---|---|---|---|---|
 | **Chuggo Holo Card** | Shoveltoss | $5,000 | 5 | Chuggo, champion #007/020 (2021 First edition), on a foil card in a graded slab ([chuggo-art.md](chuggo-art.md)) |
 | **Buck Holo Card** | Shoveltoss | $5,000 | 5 | Buck, champion #004/020 (2018 First edition), on a foil card in a graded slab ([buck-art.md](buck-art.md)) |
 | **Alexsama Holo Card** | Shoveltoss | $5,000 | 5 | Alexsama, champion #001/020 (2017 First edition), on a foil card in a graded slab ([alexsama-art.md](alexsama-art.md)) |
+| **Wagie Holo Card** | Shoveltoss | $5,000 | 5 | Wagie, champion #018/020 (2016 First edition), on a foil card in a graded slab ([wagie-art.md](wagie-art.md)) |
 | **BC Gold Coins** | The Vault | $10,000 | 10 | Five 200 g coins in 999.9 fine gold with raised BC initials, reeded edges and the set number on the reverse |
+| **Diamond Shovel Chain** | Shoveltoss | $20,000 | 3 | An 18k yellow-gold curb chain with a diamond-set shovel pendant, blue and violet reflections, and the edition engraved on the box clasp |
 | **Assman’s Hockey Jersey** | Shoveltoss | $25,000 | 1 | The only one: Assman’s No. 69 hockey jersey, signed in black ink and framed behind glass in walnut with a brass plate engraved “1 of 1” ([assman-jersey.md](assman-jersey.md)) |
 | **Bartier Santos** | Bartier | $35,000 | 3 | 35.1 mm curved stainless steel square watch with silver opaline Roman dial and blued sword hands |
 | **BOLEX Deepwater 300** | Bolex | $50,000 | 3 | 41 mm steel dive watch with a black ceramic turning bezel, luminous dial and engraved caseback |
@@ -63,7 +65,7 @@ All endpoints identify the player via the `x-player-token` header:
 - `server/vault.ts`: `vaultView`, `lowestFreeEdition`, `buyVaultItem` and `sellVaultItem`
 - `server/wallets.ts`, `server/table.ts`, `server/index.ts`: wallet ownership, `holdings`, `vaultLoss`, buyback block and `/api/vault*` endpoints
 - `src/components/vault/VaultPage.tsx`, `VaultViewer.tsx`, `VaultShowcase.tsx`, `VaultShowcaseModal.tsx`, `vault.css`: the `/vault` shop, reusable 3D viewer, profile showcase and sell-back modal
-- `src/components/vault/watchScene.ts`, `deepwater.ts`, `royalFlush.ts`, `santos.ts`, `nautilus.ts`, `coinScene.ts`, `goldCoins.ts`, `cardScene.ts`, `championCards.ts`, `jerseyScene.ts`, `VaultArt.tsx`: procedural 3D scenes and `/vault-art` still exporter
+- `src/components/vault/watchScene.ts`, `deepwater.ts`, `royalFlush.ts`, `santos.ts`, `nautilus.ts`, `coinScene.ts`, `goldCoins.ts`, `cardScene.ts`, `championCards.ts`, `jerseyScene.ts`, `shovelChainScene.ts`, `VaultArt.tsx`: procedural 3D scenes and `/vault-art` still exporter
 - `src/sound.ts`: `playVaultDoor`, `playVaultBuy` and `playVaultSell`
 - Tests: `test/vault.test.ts`
 - Design history: [vault-plan.md](vault-plan.md)

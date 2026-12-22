@@ -35,7 +35,7 @@
 .vault-art button:hover { background: #ffffff14; }
 .vault-art button[aria-pressed=true] { background: var(--light); color: #0a1717; }
 .vault-art header button { justify-self: end; }
-.vault-art nav { display: flex; gap: 24px; align-items: center; }
+.vault-art nav { display: flex; gap: 20px; align-items: center; }
 .vault-art nav a {
   color: var(--dim);
   text-decoration: none;
@@ -90,7 +90,7 @@
 .va-details dd button { width: 40px; padding: 0; }
 .va-tools { display: flex; gap: 12px; }
 .va-tools button { min-height: 46px; flex: 1; padding: 0 6px; }
-@media (max-width: 1190px) {
+@media (max-width: 1360px) {
   .vault-art header { height: auto; grid-template: 58px auto / auto auto; }
   .vault-art nav { gap: 0 clamp(12px,3vw,24px); grid-row: 2; grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; }
 }
@@ -118,6 +118,6 @@
 }
 
 @media (max-width: 560px) {
-  .vault-art nav { display: grid; grid-template-columns: repeat(3,auto); gap: 0 clamp(6px,2.8vw,16px); text-align: center; }
+  .vault-art nav { gap: 0 clamp(8px,3.5vw,18px); }
   .vault-art nav a { padding: 9px 0; }
 }
