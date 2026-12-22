@@ -16,7 +16,7 @@ const formatDate = (ms: number) =>
 /**
  * A player's Vault showcase, shown on their own profile (/profile and the table menu's Profile tab)
  * and on anyone else's profile (/p/ID). Clicking any item opens it in 3D; on your own profile you
- * can also sell it back to the house for half its price.
+ * can also sell it back to the house for 75% of its price.
  */
 export function VaultShowcase({
   items,

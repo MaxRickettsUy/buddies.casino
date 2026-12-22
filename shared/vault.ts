@@ -1,8 +1,8 @@
 /**
  * The Vault catalogue and shared types (docs/vault-plan.md).
  *
- * Eight numbered collectibles across four price tiers ($2,500 to $25,000). Prices are fixed, one of
- * each item per player, and any owned item can be sold back to the house for half its price.
+ * Eight numbered collectibles priced from $5,000 to $100,000. Prices are fixed, one of
+ * each item per player, and any owned item can be sold back to the house for 75% of its price.
  */
 
 export type VaultItemId =
@@ -37,19 +37,8 @@ export interface VaultItem {
   artKey: string;
 }
 
+/** Cheapest first: the order the shop shows them in. */
 export const VAULT_ITEMS: readonly VaultItem[] = [
-  {
-    id: 'jersey',
-    name: 'Assman’s Hockey Jersey',
-    shortName: 'Assman',
-    maker: 'Shoveltoss',
-    subtitle: 'No. 69 · Signed in black ink · Walnut frame',
-    price: 2_500,
-    run: 25,
-    image: '/art/vault/assman-jersey.png',
-    alt: 'Assman’s signed royal blue No. 69 hockey jersey in a walnut frame',
-    artKey: 'jersey',
-  },
   {
     id: 'chuggo',
     name: 'Chuggo Holo Card',
@@ -57,7 +46,7 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     maker: 'Shoveltoss',
     subtitle: '2021 First edition · #007 / 020 · Gem Mint 10',
     price: 5_000,
-    run: 15,
+    run: 5,
     image: '/art/vault/chuggo.png',
     alt: 'Chuggo sits beside his unicycle, resting an arm on a planted shovel as rain falls over a distant circus',
     artKey: 'card',
@@ -69,7 +58,7 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     maker: 'Shoveltoss',
     subtitle: '2018 First edition · #004 / 020 · Gem Mint 10',
     price: 5_000,
-    run: 15,
+    run: 5,
     image: '/art/vault/buck.png',
     alt: 'Buck carries a shovel across his shoulder in a golden field, the horizon reflected in his sunglasses',
     artKey: 'buck',
@@ -87,12 +76,36 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     artKey: 'coins',
   },
   {
+    id: 'jersey',
+    name: 'Assman’s Hockey Jersey',
+    shortName: 'Assman',
+    maker: 'Shoveltoss',
+    subtitle: 'No. 69 · Signed in black ink · Walnut frame',
+    price: 25_000,
+    run: 1,
+    image: '/art/vault/assman-jersey.png',
+    alt: 'Assman’s signed royal blue No. 69 hockey jersey in a walnut frame',
+    artKey: 'jersey',
+  },
+  {
+    id: 'santos',
+    name: 'Bartier Santos',
+    shortName: 'Santos',
+    maker: 'Bartier',
+    subtitle: '35.1 mm · Stainless steel · Silver opaline',
+    price: 35_000,
+    run: 3,
+    image: '/art/vault/bartier-santos.png',
+    alt: 'Bartier Santos with a silver square dial, black Roman numerals and blued hands',
+    artKey: 'santos',
+  },
+  {
     id: 'deepwater',
     name: 'BOLEX Deepwater 300',
     shortName: 'Deepwater 300',
     maker: 'Bolex',
     subtitle: '41 mm · 904L stainless steel · Black ceramic',
-    price: 25_000,
+    price: 50_000,
     run: 3,
     image: '/art/vault/deepwater-300.png',
     alt: 'BOLEX Deepwater 300 in stainless steel with a black dial',
@@ -104,23 +117,11 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     shortName: 'Royal Flush',
     maker: 'Baudemars',
     subtitle: '41 mm · Stainless steel · Midnight blue',
-    price: 25_000,
+    price: 75_000,
     run: 3,
     image: '/art/vault/royal-flush.png',
     alt: 'Baudemars Royal Flush in steel with an octagonal bezel and blue dial',
     artKey: 'royal-flush',
-  },
-  {
-    id: 'santos',
-    name: 'Bartier Santos',
-    shortName: 'Santos',
-    maker: 'Bartier',
-    subtitle: '35.1 mm · Stainless steel · Silver opaline',
-    price: 25_000,
-    run: 3,
-    image: '/art/vault/bartier-santos.png',
-    alt: 'Bartier Santos with a silver square dial, black Roman numerals and blued hands',
-    artKey: 'santos',
   },
   {
     id: 'nautilus',
@@ -128,7 +129,7 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     shortName: 'Nautilus',
     maker: 'Batek Bhilippe',
     subtitle: '40 mm · Stainless steel · Ribbed blue dial',
-    price: 25_000,
+    price: 100_000,
     run: 3,
     image: '/art/vault/batek-nautilus.png',
     alt: 'Batek Bhilippe Nautilus with a ribbed blue dial, steel bracelet and porthole bezel',
@@ -145,8 +146,9 @@ export const VAULT_IDS: readonly VaultItemId[] = VAULT_ITEMS.map((item) => item.
 export const isVaultItemId = (id: unknown): id is VaultItemId =>
   typeof id === 'string' && Object.hasOwn(VAULT_BY_ID, id);
 
-/** What the house pays when buying an item back: half its purchase price. */
-export const sellBackPrice = (price: number) => Math.floor(price / 2);
+/** The share of an item's price, in percent, the house pays to buy it back. */
+export const SELL_BACK_PERCENT = 75;
+export const sellBackPrice = (price: number) => Math.floor((price * SELL_BACK_PERCENT) / 100);
 
 /** One numbered Vault item held in a player's wallet and shown on their profile showcase. */
 export interface OwnedVaultItem {

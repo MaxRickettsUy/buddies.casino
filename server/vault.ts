@@ -14,7 +14,7 @@ import { type Wallet, type Wallets, publicId } from './wallets.ts';
 
 /**
  * The server side of the Vault (docs/vault-plan.md, phase 8a): numbered edition allocation,
- * buying from a player's spendable bankroll, and selling back to the house for half price.
+ * buying from a player's spendable bankroll, and selling back to the house for 75% of the price.
  *
  * Ownership lives on the wallets themselves so saves, restores, 90-day wallet pruning, and
  * RESET_SAVE automatically keep edition numbers in sync with no separate ledger to drift.
@@ -120,8 +120,8 @@ export function buyVaultItem(
 }
 
 /**
- * Sells `token`'s copy of `itemId` back to the house for half its price. The proceeds go straight
- * into the bankroll, the edition number returns to the Vault, and the half-price loss is tracked in
+ * Sells `token`'s copy of `itemId` back to the house for 75% of its price. The proceeds go straight
+ * into the bankroll, the edition number returns to the Vault, and the 25% loss is tracked in
  * `wallet.vaultLoss` so it lowers overall profit without affecting any game's net.
  */
 export function sellVaultItem(

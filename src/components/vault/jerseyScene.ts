@@ -58,7 +58,8 @@ function plate(n: number, run: number) {
     c.fillText('ASSMAN',566,101);
     c.font = 'bold 34px Arial, sans-serif';
     c.letterSpacing = '5px';
-    c.fillText('SHOVELTOSS   •   No. '+String(n).padStart(2,'0')+' / '+run,563,158);
+    const number = run === 1 ? '1 OF 1' : 'No. '+String(n).padStart(2,'0')+' / '+run;
+    c.fillText('SHOVELTOSS   •   '+number,563,158);
   });
 }
 

@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
-import type { VaultListing, VaultView } from '../../../shared/vault.ts';
+import { SELL_BACK_PERCENT, type VaultListing, type VaultView } from '../../../shared/vault.ts';
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
@@ -310,7 +310,7 @@ export function VaultCheckoutModal({
             </div>
             <div>
               <dt>House sell-back</dt>
-              <dd>{money(item.sellPrice)} (50%)</dd>
+              <dd>{money(item.sellPrice)} ({SELL_BACK_PERCENT}%)</dd>
             </div>
           </dl>
 

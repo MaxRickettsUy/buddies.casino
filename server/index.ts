@@ -485,7 +485,7 @@ function readJson(req: http.IncomingMessage, limit = 1024): Promise<unknown> {
  * And the Vault (server/vault.ts), by the token header; all but selling answer 404 while it's shut (server/flags.ts):
  * - GET /api/vault: the catalogue, remaining editions, owners and your spendable bankroll.
  * - POST /api/vault/buy, { id }: buys the lowest free edition from your bankroll (not money in play).
- * - POST /api/vault/sell, { id }: sells your copy back to the house for half its price.
+ * - POST /api/vault/sell, { id }: sells your copy back to the house for 75% of its price.
  * And POST /api/profile, { name, emoji }: your username and icon, from the profile page. They're
  * saved to your wallet and shown straight away at any table you're sitting at; the name must be
  * free (server/accounts.ts), and the old one is released.

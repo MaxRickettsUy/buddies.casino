@@ -1,6 +1,6 @@
 # Chuggo • 2021 First edition
 
-The source game lists Chuggo seventh in its 20-character roster and includes him among its champions. That gives the card its 007/020 number. The grading label carries a separate number for each of the 15 Vault copies.
+The source game lists Chuggo seventh in its 20-character roster and includes him among its champions. That gives the card its 007/020 number. The grading label carries a separate number for each of the 5 Vault copies.
 
 Chuggo sits on a wooden crate in light rain, a beer dangling from one hand and his other forearm resting on a planted shovel. The left edge crops the unicycle beside the crate. Chuggo sits on the left third, looking up into the twilight. Far behind him, the big top and Ferris wheel catch the last of the light. His face paint, tiny hat and patched trousers come from the original game hero. The reverse carries a simple round shovel emblem on a sapphire field. The built-in ImageGen tool created both illustrations. Canvas adds the lettering and grading labels, and Three.js renders the slab and angle-dependent foil.
 

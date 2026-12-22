@@ -16,14 +16,14 @@ Every name, team, character and mark is invented. All eight pieces sit in fixed 
 
 | Item | Maker | Price | Run | What you see |
 |---|---|---|---|---|
-| **Assman’s Hockey Jersey** | Shoveltoss | $2,500 | 25 | Assman’s No. 69 hockey jersey, signed in black ink and framed behind glass in walnut with a numbered brass plate ([assman-jersey.md](assman-jersey.md)) |
-| **Chuggo Holo Card** | Shoveltoss | $5,000 | 15 | Chuggo, champion #007/020 (2021 First edition), on a foil card in a graded slab ([chuggo-art.md](chuggo-art.md)) |
-| **Buck Holo Card** | Shoveltoss | $5,000 | 15 | Buck, champion #004/020 (2018 First edition), on a foil card in a graded slab ([buck-art.md](buck-art.md)) |
+| **Chuggo Holo Card** | Shoveltoss | $5,000 | 5 | Chuggo, champion #007/020 (2021 First edition), on a foil card in a graded slab ([chuggo-art.md](chuggo-art.md)) |
+| **Buck Holo Card** | Shoveltoss | $5,000 | 5 | Buck, champion #004/020 (2018 First edition), on a foil card in a graded slab ([buck-art.md](buck-art.md)) |
 | **BC Gold Coins** | The Vault | $10,000 | 10 | Five 200 g coins in 999.9 fine gold with raised BC initials, reeded edges and the set number on the reverse |
-| **BOLEX Deepwater 300** | Bolex | $25,000 | 3 | 41 mm steel dive watch with a black ceramic turning bezel, luminous dial and engraved caseback |
-| **Baudemars Royal Flush** | Baudemars | $25,000 | 3 | 41 mm steel sports watch with an octagonal eight-screw bezel, blue textured dial and spinning gold rotor |
-| **Bartier Santos** | Bartier | $25,000 | 3 | 35.1 mm curved stainless steel square watch with silver opaline Roman dial and blued sword hands |
-| **Batek Bhilippe Nautilus** | Batek Bhilippe | $25,000 | 3 | 40 mm steel porthole watch with a ribbed blue dial, date at three and spinning gold half-moon rotor |
+| **Assman’s Hockey Jersey** | Shoveltoss | $25,000 | 1 | The only one: Assman’s No. 69 hockey jersey, signed in black ink and framed behind glass in walnut with a brass plate engraved “1 of 1” ([assman-jersey.md](assman-jersey.md)) |
+| **Bartier Santos** | Bartier | $35,000 | 3 | 35.1 mm curved stainless steel square watch with silver opaline Roman dial and blued sword hands |
+| **BOLEX Deepwater 300** | Bolex | $50,000 | 3 | 41 mm steel dive watch with a black ceramic turning bezel, luminous dial and engraved caseback |
+| **Baudemars Royal Flush** | Baudemars | $75,000 | 3 | 41 mm steel sports watch with an octagonal eight-screw bezel, blue textured dial and spinning gold rotor |
+| **Batek Bhilippe Nautilus** | Batek Bhilippe | $100,000 | 3 | 40 mm steel porthole watch with a ribbed blue dial, date at three and spinning gold half-moon rotor |
 
 ## Buying and numbered editions
 
@@ -37,8 +37,8 @@ Every name, team, character and mark is invented. All eight pieces sit in fixed 
 ## Selling back, profit and buybacks
 
 - **Buying doesn't change profit:** an owned item counts at its full purchase price in `holdings(wallet)`, so buying from the Vault leaves your all-time profit and leaderboard position untouched. Your displayed bankroll (`profile.total`) still shows only your spendable and on-table chips.
-- **Selling back for 50%:** open any item from your profile showcase (`/profile` or the table menu's Profile tab) to sell it back to the house for half its price after confirming. The proceeds go straight into your bankroll and the edition returns to the Vault.
-- **Sell-back loss is tracked separately:** the 50% loss lowers your all-time profit and is recorded in `wallet.vaultLoss` so `blackjackNet` (which equals overall profit less the other games' nets) never absorbs Vault losses.
+- **Selling back for 75%:** open any item from your profile showcase (`/profile` or the table menu's Profile tab) to sell it back to the house for 75% of its price after confirming. The proceeds go straight into your bankroll and the edition returns to the Vault.
+- **Sell-back loss is tracked separately:** the 25% loss lowers your all-time profit and is recorded in `wallet.vaultLoss` so `blackjackNet` (which equals overall profit less the other games' nets) never absorbs Vault losses.
 - **No buybacks while holding an item:** owning any Vault collectible blocks buybacks at every table, even at a $0 bankroll; sell an item back from your profile to raise chips instead.
 
 ## Showcases, leaderboard and 3D viewing
@@ -54,11 +54,11 @@ All endpoints identify the player via the `x-player-token` header:
 
 - `GET /api/vault` — returns `{ items, bankroll }` with live remaining counts, `nextEdition`, the viewer's owned copy (if any), and the claimed-edition owners list.
 - `POST /api/vault/buy` with `{ id }` — buys the lowest unclaimed edition from the player's off-table bankroll and returns `{ item, bankroll, vault, profile }`.
-- `POST /api/vault/sell` with `{ id }` — sells the player's copy back for 50% and returns `{ item, proceeds, loss, bankroll, vault, profile }`.
+- `POST /api/vault/sell` with `{ id }` — sells the player's copy back for 75% and returns `{ item, proceeds, loss, bankroll, vault, profile }`.
 
 ## The code
 
-- `shared/vault.ts`: the 8-item catalogue, prices, runs, `sellBackPrice`, `vaultValue`, `bestVaultItem` and wire types
+- `shared/vault.ts`: the 8-item catalogue, prices, runs, `SELL_BACK_PERCENT`, `sellBackPrice`, `vaultValue`, `bestVaultItem` and wire types
 - `server/vault.ts`: `vaultView`, `lowestFreeEdition`, `buyVaultItem` and `sellVaultItem`
 - `server/wallets.ts`, `server/table.ts`, `server/index.ts`: wallet ownership, `holdings`, `vaultLoss`, buyback block and `/api/vault*` endpoints
 - `src/components/vault/VaultPage.tsx`, `VaultViewer.tsx`, `VaultShowcase.tsx`, `VaultShowcaseModal.tsx`, `vault.css`: the `/vault` shop, reusable 3D viewer, profile showcase and sell-back modal

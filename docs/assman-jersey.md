@@ -2,7 +2,7 @@
 
 [Front](../src/components/vault/assman-jersey.png) · [Back](../src/components/vault/assman-jersey-back.png) · [Framed front](../public/art/vault/assman-jersey.png) · [Framed back](../public/art/vault/assman-jersey-back.png)
 
-Open `/vault-art?item=jersey` to turn the double-sided display. **Signature** shows the small diagonal black marker autograph across the red and white hem stripes. **Plate** shows the selected edition number. **Save PNG** exports a 1200 × 1200 transparent still of the front, or the reverse when **Back** is selected.
+Open `/vault-art?item=jersey` to turn the double-sided display. **Signature** shows the small diagonal black marker autograph across the red and white hem stripes. **Plate** shows its “1 of 1” engraving. **Save PNG** exports a 1200 × 1200 transparent still of the front, or the reverse when **Back** is selected.
 
 The front follows the three-letter chest of the gameplay sprite in `shoveltoss-game/assets/character/assman/sprite-sheet.png`. The same folder’s `hero.png` shows the lace-up collar, stripes and number 69 in detail. The signature and the back with Assman’s name above his number were created for the Vault.
 

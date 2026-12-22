@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-preact';
 import { useEffect, useState } from 'preact/hooks';
-import { type VaultItemId, type VaultListing, type VaultView, isVaultItemId } from '../../../shared/vault.ts';
+import { SELL_BACK_PERCENT, type VaultItemId, type VaultListing, type VaultView, isVaultItemId } from '../../../shared/vault.ts';
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
@@ -93,7 +93,7 @@ function InspectModal({
               </div>
               <div>
                 <dt>House sell-back</dt>
-                <dd>{money(item.sellPrice)} (50%)</dd>
+                <dd>{money(item.sellPrice)} ({SELL_BACK_PERCENT}%)</dd>
               </div>
             </dl>
 
@@ -223,7 +223,7 @@ export default function VaultPage() {
           <div>
             <h1 class="vault-title">The Vault</h1>
             <p class="vault-lede">
-              Numbered collectibles for your winnings. Buying leaves your profit untouched, and any item sells back to the house for half price.
+              Numbered collectibles for your winnings. Buying leaves your profit untouched, and any item sells back to the house for {SELL_BACK_PERCENT}% of its price.
             </p>
           </div>
           {vault && vault.bankroll !== null && (

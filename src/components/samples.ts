@@ -191,7 +191,7 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
     objectives: 7,
     vault: [
       { id: 'deepwater', edition: 1, boughtAt: Date.UTC(2026, 11, 20) },
-      { id: 'jersey', edition: 4, boughtAt: Date.UTC(2026, 11, 18) },
+      { id: 'jersey', edition: 1, boughtAt: Date.UTC(2026, 11, 18) },
     ],
     ...over,
   };
@@ -216,7 +216,7 @@ const LEADER_VAULT = [
   { id: 'coins', edition: 2 },
   { id: 'chuggo', edition: 3 },
   null,
-  { id: 'jersey', edition: 4 },
+  { id: 'jersey', edition: 1 },
 ] as const;
 
 export function sampleLeaderboard(game: LeaderGame = 'all', youRank = 2): Leaderboard {

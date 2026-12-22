@@ -74,7 +74,7 @@ export interface Wallet {
   objectivesDone?: number;
   /** Numbered Vault collectibles owned by this wallet (shared/vault.ts). */
   vault?: OwnedVaultItem[];
-  /** Cumulative chips lost selling Vault items back for half price, kept out of game nets. */
+  /** Cumulative chips lost selling Vault items back for less than they cost, kept out of game nets. */
   vaultLoss?: number;
 }
 
@@ -240,7 +240,7 @@ export class Wallets {
     const w = this.map.get(token);
     if (!w) return false;
     if (rich) {
-      // Enough to buy every item in the Vault ($122,500 total) in one click.
+      // Enough for any one item in the Vault; three clicks buy the lot ($305,000).
       w.bankroll += 150_000;
       w.history.push(w.bankroll);
       return true;
