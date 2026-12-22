@@ -4594,6 +4594,97 @@ a.door:hover .art-holdem .card {
   color: var(--muted);
 }
 
+/* Vault showcase on profiles (own /profile, table menu Profile tab, and public /p/ID pages). */
+.showcase-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  gap: 12px;
+}
+
+.sidebar .showcase-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.showcase-item {
+  display: flex;
+}
+
+.showcase-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgb(201 164 92 / 0.24);
+  background: linear-gradient(180deg, #102420 0%, #091614 100%);
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.showcase-card:hover,
+.showcase-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--brass-hi);
+  box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.7);
+}
+
+.showcase-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  padding: 10px 8px 6px;
+  background: radial-gradient(ellipse 75% 75% at 50% 48%, #21453e 0%, #0d211d 60%, #071311 100%);
+  border-bottom: 1px solid rgb(192 216 211 / 0.14);
+}
+
+.showcase-stage img {
+  width: 100%;
+  height: 100%;
+  max-height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
+}
+
+.showcase-ed {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgb(6 15 14 / 0.8);
+  border: 1px solid rgb(201 164 92 / 0.32);
+  color: var(--brass-hi);
+}
+
+.showcase-name {
+  padding: 2px 8px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ivory);
+}
+
+.showcase-date {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.vault-showcase .profile-note a {
+  color: var(--brass-hi);
+}
+
 .profile-dev {
   margin-top: 18px;
   padding-top: 14px;
@@ -4923,7 +5014,7 @@ a.door:hover .art-holdem .card {
 .lb-row {
   position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -4985,13 +5076,40 @@ a.door:hover .art-holdem .card {
   background: rgb(201 164 92 / 0.2);
 }
 
+.lb-vault {
+  grid-column: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 999px;
+  border: 1px solid rgb(201 164 92 / 0.28);
+  background: linear-gradient(180deg, #102420 0%, #091614 100%);
+  white-space: nowrap;
+}
+
+.lb-vault-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.lb-vault-ed {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brass-hi);
+}
+
 .lb-hands {
+  grid-column: 4;
   font-size: 12.5px;
   color: var(--faint);
   white-space: nowrap;
 }
 
 .lb-profit {
+  grid-column: 5;
   min-width: 78px;
   text-align: right;
   font-weight: 700;
@@ -5011,12 +5129,26 @@ a.door:hover .art-holdem .card {
     font-size: 32px;
   }
   .lb-row {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-columns: 28px minmax(0, 1fr) auto auto;
     gap: 8px;
     padding: 8px 10px;
   }
+  .lb-vault {
+    padding: 2px 6px 2px 4px;
+    gap: 4px;
+  }
+  .lb-vault-img {
+    width: 20px;
+    height: 20px;
+  }
+  .lb-vault-ed {
+    font-size: 10.5px;
+  }
   .lb-hands {
     display: none;
+  }
+  .lb-profit {
+    grid-column: 4;
   }
 }
 

@@ -10,6 +10,7 @@ import { LobbyLinks } from './Lobby.tsx';
 import { RecordStats } from './Stats.tsx';
 import { BackToTable, PageBar } from './PageBar.tsx';
 import { LoginForm, NO_RESET } from './SignUp.tsx';
+import { VaultShowcase } from './vault/VaultShowcase.tsx';
 
 /** A card back on its own, framed like the cards at the table. */
 export function BackTile({ src, locked, size }: { src: string; locked?: boolean; size: number }) {
@@ -234,6 +235,7 @@ function ProfileDetails({
             </span>
           </div>
           <RecordStats record={profile} />
+          <VaultShowcase items={profile.vault} canSell onSold={setProfile} />
           <AccountSection profile={profile} setProfile={setProfile} />
         </>
       )}
@@ -479,6 +481,7 @@ export function PlayerPage({ id }: { id: string }) {
               <p class="profile-note">
                 {player.found} of {LOOK_IDS.length} secret tables found
               </p>
+              <VaultShowcase items={player.vault} />
               <RecordStats record={player} />
             </>
           )}

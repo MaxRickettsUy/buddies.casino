@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-preact';
 import { useEffect, useState } from 'preact/hooks';
 import { type LeaderGame, type Leaderboard, type LeaderRow, isLeaderGame } from '../../shared/types.ts';
+import { VAULT_BY_ID } from '../../shared/vault.ts';
 import { money } from '../format.ts';
 import { navClick, useNavigate } from '../nav.ts';
 import { playerToken } from '../net.ts';
@@ -15,6 +16,8 @@ const unit = (game: LeaderGame): [string, string] =>
 function Row({ row, game }: { row: LeaderRow; game: LeaderGame }) {
   const go = useNavigate();
   const href = row.you ? '/profile' : `/p/${row.id}`;
+  const vault = row.vaultItem ? VAULT_BY_ID[row.vaultItem.id] : null;
+  const edition = row.vaultItem ? String(row.vaultItem.edition).padStart(2, '0') : null;
   return (
     <li class={`lb-row${row.you ? ' mine' : ''}${row.rank <= 3 ? ` top${row.rank}` : ''}`}>
       <span class="lb-rank">{row.rank}</span>
@@ -25,6 +28,12 @@ function Row({ row, game }: { row: LeaderRow; game: LeaderGame }) {
         {row.you && <span class="plate-you"> (you)</span>}
         <span class="lb-id">{row.id}</span>
       </a>
+      {vault && edition && (
+        <span class="lb-vault" title={`${vault.name} · No. ${edition} of ${vault.run}`}>
+          <img class="lb-vault-img" src={vault.image} alt={vault.shortName} loading="lazy" />
+          <span class="lb-vault-ed">#{edition}</span>
+        </span>
+      )}
       <span class="lb-hands">
         {row.hands.toLocaleString()} {unit(game)[row.hands === 1 ? 0 : 1]}
       </span>

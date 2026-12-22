@@ -189,7 +189,10 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
     blackjackNet: 440 - 136 + 60 - 45 - 25 + 20,
     found: 2,
     objectives: 7,
-    vault: [],
+    vault: [
+      { id: 'deepwater', edition: 1, boughtAt: Date.UTC(2026, 11, 20) },
+      { id: 'jersey', edition: 4, boughtAt: Date.UTC(2026, 11, 18) },
+    ],
     ...over,
   };
 }
@@ -207,6 +210,15 @@ const NAMES: [string, string | null][] = [
   ['June', null],
 ];
 
+const LEADER_VAULT = [
+  { id: 'nautilus', edition: 1 },
+  { id: 'deepwater', edition: 1 },
+  { id: 'coins', edition: 2 },
+  { id: 'chuggo', edition: 3 },
+  null,
+  { id: 'jersey', edition: 4 },
+] as const;
+
 export function sampleLeaderboard(game: LeaderGame = 'all', youRank = 2): Leaderboard {
   const top: LeaderRow[] = NAMES.map(([name, emoji], i) => ({
     rank: i + 1,
@@ -216,7 +228,7 @@ export function sampleLeaderboard(game: LeaderGame = 'all', youRank = 2): Leader
     profit: Math.round(2400 / (i + 1) - 180),
     hands: 40 + ((i * 37) % 300),
     you: i + 1 === youRank,
-    vaultItem: null,
+    vaultItem: LEADER_VAULT[i] ?? null,
   }));
   return { game, top, you: top[youRank - 1] ?? null };
 }

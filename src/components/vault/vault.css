@@ -507,6 +507,51 @@
   background: rgb(255 255 255 / 0.1);
 }
 
+.vault-sell-btn,
+.vault-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgb(201 164 92 / 0.42);
+  background: rgb(16 36 32 / 0.72);
+  color: var(--ivory);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.vault-sell-btn:hover,
+.vault-link-btn:hover {
+  background: rgb(26 52 46 / 0.9);
+  border-color: var(--brass-hi);
+}
+
+.vault-sell-confirm-btn {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgb(240 153 138 / 0.55);
+  background: linear-gradient(180deg, #c65346 0%, #9b382d 100%);
+  color: #fff6f4;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vault-sell-confirm-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.vault-sell-confirm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .vault-owned-box {
   padding: 12px 14px;
   border-radius: 12px;
