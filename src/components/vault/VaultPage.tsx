@@ -4,6 +4,7 @@ import { type VaultItemId, type VaultListing, type VaultView, isVaultItemId } fr
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
+import { playVaultBuy } from '../../sound.ts';
 import { NameIcon } from '../Emoji.tsx';
 import { LobbyLinks } from '../Lobby.tsx';
 import { BackToTable, PageBar } from '../PageBar.tsx';
@@ -73,6 +74,7 @@ function InspectModal({
       }
       setConfirming(false);
       setJustBought(body.item.edition);
+      playVaultBuy();
       onBought(body.vault, body.item.edition);
       window.dispatchEvent(new Event(BANKROLL_CHANGED));
     } catch (e) {

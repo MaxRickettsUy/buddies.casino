@@ -36,6 +36,7 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 ## Around the tables
 
 - [docs/lobby.md](docs/lobby.md): the entrance and each game's room, opening and listing tables, the leaderboard, profiles, global chat, icons and reactions
+- [docs/vault.md](docs/vault.md): the Vault, numbered 3D collectibles, buying and selling back, profile showcases and leaderboard badges
 - [docs/money.md](docs/money.md): your bankroll, buybacks and table stacks
 - [docs/secret-tables.md](docs/secret-tables.md): the secret tables, your collection of card backs, and table looks
 - [docs/npcs.md](docs/npcs.md): the house players at the tables with NPCs, with every number. In short, they fill empty seats at busy times by the players' local clock, give a seat up the moment a person needs it, never start a hand on their own, play with their own money, are marked with a robot at the table, and aren't saved.
@@ -45,4 +46,4 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 - [docs/code.md](docs/code.md): how the code is organized, and what adding a game takes
 - [docs/server.md](docs/server.md): saves, resetting everyone, permanent tables, deploys, and the server's limits and security
 - [docs/custom-domain.md](docs/custom-domain.md): serving the game from your own domain
-- How the casino was built, and the reasons behind each decision: [docs/casino-plan.md](docs/casino-plan.md), [docs/craps-plan.md](docs/craps-plan.md), [docs/shoveltoss-plan.md](docs/shoveltoss-plan.md) and [docs/baccarat-plan.md](docs/baccarat-plan.md)
+- How the casino was built, and the reasons behind each decision: [docs/casino-plan.md](docs/casino-plan.md), [docs/craps-plan.md](docs/craps-plan.md), [docs/shoveltoss-plan.md](docs/shoveltoss-plan.md), [docs/baccarat-plan.md](docs/baccarat-plan.md) and [docs/vault-plan.md](docs/vault-plan.md)

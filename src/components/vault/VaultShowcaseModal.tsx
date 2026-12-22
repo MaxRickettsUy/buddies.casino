@@ -6,6 +6,7 @@ import { type OwnedVaultItem, VAULT_BY_ID, sellBackPrice } from '../../../shared
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
+import { playVaultSell } from '../../sound.ts';
 import { BANKROLL_CHANGED } from '../Weekly.tsx';
 import { VaultViewer } from './VaultViewer.tsx';
 import './vault.css';
@@ -68,6 +69,7 @@ export default function VaultShowcaseModal({
       if (!res.ok || !body.profile) {
         throw new Error(body.error ?? 'Could not sell that item back.');
       }
+      playVaultSell();
       onSold?.(body.profile);
       window.dispatchEvent(new Event(BANKROLL_CHANGED));
       onClose();

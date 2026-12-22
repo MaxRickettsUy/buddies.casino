@@ -8,6 +8,7 @@ import { LOOKS, LOOK_IDS, type LookId, isLookId, lookBack } from '../../shared/l
 import { money } from '../format.ts';
 import { navClick, useNavigate } from '../nav.ts';
 import { playerToken, saveNameAndIcon } from '../net.ts';
+import { playVaultDoor } from '../sound.ts';
 import { BackTile } from './Profile.tsx';
 import { PlayingCard } from './Card.tsx';
 import { IconPicker, NameIcon } from './Emoji.tsx';
@@ -633,7 +634,14 @@ function Entrance({
               <span class="door-name" style={{ '--chars': 11 }}>Leaderboard</span>
             </span>
           </a>
-          <a class="door" href="/vault" onClick={navClick('/vault', go)}>
+          <a
+            class="door"
+            href="/vault"
+            onClick={(e) => {
+              playVaultDoor();
+              navClick('/vault', go)?.(e);
+            }}
+          >
             <VaultArt />
             <span class="door-text">
               <span class="door-name" style={{ '--chars': 9 }}>The Vault</span>

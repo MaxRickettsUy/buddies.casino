@@ -694,3 +694,37 @@ export function slotRoll() {
     swish(ctx!.currentTime + 0.07 * i, { from: 700, to: 150, q: 0.9, gain: 0.28, attack: 0.02, decay: 0.14 });
   }
 }
+
+// ─── The Vault ───────────────────────────────────────────────────────────
+
+/**
+ * Opening the Vault door from the lobby: a crisp brass tumbler click, a heavy bolt sliding back,
+ * and the low resonant thump of the steel door unsealing.
+ */
+export function playVaultDoor() {
+  if (!canPlay()) return;
+  const t = ctx!.currentTime;
+  clack(t, 0.22, 1.3);
+  clack(t + 0.055, 0.18, 1.05);
+  swish(t + 0.06, { from: 460, to: 180, q: 1.4, gain: 0.26, attack: 0.02, decay: 0.16 });
+  thud(t + 0.14, 0.28);
+  slotTone(138, 0.26, 0.22, 'triangle', 102, 0.14);
+}
+
+/**
+ * Buying a Vault collectible: the clasp clicking shut followed by a warm rising brass chord.
+ */
+export function playVaultBuy() {
+  if (!canPlay()) return;
+  const t = ctx!.currentTime;
+  clack(t, 0.2, 1.4);
+  slotTone(523.25, 0.42, 0.24, 'triangle', 523.25, 0.04); // C5
+  slotTone(659.25, 0.44, 0.22, 'triangle', 659.25, 0.11); // E5
+  slotTone(783.99, 0.48, 0.22, 'triangle', 783.99, 0.18); // G5
+  slotTone(1046.5, 0.58, 0.2, 'sine', 1046.5, 0.25); // C6
+}
+
+/** Selling a Vault collectible back to the house: chips sliding into your bankroll. */
+export function playVaultSell() {
+  playPayout(false, 0.04);
+}
