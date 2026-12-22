@@ -234,11 +234,17 @@ export class Wallets {
   /**
    * Development only (see /api/dev/reset): forget the card backs you've collected, or with
    * `everything`, also start your bankroll, history and stats over, or with `broke`, drop your
-   * bankroll to $5. False if there's no wallet.
+   * bankroll to $5, or with `rich`, add $150,000 for testing the Vault. False if there's no wallet.
    */
-  reset(token: string, everything: boolean, broke = false) {
+  reset(token: string, everything: boolean, broke = false, rich = false) {
     const w = this.map.get(token);
     if (!w) return false;
+    if (rich) {
+      // Enough to buy every item in the Vault ($122,500 total) in one click.
+      w.bankroll += 150_000;
+      w.history.push(w.bankroll);
+      return true;
+    }
     if (broke) {
       // Down to $5, under any table minimum, to try the buyback games.
       w.bankroll = 5;

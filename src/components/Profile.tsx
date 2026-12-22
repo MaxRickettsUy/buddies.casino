@@ -10,6 +10,7 @@ import { LobbyLinks } from './Lobby.tsx';
 import { RecordStats } from './Stats.tsx';
 import { BackToTable, PageBar } from './PageBar.tsx';
 import { LoginForm, NO_RESET } from './SignUp.tsx';
+import { BANKROLL_CHANGED } from './Weekly.tsx';
 import { VaultShowcase } from './vault/VaultShowcase.tsx';
 
 /** A card back on its own, framed like the cards at the table. */
@@ -197,10 +198,13 @@ function ProfileDetails({
     setLocal({ name, emoji });
     if (p) setProfile(p);
   };
-  const reset = async (what: 'collection' | 'everything' | 'broke') => {
+  const reset = async (what: 'collection' | 'everything' | 'broke' | 'rich') => {
     if (what === 'everything' && !window.confirm('Reset your bankroll, stats and collection?')) return;
     const res = await fetch(`/api/dev/reset?what=${what}`, { method: 'POST', headers: { 'x-player-token': playerToken() } });
-    if (res.ok) setProfile((await res.json()) as Profile);
+    if (res.ok) {
+      setProfile((await res.json()) as Profile);
+      window.dispatchEvent(new Event(BANKROLL_CHANGED));
+    }
   };
   // The tables you've found, by name, each with its code; then a hint for each one you haven't
   // (only their hints are known here: the browser is never sent a code you haven't found).
@@ -291,10 +295,13 @@ function ProfileDetails({
             <button type="button" class="btn ghost small" onClick={() => reset('broke')}>
               Go broke
             </button>
+            <button type="button" class="btn ghost small" onClick={() => reset('rich')}>
+              Add $150,000
+            </button>
           </div>
           <p class="profile-note">
-            Collection: forget the secret tables you've found. Everything: also start your bankroll and stats over. Go broke: drop
-            to $5, to try the buyback games.
+            Collection: forget the secret tables you've found. Everything: also start your bankroll, stats and Vault over. Go broke: drop
+            to $5, to try the buyback games. Add $150,000: fund your wallet to test the Vault.
           </p>
         </section>
       )}

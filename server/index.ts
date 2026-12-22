@@ -504,7 +504,7 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
   const token = typeof header === 'string' && header.length >= 16 && header.length <= 64 ? header : null;
   if (DEV && req.method === 'POST' && path === '/api/dev/reset') {
     const what = url.searchParams.get('what');
-    if (!token || !wallets.reset(token, what === 'everything', what === 'broke')) return reply(404, { error: 'No profile to reset.' });
+    if (!token || !wallets.reset(token, what === 'everything', what === 'broke', what === 'rich')) return reply(404, { error: 'No profile to reset.' });
     // Anyone at a table with this player sees the new bankroll straight away.
     for (const r of rooms.values()) if (r.players.has(token)) broadcast(r);
     scheduleSave();
