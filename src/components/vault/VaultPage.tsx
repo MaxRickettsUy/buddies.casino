@@ -4,6 +4,7 @@ import { type VaultItemId, type VaultListing, type VaultView, isVaultItemId } fr
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
+import { loadVaultSounds } from '../../sound.ts';
 import { NameIcon } from '../Emoji.tsx';
 import { LobbyLinks } from '../Lobby.tsx';
 import { BackToTable, PageBar } from '../PageBar.tsx';
@@ -186,6 +187,7 @@ export default function VaultPage() {
 
   useEffect(() => {
     document.title = 'The Vault | buddies.casino';
+    loadVaultSounds();
     const load = async () => {
       try {
         const res = await fetch('/api/vault', { headers: { 'x-player-token': playerToken() } });

@@ -36,6 +36,9 @@ const CLIPS = {
   // quiet (it peaks 18 dB down), hence the gain, set a little under the chips so the throw doesn't
   // jump out. Fetched only at a craps table (64 KB).
   dice: { url: '/sounds/dice.mp3', start: 2.06, gain: 1.7 },
+  // Cash register checkout sound (2.48s, opens with ~0.19s silence, peaks at -4.9 dB). Fetched
+  // only in the Vault (78 KB).
+  checkout: { url: '/sounds/checkout.mp3', start: 0.18, gain: 0.65 },
 } as const;
 type Clip = keyof typeof CLIPS;
 
@@ -51,8 +54,8 @@ function fetchClip(name: Clip) {
 }
 
 // Fetch the files straight away; they can only be decoded once there's an audio context.
-// The wheel and the dice wait until someone sits at their table (loadClip).
-const LAZY: readonly Clip[] = ['wheel', 'dice'];
+// The wheel, dice and Vault checkout wait until someone visits them (loadClip).
+const LAZY: readonly Clip[] = ['wheel', 'dice', 'checkout'];
 if (typeof window !== 'undefined') for (const name of Object.keys(CLIPS) as Clip[]) if (!LAZY.includes(name)) void fetchClip(name);
 
 /** Fetches a clip that isn't loaded straight away, and decodes it once it can be. Safe to repeat. */
@@ -711,12 +714,18 @@ export function playVaultDoor() {
   slotTone(138, 0.26, 0.22, 'triangle', 102, 0.14);
 }
 
+/** Preloads the Vault checkout sound clip once someone enters /vault. */
+export function loadVaultSounds() {
+  loadClip('checkout');
+}
+
 /**
- * Buying a Vault collectible: a vintage mechanical cash register ("ka-ching!") — drawer latch and
- * slide, followed by a crisp brass bell with inharmonic metallic overtones and a soft coin jingle.
+ * Buying a Vault collectible: plays the recorded cash register clip (/sounds/checkout.mp3), falling
+ * back to a synthesised mechanical cash register ("ka-ching!") if the clip hasn't loaded yet.
  */
 export function playVaultBuy() {
   if (!canPlay()) return;
+  if (clip('checkout')) return;
   const c = ctx!;
   const t = c.currentTime;
 
