@@ -4,11 +4,11 @@ import { type VaultItemId, type VaultListing, type VaultView, isVaultItemId } fr
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
-import { playVaultBuy } from '../../sound.ts';
 import { NameIcon } from '../Emoji.tsx';
 import { LobbyLinks } from '../Lobby.tsx';
 import { BackToTable, PageBar } from '../PageBar.tsx';
 import { BANKROLL_CHANGED } from '../Weekly.tsx';
+import { VaultCheckoutModal } from './VaultCheckoutModal.tsx';
 import { VaultViewer } from './VaultViewer.tsx';
 import './vault.css';
 
@@ -21,69 +21,31 @@ function InspectModal({
   item,
   bankroll,
   onClose,
-  onBought,
+  onCheckout,
 }: {
   item: VaultListing;
   bankroll: number | null;
   onClose: () => void;
-  onBought: (nextVault: VaultView, edition: number) => void;
+  onCheckout: () => void;
 }) {
   const go = useNavigate();
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [justBought, setJustBought] = useState<number | null>(null);
   const [night, setNight] = useState(false);
 
   useEffect(() => {
-    setConfirming(false);
-    setBusy(false);
-    setError(null);
-    setJustBought(null);
     setNight(false);
   }, [item.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) onClose();
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  }, [onClose]);
 
   const previewEdition = item.owned?.edition ?? item.nextEdition ?? 1;
   const canAfford = bankroll !== null && bankroll >= item.price;
   const shortfall = bankroll !== null ? Math.max(0, item.price - bankroll) : item.price;
-
-  async function buy() {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/vault/buy', {
-        method: 'POST',
-        headers: { 'x-player-token': playerToken(), 'content-type': 'application/json' },
-        body: JSON.stringify({ id: item.id }),
-      });
-      const body = (await res.json()) as {
-        item?: { edition: number };
-        vault?: VaultView;
-        error?: string;
-      };
-      if (!res.ok || !body.vault || !body.item) {
-        throw new Error(body.error ?? 'Could not complete that purchase.');
-      }
-      setConfirming(false);
-      setJustBought(body.item.edition);
-      playVaultBuy();
-      onBought(body.vault, body.item.edition);
-      window.dispatchEvent(new Event(BANKROLL_CHANGED));
-    } catch (e) {
-      setError((e as Error).message || 'Could not complete that purchase.');
-      setConfirming(false);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <div
@@ -92,7 +54,7 @@ function InspectModal({
       aria-modal="true"
       aria-label={item.name}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
+        if (e.target === e.currentTarget) onClose();
       }}
     >
       <div class={`vault-modal${night ? ' undersea' : ''}`}>
@@ -100,7 +62,6 @@ function InspectModal({
           type="button"
           class="vault-modal-close"
           onClick={onClose}
-          disabled={busy}
           aria-label="Close"
         >
           <X size={18} aria-hidden="true" />
@@ -140,9 +101,7 @@ function InspectModal({
                 <div class="vault-owned-box">
                   <span class="vault-owned-title">
                     <Check size={16} aria-hidden="true" />
-                    {justBought !== null
-                      ? `Purchased · ${padEdition(justBought)} of ${item.run}`
-                      : `You own ${padEdition(item.owned.edition)} of ${item.run}`}
+                    You own {padEdition(item.owned.edition)} of {item.run}
                   </span>
                   <span class="vault-owned-sub">
                     Bought {formatDate(item.owned.boughtAt)} · One per player.
@@ -168,36 +127,11 @@ function InspectModal({
                     Paid from your spendable bankroll ({money(bankroll)} available — money in play doesn't count).
                   </p>
                 </>
-              ) : confirming ? (
-                <div class="vault-confirm">
-                  <p>
-                    Buy <strong>{item.name}</strong> ({padEdition(item.nextEdition)} of {item.run}) for{' '}
-                    <strong>{money(item.price)}</strong>?
-                  </p>
-                  <p class="vault-confirm-fine">
-                    Buying leaves your profit unchanged. You won't be able to take buybacks while owning a Vault item.
-                  </p>
-                  <div class="vault-confirm-row">
-                    <button type="button" class="vault-buy-btn" disabled={busy} onClick={() => void buy()}>
-                      {busy ? 'Buying…' : 'Confirm purchase'}
-                    </button>
-                    <button
-                      type="button"
-                      class="vault-cancel-btn"
-                      disabled={busy}
-                      onClick={() => setConfirming(false)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
               ) : (
-                <button type="button" class="vault-buy-btn" onClick={() => setConfirming(true)}>
+                <button type="button" class="vault-buy-btn" onClick={onCheckout}>
                   Buy {padEdition(item.nextEdition)} for {money(item.price)}
                 </button>
               )}
-
-              {error && <p class="vault-msg error" role="alert">{error}</p>}
             </div>
 
             {item.owners.length > 0 && (
@@ -247,6 +181,7 @@ export default function VaultPage() {
     const q = new URLSearchParams(location.search).get('item');
     return isVaultItemId(q) ? q : null;
   });
+  const [checkout, setCheckout] = useState<{ item: VaultListing; edition: number; bankroll: number } | null>(null);
 
   useEffect(() => {
     document.title = 'The Vault | buddies.casino';
@@ -337,11 +272,29 @@ export default function VaultPage() {
         <LobbyLinks profile={false} leaderboard={false} />
       </main>
 
-      {selected && vault && (
+      {selected && vault && !checkout && (
         <InspectModal
           item={selected}
           bankroll={vault.bankroll}
           onClose={() => select(null)}
+          onCheckout={() => {
+            if (selected.nextEdition !== null && vault.bankroll !== null) {
+              setCheckout({ item: selected, edition: selected.nextEdition, bankroll: vault.bankroll });
+            }
+          }}
+        />
+      )}
+
+      {checkout && (
+        <VaultCheckoutModal
+          item={checkout.item}
+          edition={checkout.edition}
+          bankroll={checkout.bankroll}
+          onClose={() => setCheckout(null)}
+          onDone={() => {
+            setCheckout(null);
+            select(null);
+          }}
           onBought={(nextVault) => setVault(nextVault)}
         />
       )}

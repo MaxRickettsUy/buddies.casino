@@ -712,16 +712,45 @@ export function playVaultDoor() {
 }
 
 /**
- * Buying a Vault collectible: the clasp clicking shut followed by a warm rising brass chord.
+ * Buying a Vault collectible: a vintage mechanical cash register ("ka-ching!") — drawer latch and
+ * slide, followed by a crisp brass bell with inharmonic metallic overtones and a soft coin jingle.
  */
 export function playVaultBuy() {
   if (!canPlay()) return;
-  const t = ctx!.currentTime;
-  clack(t, 0.2, 1.4);
-  slotTone(523.25, 0.42, 0.24, 'triangle', 523.25, 0.04); // C5
-  slotTone(659.25, 0.44, 0.22, 'triangle', 659.25, 0.11); // E5
-  slotTone(783.99, 0.48, 0.22, 'triangle', 783.99, 0.18); // G5
-  slotTone(1046.5, 0.58, 0.2, 'sine', 1046.5, 0.25); // C6
+  const c = ctx!;
+  const t = c.currentTime;
+
+  // "Ka-": mechanical key press, latch release, and drawer sliding out.
+  clack(t, 0.22, 1.35);
+  thud(t + 0.015, 0.14);
+  swish(t + 0.025, { from: 920, to: 420, q: 1.4, gain: 0.24, attack: 0.012, decay: 0.075 });
+  clack(t + 0.078, 0.18, 0.95);
+
+  // "-Ching!": brass register bell striker + bright inharmonic partials that shimmer and decay.
+  const bellAt = t + 0.095;
+  clack(bellAt, 0.24, 1.8);
+  const partials: [number, number, number][] = [
+    [1120, 0.07, 0.42],
+    [2240, 0.34, 1.05],
+    [4492, 0.18, 0.72],
+    [6180, 0.11, 0.34],
+  ];
+  for (const [hz, level, dur] of partials) {
+    const osc = c.createOscillator();
+    const env = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(hz, bellAt);
+    env.gain.setValueAtTime(0.0001, bellAt);
+    env.gain.linearRampToValueAtTime(level * VOLUME, bellAt + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.0001, bellAt + dur);
+    osc.connect(env).connect(c.destination);
+    osc.start(bellAt);
+    osc.stop(bellAt + dur + 0.02);
+  }
+
+  // Faint coin rattle settling in the till.
+  swish(bellAt + 0.055, { from: 5600, to: 4400, q: 3.2, gain: 0.11, attack: 0.004, decay: 0.055 });
+  swish(bellAt + 0.105, { from: 6100, to: 4800, q: 3.4, gain: 0.07, attack: 0.004, decay: 0.05 });
 }
 
 /** Selling a Vault collectible back to the house: chips sliding into your bankroll. */

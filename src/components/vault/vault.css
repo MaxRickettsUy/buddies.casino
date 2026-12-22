@@ -707,3 +707,192 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Luxury Boutique Checkout Modal */
+.vco-backdrop {
+  z-index: 70;
+}
+
+.vco-modal {
+  width: min(860px, 100%);
+  background: radial-gradient(ellipse 64% 80% at 24% 48%, #1e3f38 0%, #091815 62%, #050d0c 100%);
+}
+
+.vco-spread {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.92fr) minmax(0, 1.15fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.vco-bag-wrap {
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+}
+
+.vco-bag-svg {
+  width: min(290px, 100%);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.45));
+  transition: transform 0.45s var(--ease-out);
+}
+
+.vco-bag-wrap.purchased .vco-bag-svg {
+  animation: vco-bag-settle 0.55s var(--ease-out);
+}
+
+@keyframes vco-bag-settle {
+  0% {
+    transform: translateY(-6px) scale(0.97);
+  }
+  55% {
+    transform: translateY(2px) scale(1.025);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vco-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.vco-heading {
+  margin: -4px 0 0;
+  font: 500 clamp(26px, 3vw, 34px) / 1.12 var(--serif);
+  color: var(--ivory);
+}
+
+.vco-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgb(201 164 92 / 0.24);
+  background: rgb(7 20 17 / 0.72);
+}
+
+.vco-item-thumb {
+  width: 66px;
+  height: 54px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, #21453e 0%, #0b1c18 100%);
+  border: 1px solid rgb(192 216 211 / 0.16);
+}
+
+.vco-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.vco-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vco-item-maker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brass-hi);
+}
+
+.vco-item-name {
+  font: 600 17px / 1.2 var(--serif);
+  color: var(--ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vco-item-ed {
+  font-size: 13px;
+  color: #adbdb8;
+}
+
+.vco-ledger {
+  margin: 0;
+  border-top: 1px solid rgb(192 216 211 / 0.18);
+}
+
+.vco-ledger > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid rgb(192 216 211 / 0.18);
+}
+
+.vco-ledger dt {
+  font-size: 13px;
+  color: #adbdb8;
+}
+
+.vco-ledger dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ivory);
+}
+
+.vco-ledger dd.price {
+  font-size: 18px;
+  color: var(--brass-hi);
+}
+
+.vco-fine {
+  margin: -4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #9cb0aa;
+}
+
+.vco-done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vco-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.vco-actions .vault-buy-btn {
+  flex: 1;
+}
+
+.vco-btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .vco-spread {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .vco-bag-svg {
+    width: min(210px, 64vw);
+  }
+  .vco-actions {
+    flex-direction: column;
+  }
+}
