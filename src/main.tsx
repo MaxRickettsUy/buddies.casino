@@ -31,6 +31,7 @@ import { PlayerPage, ProfilePage, UnlockPopup } from './components/Profile.tsx';
 import { type MenuTab, Sidebar } from './components/Sidebar.tsx';
 import { ChatShortcut } from './components/Emoji.tsx';
 import { GlobalChat, PageChat } from './components/GlobalChat.tsx';
+import { VAULT_OPEN } from './flags.ts';
 import { money } from './format.ts';
 import { isLookId, lookBack } from '../shared/looks.ts';
 import { lastTable, savedEmoji, useAccount, useConnection } from './net.ts';
@@ -52,7 +53,8 @@ type StandaloneRoute = { kind: 'leaderboard' } | { kind: 'vault' } | { kind: 'pr
 function standaloneRoute(pathname: string): StandaloneRoute | null {
   const clean = pathname.replace(/\/$/, '') || '/';
   if (clean === '/leaderboard') return { kind: 'leaderboard' };
-  if (clean === '/vault') return { kind: 'vault' };
+  // Shut, its address is just the lobby.
+  if (clean === '/vault' && VAULT_OPEN) return { kind: 'vault' };
   if (clean === '/profile') return { kind: 'profile' };
   if (/^\/p\/[^/]+$/.test(clean)) return { kind: 'player', id: decodeURIComponent(clean.slice(3)).toUpperCase() };
   return null;

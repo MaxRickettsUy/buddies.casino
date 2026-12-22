@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'preact/compat';
 import { useState } from 'preact/hooks';
 import type { Profile } from '../../../shared/types.ts';
 import { type OwnedVaultItem, VAULT_BY_ID, VAULT_ITEMS } from '../../../shared/vault.ts';
+import { VAULT_OPEN } from '../../flags.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 
 // Lazy-loaded only when someone clicks an item in a showcase, keeping three.js out of the main bundle.
@@ -37,7 +38,8 @@ export function VaultShowcase({
       return diff || a.edition - b.edition || a.boughtAt - b.boughtAt;
     });
 
-  if (!canSell && sorted.length === 0) return null;
+  // An empty showcase only invites you to a Vault that's open.
+  if (sorted.length === 0 && !(canSell && VAULT_OPEN)) return null;
 
   return (
     <section class="collection vault-showcase">

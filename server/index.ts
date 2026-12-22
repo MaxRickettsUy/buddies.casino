@@ -12,6 +12,7 @@ import { BUYBACK_BELOW, BUYBACK_NAMES, BUYBACKS_PER_DAY } from '../shared/buybac
 import { Buybacks, buybacksLeft, noteBuyback } from './buyback.ts';
 import { creditWeekly, weeklyAvailable } from './weekly.ts';
 import { objectivesView, whenObjectiveDone } from './objectives.ts';
+import { vaultEnabled, withFlags } from './flags.ts';
 import { buyVaultItem, sellVaultItem, vaultView } from './vault.ts';
 import { validTimeZone } from './npc.ts';
 import { giveGifts } from './gifts.ts';
@@ -33,6 +34,7 @@ const PORT = Number(process.env.PORT ?? 3100);
 // 0.0.0.0 lets phones and other computers on the same network open the game.
 const HOST = process.env.HOST ?? '0.0.0.0';
 const DEV = process.env.NODE_ENV !== 'production';
+const VAULT_ENABLED = vaultEnabled();
 // Saved tables live in DATA_DIR if set, else on the Railway volume when one is attached (Railway
 // sets RAILWAY_VOLUME_MOUNT_PATH), else in data/ next to the code.
 const DATA_DIR = process.env.DATA_DIR ?? process.env.RAILWAY_VOLUME_MOUNT_PATH ?? path.join(root, 'data');
@@ -480,7 +482,7 @@ function readJson(req: http.IncomingMessage, limit = 1024): Promise<unknown> {
  * - GET /api/weekly: { available, view? }, view being a game you've started and not collected.
  * - POST /api/weekly/start: starts this week's game (or returns the one you're playing), using up the week.
  * - POST /api/weekly/move, { move }: a move in it. POST /api/weekly/collect: { amount }, into your bankroll.
- * And the Vault (server/vault.ts), by the token header:
+ * And the Vault (server/vault.ts), by the token header; all but selling answer 404 while it's shut (server/flags.ts):
  * - GET /api/vault: the catalogue, remaining editions, owners and your spendable bankroll.
  * - POST /api/vault/buy, { id }: buys the lowest free edition from your bankroll (not money in play).
  * - POST /api/vault/sell, { id }: sells your copy back to the house for half its price.
@@ -529,6 +531,8 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
     return;
   if (path === '/api/vault' || path.startsWith('/api/vault/')) {
     if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
+    // Selling still works while it's shut, so nobody who bought before is stuck with an item (it blocks buybacks).
+    if (!VAULT_ENABLED && path !== '/api/vault/sell') return reply(404, { error: "The Vault isn't open yet." });
     if (req.method === 'GET' && path === '/api/vault') return reply(200, vaultView(wallets, token));
     if (req.method !== 'POST' || (path !== '/api/vault/buy' && path !== '/api/vault/sell')) return reply(404, { error: 'Not found' });
     if (!token) return reply(400, { error: 'Reload the page and try again.' });
@@ -663,6 +667,7 @@ if (DEV) {
     root,
     appType: 'spa',
     server: { middlewareMode: true, hmr: { server } },
+    plugins: [{ name: 'flags', transformIndexHtml: (html) => withFlags(html, VAULT_ENABLED) }],
   });
   handler = (req, res) => vite.middlewares(req, res);
 } else {
@@ -713,6 +718,7 @@ if (DEV) {
       'content-type': types[ext] ?? 'application/octet-stream',
       'cache-control': cache,
     });
+    if (ext === '.html') return res.end(withFlags(readFileSync(file, 'utf8'), VAULT_ENABLED));
     createReadStream(file)
       .on('error', (e) => failed(res, e))
       .pipe(res);

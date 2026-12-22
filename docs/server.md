@@ -17,6 +17,10 @@ To start everyone over (before a big release, say), set `RESET_SAVE` to a label 
 
 To keep a standing table with a code of your choosing, set `PERMANENT_TABLES` to one or more four-letter codes, comma-separated (for example `PERMANENT_TABLES=HOME`). Those tables are opened on startup and are never cleaned up, so `/t/HOME` always works. A code can name its game after a colon (`HOME:blackjack`, `POKR:holdem`, `SPIN:roulette`, `DICE:craps`, `DIRT:shoveltoss` or `PUNT:baccarat`); left out, it's blackjack. Malformed entries are skipped with a warning in the log.
 
+## The Vault
+
+The Vault stays shut in production until `VAULT_ENABLED=true` is set; see [vault.md](vault.md#opening-it-in-production).
+
 ## Deploys
 
 Railway deploys the `production` branch, and only a release moves it: publishing a GitHub release runs `.github/workflows/deploy-on-release.yml`, which points `production` at the release's commit. Pushes to `main` don't deploy, and pre-releases don't either. To roll back, run that workflow by hand (Actions → Deploy on release → Run workflow) with an older release's tag.

@@ -2,6 +2,14 @@
 
 The Vault (`/vault`, behind the round steel door beside the leaderboard in the lobby) is the casino's shop of rare, numbered 3D collectibles. Players with winnings to spare can buy fixed-price items in limited runs and show them off on their profile and the leaderboard. Nothing in the Vault changes any game's rules or odds.
 
+## Opening it in production
+
+The Vault is shut in production, and on staging, until the server is started with `VAULT_ENABLED=true`. In Railway, add that variable to the environment's service and deploy the change: it needs no release or rebuild. Remove it, or set it to `false`, to shut the Vault again. In development it's open; `VAULT_ENABLED=false pnpm dev` shows it shut.
+
+While it's shut, its door in the lobby says "Coming soon" and can't be opened, `/vault` shows the lobby, and the server refuses to list items or take purchases. Anyone who already owns an item keeps it on their profile and can still sell it back, since owning one blocks buybacks. Pages already open pick up the change when they're next reloaded.
+
+The switch is in `server/flags.ts`, which marks the page for `src/flags.ts` to read.
+
 ## The catalogue
 
 Every name, team, character and mark is invented. All eight pieces sit in fixed numbered runs (`shared/vault.ts`):

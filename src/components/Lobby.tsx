@@ -5,6 +5,7 @@ import type { Card, GameKind, TableListing } from '../../shared/types.ts';
 import type { JackpotView } from '../../shared/slots.ts';
 import { STAKES, stakesLabel } from '../../shared/holdem.ts';
 import { LOOKS, LOOK_IDS, type LookId, isLookId, lookBack } from '../../shared/looks.ts';
+import { VAULT_OPEN } from '../flags.ts';
 import { money } from '../format.ts';
 import { navClick, useNavigate } from '../nav.ts';
 import { playerToken, saveNameAndIcon } from '../net.ts';
@@ -634,19 +635,31 @@ function Entrance({
               <span class="door-name" style={{ '--chars': 11 }}>Leaderboard</span>
             </span>
           </a>
-          <a
-            class="door"
-            href="/vault"
-            onClick={(e) => {
-              playVaultDoor();
-              navClick('/vault', go)?.(e);
-            }}
-          >
-            <VaultArt />
-            <span class="door-text">
-              <span class="door-name" style={{ '--chars': 9 }}>The Vault</span>
-            </span>
-          </a>
+          {VAULT_OPEN ? (
+            <a
+              class="door"
+              href="/vault"
+              onClick={(e) => {
+                playVaultDoor();
+                navClick('/vault', go)?.(e);
+              }}
+            >
+              <VaultArt />
+              <span class="door-text">
+                <span class="door-name" style={{ '--chars': 9 }}>The Vault</span>
+              </span>
+            </a>
+          ) : (
+            <div class="door door-soon">
+              <div class="door-art">
+                <VaultArt />
+                <span class="door-soon-badge">Coming soon</span>
+              </div>
+              <span class="door-text">
+                <span class="door-name" style={{ '--chars': 9 }}>The Vault</span>
+              </span>
+            </div>
+          )}
         </div>
 
         <TodayCard />

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Profile } from '../../../shared/types.ts';
 import { type OwnedVaultItem, VAULT_BY_ID, sellBackPrice } from '../../../shared/vault.ts';
 import { money } from '../../format.ts';
+import { VAULT_OPEN } from '../../flags.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
 import { playVaultSell } from '../../sound.ts';
@@ -168,7 +169,7 @@ export default function VaultShowcaseModal({
                     Sell back for {money(sellPrice)}
                   </button>
                 )
-              ) : (
+              ) : VAULT_OPEN && (
                 <a
                   class="vault-link-btn"
                   href={vaultHref}
