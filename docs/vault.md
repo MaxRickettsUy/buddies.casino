@@ -46,7 +46,7 @@ Every name, team, character and mark is invented. All eight pieces sit in fixed 
 - **Profile showcase:** your own profile (`/profile` and the menu's Profile tab) and anyone's public profile (`/p/<id>`) display owned Vault items sorted priciest-first with edition number and purchase date. Tapping any piece opens it in the 3D inspector (portaled over the viewport) engraved with that owner's exact edition number.
 - **Leaderboard badge:** each row on `/leaderboard` shows the player's priciest Vault item as a miniature thumbnail and `#NN` edition badge.
 - **Lazy-loaded 3D & stills:** each item is built procedurally in three.js with drag/keyboard rotation, angle presets, and watch controls (turning bezel, spinning rotor, night lume). Both `/vault` and the showcase modal are code-split so three.js is only downloaded when opened; devices without WebGL or with `prefers-reduced-motion` fall back to the pre-rendered stills in `public/art/vault/`. In development and on staging, `/vault-art` exposes the studio camera and PNG exporter.
-- **Sounds:** opening the Vault door (`playVaultDoor`), buying an item (`playVaultBuy`), and selling one back (`playVaultSell`) are synthesized in `src/sound.ts` and respect the mute toggle.
+- **Sounds:** stepping into the Vault plays a soft rising chime (`playVaultDoor`), buying an item a recorded cash register (`playVaultBuy`, with a synthesized stand-in), and selling one back a run of chips (`playVaultSell`). All are in `src/sound.ts` and respect the mute toggle.
 
 ## API
 

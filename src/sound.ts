@@ -701,17 +701,39 @@ export function slotRoll() {
 // ─── The Vault ───────────────────────────────────────────────────────────
 
 /**
- * Opening the Vault door from the lobby: a crisp brass tumbler click, a heavy bolt sliding back,
- * and the low resonant thump of the steel door unsealing.
+ * Stepping into the Vault from the lobby: a jewellery box opening. Five soft bells climb a D major
+ * ninth over a quiet, warm chord, each answered by a faint echo. Everything eases in, so there's no
+ * click or thump in it.
  */
 export function playVaultDoor() {
   if (!canPlay()) return;
-  const t = ctx!.currentTime;
-  clack(t, 0.22, 1.3);
-  clack(t + 0.055, 0.18, 1.05);
-  swish(t + 0.06, { from: 460, to: 180, q: 1.4, gain: 0.26, attack: 0.02, decay: 0.16 });
-  thud(t + 0.14, 0.28);
-  slotTone(138, 0.26, 0.22, 'triangle', 102, 0.14);
+  const c = ctx!;
+  const t = c.currentTime + 0.01;
+  const tone = (hz: number, at: number, level: number, attack: number, seconds: number) => {
+    const osc = c.createOscillator();
+    const env = c.createGain();
+    osc.frequency.value = hz;
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(level * VOLUME, at + attack);
+    env.gain.setTargetAtTime(0, at + attack, seconds / 5);
+    osc.connect(env).connect(c.destination);
+    osc.start(at);
+    osc.stop(at + attack + seconds * 1.4);
+  };
+  // The chord underneath: D, A and F sharp, swelling in behind the first bells.
+  for (const hz of [293.66, 440, 739.99]) tone(hz, t, 0.022, 0.3, 1.1);
+  // D, F sharp, A, C sharp, E: the last rings longest.
+  [587.33, 739.99, 880, 1108.73, 1318.51].forEach((hz, i, notes) => {
+    const last = i === notes.length - 1;
+    const at = t + i * 0.085;
+    const ring = last ? 1.3 : 0.75;
+    for (const [when, level] of [[at, 0.07], [at + 0.21, 0.016]]) {
+      tone(hz, when, level, 0.035, ring);
+      // A second voice a hair sharp, for shimmer, and a bell's brighter overtone that fades first.
+      tone(hz * 1.003, when, level * 0.4, 0.035, ring);
+      tone(hz * 3, when, level * 0.05, 0.035, ring * 0.3);
+    }
+  });
 }
 
 /** Preloads the Vault checkout sound clip once someone enters /vault. */
