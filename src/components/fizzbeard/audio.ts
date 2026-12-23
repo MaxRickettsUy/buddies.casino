@@ -75,6 +75,12 @@ export function fizzingOver() {
   slotTone(240, 0.16, 0.7, 'triangle', 90, 0.48);
 }
 
+/** The jackpot: bells up two octaves, then a shower of coins. */
+export function jackpotBells() {
+  for (const [i, n] of [62, 66, 69, 74, 78, 81, 86].entries()) for (const r of [1, 2.01]) slotTone(pitch(n) * r, 0.7, 0.3 / r, 'triangle', pitch(n) * r, i * 0.11);
+  for (let i = 0; i < 22; i++) slotTone(1900 + ((i * 577) % 1500), 0.09, 0.13, 'sine', 2300 + ((i * 577) % 1500), 0.75 + i * 0.07);
+}
+
 /** The nth bubble bursts. */
 export function pop(n: number) {
   slotTone(520 + n * 130, 0.06, 0.7, 'sine', 1500 + n * 200);

@@ -8,7 +8,7 @@ import { ShoveltossRoom, type ShoveltossSnapshot } from './shoveltoss/room.ts';
 import { BaccaratRoom, type BaccaratSnapshot } from './baccarat/room.ts';
 import { SlotsRoom, type SlotsSnapshot } from './slots/room.ts';
 import { FizzbeardRoom, type FizzbeardSnapshot } from './fizzbeard/room.ts';
-import type { Jackpot } from './slots/jackpot.ts';
+import type { Jackpots } from './slots/jackpot.ts';
 import type { Wallets } from './wallets.ts';
 
 /**
@@ -47,8 +47,8 @@ export function openTable(
   stakes?: string,
   /** A look from the opener's collection (checked by the caller). */
   look?: string | null,
-  /** Shared casino-wide slots progressive jackpot. */
-  jackpot?: Jackpot,
+  /** The slots' casino-wide progressive jackpots. */
+  jackpots?: Jackpots,
 ): AnyTable {
   if (!OPEN_GAMES.includes(game)) throw new GameError(`${GAME_NAMES[game]} isn't open yet.`);
   switch (game) {
@@ -63,9 +63,9 @@ export function openTable(
     case 'shoveltoss':
       return new ShoveltossRoom(code, onChange, wallets, { look: look ?? null });
     case 'slots':
-      return new SlotsRoom(code, onChange, wallets, look, undefined, jackpot);
+      return new SlotsRoom(code, onChange, wallets, look, undefined, jackpots?.slots);
     case 'fizzbeard':
-      return new FizzbeardRoom(code, onChange, wallets, look);
+      return new FizzbeardRoom(code, onChange, wallets, look, undefined, jackpots?.fizzbeard);
     case 'baccarat':
       return new BaccaratRoom(code, onChange, wallets, { look: look ?? null });
   }
@@ -102,7 +102,7 @@ export function parsePermanent(spec: string): { tables: Map<string, GameKind>; w
  * A saved table brought back, or null if its game can't be played here (it's left out; anyone's
  * chips held there go back to their bankroll through reconcileChips).
  */
-export function restoreTable(s: TableSnapshot, onChange: (table: AnyTable) => void, wallets: Wallets, jackpot?: Jackpot): AnyTable | null {
+export function restoreTable(s: TableSnapshot, onChange: (table: AnyTable) => void, wallets: Wallets, jackpots?: Jackpots): AnyTable | null {
   if (!OPEN_GAMES.includes(s.game ?? 'blackjack')) return null;
   const table =
     s.game === 'holdem'
@@ -116,9 +116,9 @@ export function restoreTable(s: TableSnapshot, onChange: (table: AnyTable) => vo
             : s.game === 'baccarat'
               ? BaccaratRoom.restore(s, onChange, wallets)
               : s.game === 'slots'
-                ? SlotsRoom.restore(s, onChange, wallets, jackpot)
+                ? SlotsRoom.restore(s, onChange, wallets, jackpots?.slots)
                 : s.game === 'fizzbeard'
-                  ? FizzbeardRoom.restore(s, onChange, wallets)
+                  ? FizzbeardRoom.restore(s, onChange, wallets, jackpots?.fizzbeard)
                   : Room.restore(s, onChange, wallets);
   // Picks up its idle time where it left off (never in the future, whatever the clock did).
   if (typeof s.lastActive === 'number' && s.lastActive <= Date.now()) table.lastActive = s.lastActive;

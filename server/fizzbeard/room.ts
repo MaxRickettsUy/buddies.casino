@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { BETS, FLAVOURS, type FizzSpin, type Fizzes, type FizzbeardView, emptied } from '../../shared/fizzbeard.ts';
 import { noteObjectives } from '../objectives.ts';
+import { Jackpot } from '../slots/jackpot.ts';
 import { GameError, Table, type Seat } from '../table.ts';
 import type { Wallets } from '../wallets.ts';
 import { type Roll, spin } from './spin.ts';
@@ -31,7 +32,8 @@ export class FizzbeardRoom extends Table<Machine, never> {
   readonly game = 'fizzbeard';
 
   constructor(code: string, private readonly onChange: (room: FizzbeardRoom) => void, wallets: Wallets,
-    look: string | null = null, private readonly roll: Roll = (n) => randomInt(n)) {
+    look: string | null = null, private readonly roll: Roll = (n) => randomInt(n),
+    private readonly jackpot: Jackpot = new Jackpot()) {
     super(code, wallets, { seats, npcs: false, npcBankroll: 0 }, look);
   }
 
@@ -56,6 +58,13 @@ export class FizzbeardRoom extends Table<Machine, never> {
     if (w.bankroll < cost) throw new GameError('You don’t have enough for that bet.');
 
     const result = spin(bet, ball?.bonus ?? null, fizzIn(ball), this.roll);
+    // Paid on top of the round, so it doesn't use up what the free spins it sets off can pay.
+    const jackpot = free ? 0 : this.jackpot.spin(bet, p.name);
+    if (jackpot) {
+      result.jackpot = jackpot;
+      result.paid += jackpot;
+      result.total += jackpot;
+    }
     p.last = result;
     p.lastSerial = serial + 1;
     w.brewball = { ...emptied(result), ...(result.bonus && { bonus: result.bonus }) };
@@ -67,6 +76,7 @@ export class FizzbeardRoom extends Table<Machine, never> {
     else stats.spins++;
     // Happy Hours only: they count the flavours too (view).
     if (result.over.includes('fizz')) stats.bonuses++;
+    if (jackpot) stats.biggestWin = Math.max(stats.biggestWin, result.paid - cost);
     const over = !result.bonus;
     if (over) {
       if (result.total > bet) stats.won++;
@@ -89,6 +99,7 @@ export class FizzbeardRoom extends Table<Machine, never> {
     return {
       game: this.game, code: this.code, seats, deadline: null, now: Date.now(), waiting: [],
       public: this.isPublic, theme: this.dressedIn, secret: !!this.theme, nets: this.sessionNets(),
+      jackpot: this.jackpot.view(),
       players: this.seatedPlayers().map((p) => {
         const stats = p.wallet.games?.fizzbeard;
         const serial = (stats?.spins ?? 0) + (stats?.freeSpins ?? 0);
@@ -111,8 +122,8 @@ export class FizzbeardRoom extends Table<Machine, never> {
     };
   }
 
-  static restore(saved: FizzbeardSnapshot, onChange: (room: FizzbeardRoom) => void, wallets: Wallets) {
-    const room = new FizzbeardRoom(saved.code, onChange, wallets, saved.look);
+  static restore(saved: FizzbeardSnapshot, onChange: (room: FizzbeardRoom) => void, wallets: Wallets, jackpot: Jackpot = new Jackpot()) {
+    const room = new FizzbeardRoom(saved.code, onChange, wallets, saved.look, undefined, jackpot);
     room.isPublic = saved.public && !room.theme;
     for (const p of saved.players) {
       room.players.set(p.token, { ...p, wallet: wallets.get(p.token), sockets: 0, inRound: false,

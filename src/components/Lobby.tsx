@@ -2,7 +2,7 @@ import { Pencil, Sparkles, Trophy, UserRound } from 'lucide-preact';
 import { TodayCard } from './Objectives.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Card, GameKind, TableListing } from '../../shared/types.ts';
-import type { JackpotView } from '../../shared/slots.ts';
+import type { JackpotView, JackpotViews } from '../../shared/slots.ts';
 import { STAKES, stakesLabel } from '../../shared/holdem.ts';
 import { LOOKS, LOOK_IDS, type LookId, isLookId, lookBack } from '../../shared/looks.ts';
 import { VAULT_OPEN } from '../flags.ts';
@@ -44,15 +44,18 @@ function useOpenTables(enabled: boolean) {
   return tables;
 }
 
-/** Shared casino-wide progressive jackpot for Le Shoppe De Sloppe, refreshed alongside open tables. */
-function useSlotsJackpot(enabled: boolean) {
-  const [jackpot, setJackpot] = useState<JackpotView | null>(null);
+/** Which games have a progressive jackpot: the two slots, each with its own. */
+const hasJackpot = (game: GameKind): game is keyof JackpotViews => game === 'slots' || game === 'fizzbeard';
+
+/** The slots' casino-wide progressive jackpots, refreshed alongside open tables. */
+function useJackpots(enabled: boolean) {
+  const [jackpots, setJackpots] = useState<JackpotViews | null>(null);
   useEffect(() => {
     if (!enabled) return;
     const load = async () => {
       try {
-        const res = await fetch('/api/jackpot');
-        if (res.ok) setJackpot((await res.json()) as JackpotView);
+        const res = await fetch('/api/jackpots');
+        if (res.ok) setJackpots((await res.json()) as JackpotViews);
       } catch {
         /* keep last pot; try again next time */
       }
@@ -61,7 +64,7 @@ function useSlotsJackpot(enabled: boolean) {
     const t = setInterval(load, 10_000);
     return () => clearInterval(t);
   }, [enabled]);
-  return jackpot;
+  return jackpots;
 }
 
 interface GameInfo {
@@ -159,7 +162,7 @@ function FizzbeardHow() {
         <li>Now and then Fizzbeard hiccups, and his wand turns 2 to 4 symbols wild.</li>
         <li>Every fizz goes in one of three balls, and each runs over into its own game: the mini pops bubbles with prizes in them, the minor gives you 3 free spins with a hiccup on each, and the big one gives you 8 free spins where every fizz raises your multiplier.</li>
       </ol>
-      <p class="room-how-note">How full a ball looks is for show: every fizz has the same chance of making its ball run over, however much is in there. Up to six friends can play side by side.</p>
+      <p class="room-how-note">How full a ball looks is for show: every fizz has the same chance of making its ball run over, however much is in there. Any paid spin can also win the progressive jackpot, which grows with every spin at every table. Up to six friends can play side by side.</p>
     </section>
   );
 }
@@ -725,14 +728,14 @@ function LobbyError({ error }: { error: string | null }) {
 /** The way in: a door for each game, and a code for a table you've been told about. */
 function Entrance({
   tables,
-  jackpot,
+  jackpots,
   busy,
   error,
   go,
   onCode,
 }: {
   tables: TableListing[] | null;
-  jackpot: JackpotView | null;
+  jackpots: JackpotViews | null;
   busy: boolean;
   error: string | null;
   go: (path: string) => void;
@@ -802,10 +805,10 @@ function Entrance({
                 {/* What it costs, then who's playing on a line of its own (held open until the tables load, so the door doesn't grow). */}
                 <span class="door-meta">
                   {g.stakes}
-                  {g.game === 'slots' && jackpot ? (
+                  {jackpots && hasJackpot(g.game) ? (
                     <>
                       {' · '}
-                      <span class="door-jackpot">Jackpot {money(jackpot.amount)}</span>
+                      <span class="door-jackpot">Jackpot {money(jackpots[g.game].amount)}</span>
                     </>
                   ) : null}
                 </span>
@@ -960,7 +963,7 @@ function GameRoom({
           <div class="room-intro">
             <h1 class="wordmark">{info.name}</h1>
             <p class="lede">{info.blurb}</p>
-            {info.game === 'slots' && jackpot && (
+            {jackpot && (
               <div class="room-jackpot" aria-label={`Progressive jackpot ${money(jackpot.amount)}`}>
                 <span class="room-jackpot-main">
                   <Trophy size={16} aria-hidden="true" />
@@ -1145,7 +1148,7 @@ export function Lobby({
   const info = game && GAMES.find((g) => g.game === game)!;
   // The list is for people arriving at the front door; an invite link goes straight to its table.
   const tables = useOpenTables(!code);
-  const jackpot = useSlotsJackpot(!code && (!info || info.game === 'slots'));
+  const jackpots = useJackpots(!code && (!info || hasJackpot(info.game)));
 
   useEffect(() => {
     document.title = info ? `${info.name} | buddies.casino` : 'buddies.casino';
@@ -1158,7 +1161,7 @@ export function Lobby({
       key={info.game}
       info={info}
       tables={tables}
-      jackpot={jackpot}
+      jackpot={jackpots && hasJackpot(info.game) ? jackpots[info.game] : null}
       name={name}
       onName={setName}
       emoji={emoji}
@@ -1171,7 +1174,7 @@ export function Lobby({
   ) : (
     <Entrance
       tables={tables}
-      jackpot={jackpot}
+      jackpots={jackpots}
       busy={busy}
       error={error}
       go={go}

@@ -1,14 +1,17 @@
 import { randomInt } from 'node:crypto';
 import { JACKPOT_CONTRIB_CENTS, JACKPOT_ODDS, JACKPOT_SEED, type JackpotLast, type JackpotView } from '../../shared/slots.ts';
 
+/** Each slot's own pot. */
+export type Jackpots = Record<'slots' | 'fizzbeard', Jackpot>;
+
 export interface JackpotSnapshot {
   cents: number;
   last?: JackpotLast;
 }
 
 /**
- * Casino-wide progressive jackpot for Le Shoppe De Sloppe. Every paid spin feeds 3% of its bet
- * into the pot (tracked in cents so whole-dollar bets add exact integers) and rolls with odds
+ * A casino-wide progressive jackpot: one for every table of Le Shoppe De Sloppe, and another for
+ * every table of Fizzbeard's Folly. Every paid spin feeds 3% of its bet into the pot (tracked in cents so whole-dollar bets add exact integers) and rolls with odds
  * strictly proportional to the bet (bet / JACKPOT_ODDS), so every stake has the same return per
  * dollar. Paid in whole dollars on top of the reel payout, then reseeded to $500.
  */

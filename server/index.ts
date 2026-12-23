@@ -4,6 +4,7 @@ import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
+import type { JackpotViews } from '../shared/slots.ts';
 import { type ClientMessage, type ServerMessage, STARTING_BANKROLL, isGameKind, isLeaderGame } from '../shared/types.ts';
 import { isIcon, isReaction } from '../shared/emoji.ts';
 import { FIND_REWARD, isLookId } from '../shared/looks.ts';
@@ -23,7 +24,7 @@ import type { CrapsRoom } from './craps/room.ts';
 import type { RouletteRoom } from './roulette/room.ts';
 import type { ShoveltossRoom } from './shoveltoss/room.ts';
 import type { BaccaratRoom } from './baccarat/room.ts';
-import { Jackpot, type JackpotSnapshot } from './slots/jackpot.ts';
+import { Jackpot, type JackpotSnapshot, type Jackpots } from './slots/jackpot.ts';
 import { GameError, NO_TIMERS, Room, isGameError, newCode } from './room.ts';
 import { GlobalChat } from './chat.ts';
 import { type Wallet, Wallets, creditBuyback, findSecretTable, publicId } from './wallets.ts';
@@ -100,8 +101,8 @@ const POKER_MOVES = ['fold', 'check', 'call', 'bet', 'raise', 'allin'];
 const buybacks = new Buybacks();
 /** Weekly games (server/weekly.ts): the same games as buybacks, kept apart so one can't stand in for the other. */
 const weeklies = new Buybacks();
-/** Casino-wide progressive jackpot shared by every slots lounge. */
-const jackpot = new Jackpot();
+/** Each slot's casino-wide progressive jackpot, shared by all its tables. */
+const jackpots: Jackpots = { slots: new Jackpot(), fizzbeard: new Jackpot() };
 const wallets = new Wallets((token) => [...rooms.values()].some((r) => r.players.has(token)));
 
 /**
@@ -133,7 +134,7 @@ function openPermanentTables() {
       console.warn(`Permanent table ${code} was ${GAME_NAMES[existing.game].toLowerCase()}; opening it as ${GAME_NAMES[game].toLowerCase()}`);
       existing.destroy();
     }
-    rooms.set(code, openTable(game, code, broadcast, wallets, undefined, undefined, jackpot));
+    rooms.set(code, openTable(game, code, broadcast, wallets, undefined, undefined, jackpots));
   }
   const list = [...PERMANENT].map(([code, game]) => (game === 'blackjack' ? code : `${code} (${GAME_NAMES[game]})`));
   console.log(`Permanent tables: ${list.join(', ')}`);
@@ -148,8 +149,10 @@ interface SaveFile {
   version: 2 | 3;
   wallets: Wallet[];
   rooms: TableSnapshot[];
-  /** Shared slots progressive jackpot state. */
+  /** Le Shoppe De Sloppe's progressive jackpot. */
   jackpot?: JackpotSnapshot;
+  /** Fizzbeard's. Missing from saves made before it had one. */
+  fizzbeardJackpot?: JackpotSnapshot;
   /** The RESET_SAVE this save was made after, if any. */
   reset?: string;
 }
@@ -182,9 +185,9 @@ whenObjectiveDone((token, { objective, reward }) => {
 function broadcast(room: AnyTable) {
   sendState(room);
   // A wallet is shared between tables, so anyone also seated elsewhere shows the new balance there too.
-  // Slots lounges also share the progressive jackpot, so every open slots lounge sees the pot update.
+  // A slot's tables also share its progressive jackpot, so every open one sees the pot update.
   for (const other of rooms.values()) {
-    if (other !== room && ((room.game === 'slots' && other.game === 'slots') || [...room.players.keys()].some((t) => other.players.has(t)))) sendState(other);
+    if (other !== room && ((room.game in jackpots && other.game === room.game) || [...room.players.keys()].some((t) => other.players.has(t)))) sendState(other);
   }
   scheduleSave();
 }
@@ -201,7 +204,7 @@ let saveFailed = false;
 function save() {
   saveTimer = null;
   try {
-    const data: SaveFile = { version: 3, wallets: wallets.snapshot(staked), rooms: [...rooms.values()].map(saveTable), jackpot: jackpot.snapshot(), reset: resetDone };
+    const data: SaveFile = { version: 3, wallets: wallets.snapshot(staked), rooms: [...rooms.values()].map(saveTable), jackpot: jackpots.slots.snapshot(), fizzbeardJackpot: jackpots.fizzbeard.snapshot(), reset: resetDone };
     // Never half-written, and backed up hourly and daily (server/savefile.ts).
     writeSave(DATA_FILE, JSON.stringify(data));
     backUp(DATA_FILE);
@@ -245,7 +248,7 @@ function load() {
       }
       if (backedUp) {
         resetDone = RESET_SAVE;
-        jackpot.reset();
+        for (const pot of Object.values(jackpots)) pot.reset();
         const people = Array.isArray(data) ? 0 : data.wallets.length;
         console.log(`Reset the save (RESET_SAVE=${RESET_SAVE}): ${people} wallet(s) and their tables moved to ${backup}; starting fresh`);
         save();
@@ -256,13 +259,14 @@ function load() {
     // Older saves are a bare list of tables, each holding its own bankrolls; Room.restore turns
     // those into wallets.
     const saved = Array.isArray(data) ? { wallets: [], rooms: data } : data;
-    jackpot.restore('jackpot' in saved ? saved.jackpot : undefined);
+    jackpots.slots.restore('jackpot' in saved ? saved.jackpot : undefined);
+    jackpots.fizzbeard.restore('fizzbeardJackpot' in saved ? saved.fizzbeardJackpot : undefined);
     for (const w of saved.wallets) wallets.put(w);
     for (const s of saved.rooms) {
       // One table that can't come back is left out (its chips go home below), not everyone.
       let table: ReturnType<typeof restoreTable> = null;
       try {
-        table = restoreTable(s, broadcast, wallets, jackpot);
+        table = restoreTable(s, broadcast, wallets, jackpots);
       } catch (e) {
         console.error(`Left out saved table ${s.code}: it couldn't be restored:`, e);
         continue;
@@ -640,9 +644,9 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
   }
   // The build being served, so a page left open across a deploy knows it's out of date.
   if (req.method === 'GET' && path === '/api/build') return reply(200, { build: BUILD });
-  if (req.method !== 'GET' || !['/api/leaderboard', '/api/tables', '/api/profile', '/api/objectives', '/api/jackpot'].includes(path)) return reply(404, { error: 'Not found' });
+  if (req.method !== 'GET' || !['/api/leaderboard', '/api/tables', '/api/profile', '/api/objectives', '/api/jackpots'].includes(path)) return reply(404, { error: 'Not found' });
   if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
-  if (path === '/api/jackpot') return reply(200, jackpot.view());
+  if (path === '/api/jackpots') return reply(200, { slots: jackpots.slots.view(), fizzbeard: jackpots.fizzbeard.view() } satisfies JackpotViews);
   if (path === '/api/tables') {
     // Development lists every table, private and full ones too (themed tables first), so they
     // can be opened from the lobby while working on them. Production lists public tables with a
@@ -954,7 +958,7 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
           if (!newTablesPerMinute.take(ip) || !newTablesPerHour.take(ip))
             return send({ t: 'error', message: "You've opened a lot of tables. Wait a bit before opening another.", fatal: true });
           makeRoomForTable();
-          target = openTable(game, newCode((c) => rooms.has(c)), broadcast, wallets, typeof msg.stakes === 'string' ? msg.stakes : undefined, look, jackpot);
+          target = openTable(game, newCode((c) => rooms.has(c)), broadcast, wallets, typeof msg.stakes === 'string' ? msg.stakes : undefined, look, jackpots);
           rooms.set(target.code, target);
         }
         let player;

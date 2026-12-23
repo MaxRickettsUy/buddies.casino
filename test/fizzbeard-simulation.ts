@@ -4,6 +4,7 @@
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { MAX_WIN } from '../shared/fizzbeard.ts';
+import { JACKPOT_CONTRIB_CENTS, JACKPOT_ODDS, JACKPOT_SEED } from '../shared/slots.ts';
 import { spin } from '../server/fizzbeard/spin.ts';
 
 type Tally = Record<'rounds' | 'base' | 'pops' | 'fit' | 'happy' | 'squares' | 'hits' | 'ahead' | 'hiccups' | 'minis' | 'fits' | 'bonuses' | 'freeSpins' | 'capped' | 'best', number>;
@@ -62,8 +63,10 @@ else {
     new Worker(new URL(import.meta.url), { workerData: { rounds: Math.ceil(rounds / threads), seed } }).once('message', done).once('error', fail))));
   const t = parts.reduce((a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, k === 'best' ? Math.max(a.best, b.best) : a[k as keyof Tally] + b[k as keyof Tally]])) as Tally);
   const mean = (t.base + t.pops + t.fit + t.happy) / t.rounds;
+  // Too rare to sample, but exact: each dollar bet puts its cut in the pot and buys its share of the $500 it starts from.
+  const jackpot = JACKPOT_CONTRIB_CENTS / 100 + JACKPOT_SEED / JACKPOT_ODDS;
   console.log({
-    rounds: t.rounds, returnPerDollar: mean, standardError: Math.sqrt((t.squares / t.rounds - mean ** 2) / t.rounds),
+    rounds: t.rounds, returnPerDollar: mean + jackpot, fromJackpot: jackpot, withoutJackpot: mean, standardError: Math.sqrt((t.squares / t.rounds - mean ** 2) / t.rounds),
     fromPaidSpins: t.base / t.rounds, fromMini: t.pops / t.rounds, fromMinor: t.fit / t.rounds, fromHappyHour: t.happy / t.rounds, anyWin: t.hits / t.rounds, cameOutAhead: t.ahead / t.rounds,
     oneHiccupIn: t.rounds / t.hiccups, oneMiniIn: t.rounds / t.minis, averageMini: t.pops / t.minis, oneFitIn: t.rounds / t.fits, averageFit: t.fit / t.fits, oneHappyHourIn: t.rounds / t.bonuses, averageHappyHour: t.happy / t.bonuses,
     averageFreeSpins: t.freeSpins / t.bonuses, oneCappedIn: t.rounds / t.capped, best: t.best,

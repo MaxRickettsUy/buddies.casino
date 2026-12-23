@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { CircleHelp, Music, Volume2, VolumeX } from 'lucide-preact';
+import { CircleHelp, Music, Trophy, Volume2, VolumeX } from 'lucide-preact';
 import {
   type Ball, BETS, COLS, FIT_SPINS, FREE_SPINS, MAX_SWIGS, MAX_WIN, ROWS, SYMBOLS,
   type FizzPlayer, type FizzSpin, type Fizzes, type Tile, cellsOf, fillOf, isFizz, settled,
 } from '../../../shared/fizzbeard.ts';
+import type { JackpotView } from '../../../shared/slots.ts';
 import { money } from '../../format.ts';
 import { useSlotMusic } from '../../settings.ts';
 import { playChip, playPayout, slotRoll, useMuted } from '../../sound.ts';
-import { chime, fizzingOver, glug, hiccup, overflowing, pop, reelStop, swig, useJig } from './audio.ts';
+import { chime, fizzingOver, glug, hiccup, jackpotBells, overflowing, pop, reelStop, swig, useJig } from './audio.ts';
 import { Cellar } from './Cellar.tsx';
 import { Cast, type Locate } from './Cast.tsx';
 import { type Mood, brewOf } from './Fizzbeard.tsx';
@@ -39,9 +40,10 @@ const column = (grid: Tile[], col: number) => Array.from({ length: ROWS }, (_, r
 
 /** A bubble from the mini ball, over the reels: what's in it, once it bursts. */
 interface Bubble { paid: number; burst: boolean }
-interface Banner { title: string; detail: string; tier: number }
+interface Banner { title: string; detail: string; tier: number; gold?: true }
 interface Props {
   player: FizzPlayer;
+  jackpot?: JackpotView;
   play?: (bet: number) => void;
   onSpinning?: (spinning: boolean) => void;
   pending?: boolean;
@@ -53,7 +55,7 @@ interface Props {
   children?: preact.ComponentChildren;
 }
 
-export function Machine({ player, play, onSpinning, pending, tools, corners, showRules = true, children }: Props) {
+export function Machine({ player, jackpot, play, onSpinning, pending, tools, corners, showRules = true, children }: Props) {
   const { bank, last, bonus, serial } = player;
   const [stake, setStake] = useState(bonus?.bet ?? last?.bet ?? BETS[0]);
   const [rules, setRules] = useState(false);
@@ -75,7 +77,8 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
   const [mood, setMood] = useState<Mood>('idle');
   const [spilling, setSpilling] = useState<Ball | null>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
-  const [flood, setFlood] = useState(false);
+  /** What's covering the machine: the brew running over, or the jackpot's gold. */
+  const [flood, setFlood] = useState<'brew' | 'gold' | null>(null);
   const [active, setActive] = useState(false);
   const [running, setRunning] = useState(false);
   const [note, setNote] = useState('');
@@ -112,7 +115,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
       setMood('idle');
       setSpilling(null);
       setBubbles([]);
-      setFlood(false);
+      setFlood(null);
       setNote('');
       setActive(false);
     };
@@ -126,6 +129,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
     const result = last;
     const { bet, free, fit, dealt, wins, paid, total, over, extra } = result;
     const popped = result.bubbles.reduce((a, b) => a + b, 0);
+    const pot = result.jackpot ?? 0;
     const board = settled(result);
     const timers = new Set<number>();
     const flying = new Set<HTMLElement>();
@@ -147,7 +151,9 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
       const started = !free && bonus;
       const ended = free && !bonus;
       const size = tier((ended ? total : paid) / bet);
-      const next: Banner | null = started
+      const next: Banner | null = pot
+        ? { title: 'Jackpot!', detail: started ? `${money(pot)}, and ${started.left} free spins` : money(pot), tier: 4, gold: true }
+        : started
         ? started.fit
           ? { title: 'Hiccup fit!', detail: `${started.left} free spins, and he hiccups on every one`, tier: 2 }
           : { title: 'Happy Hour!', detail: `${started.left} free spins, and every fizz is a swig`, tier: 3 }
@@ -161,9 +167,10 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
       if (next) {
         setBanner(next);
         if (paid || total) playPayout(true, 0);
-        if (!started) chime(2 + size);
-        bannerTimer = window.setTimeout(() => setBanner(null), reduced ? 1800 : 2600);
-        if (size && !started) setMood('cheer');
+        if (pot) jackpotBells();
+        else if (!started) chime(2 + size);
+        bannerTimer = window.setTimeout(() => setBanner(null), pot ? 4500 : reduced ? 1800 : 2600);
+        if (pot || (size && !started)) setMood('cheer');
       }
       if (!bonus || !free) setRunning(false);
     }
@@ -257,7 +264,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
         setMood('idle');
       }
 
-      const line = paid - popped;
+      const line = paid - popped - pot;
       const soFar = total - paid;
       if (line) {
         setLit(new Set(wins.flatMap((w) => cellsOf(w, board))));
@@ -312,6 +319,20 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
         setMood('idle');
       }
 
+      if (pot) {
+        setLit(new Set());
+        setNote('There’s gold in the cellar!');
+        setMood('alarm');
+        overflowing();
+        await wait(900);
+        setFlood('gold');
+        await wait(1000);
+        setWin(total);
+        setMood('cheer');
+        await wait(1000);
+        setFlood(null);
+      }
+
       if (over.includes('fizz')) {
         setLit(new Set());
         setNote('It’s running over!');
@@ -320,7 +341,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
         await wait(420);
         setSpilling('fizz');
         await wait(980);
-        setFlood(true);
+        setFlood('brew');
         // The brew covers the machine, and it's Happy Hour underneath when it drains.
         await wait(1000);
         setHour(bonus);
@@ -403,16 +424,28 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
     : 'Match three or more from the left. Fizz goes in its ball');
   // Happy Hour drinks the ball down a spin at a time.
   const fit = !!hour?.fit;
-  const fill = spilling === 'fizz' || flood ? 1 : hour && !fit ? 0.1 + 0.88 * Math.min(1, hour.left / FREE_SPINS) : fillOf(fizz.fizz);
+  const fill = spilling === 'fizz' || flood === 'brew' ? 1 : hour && !fit ? 0.1 + 0.88 * Math.min(1, hour.left / FREE_SPINS) : fillOf(fizz.fizz);
   // The minor drains as its fit goes on.
   const small = {
     mini: spilling === 'mini' ? 1 : fillOf(fizz.mini, 'mini'),
     minor: spilling === 'minor' ? 1 : fit ? 0.1 + 0.85 * Math.min(1, hour!.left / FIT_SPINS) : fillOf(fizz.minor, 'minor'),
   };
 
+  // The pot has started again by the time the reels stop: keep showing what's been won until they do.
+  const won = active ? last?.jackpot : undefined;
+  const lastWinner = won ? null : jackpot?.last;
+
   return (
     <section class="fz-room" data-spinning={(active && !!play) || undefined} aria-label="Fizzbeard's Folly" style={brewOf(flavour)}>
       <div class="fz-tools">
+        {jackpot && (
+          <div class={`fz-jackpot${banner?.gold || flood === 'gold' ? ' hit' : ''}`} title={lastWinner ? `Last won by ${lastWinner.name} (${money(lastWinner.amount)})` : 'Shared by every Fizzbeard’s Folly table'}>
+            <Trophy size={15} aria-hidden="true" />
+            <span class="fz-jackpot-label">Jackpot</span>
+            <strong>{money(won ?? jackpot.amount)}</strong>
+            {lastWinner && <span class="fz-jackpot-last">Last: {lastWinner.name} ({money(lastWinner.amount)})</span>}
+          </div>
+        )}
         {showRules && <button onClick={() => setRules(true)} aria-label="How to play"><CircleHelp size={19} /> Rules</button>}
         <button onClick={() => setMusic(!music)} aria-label="Music" title={music ? 'Turn music off' : 'Turn music on'} aria-pressed={music}><Music size={18} /></button>
         <button onClick={mute} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
@@ -471,9 +504,9 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
               {bubbles.map((b, i) => <span key={i} class={`fz-pop${b.burst ? ' burst' : ''}`} style={{ '--i': i }}>{b.burst && <b>{money(b.paid)}</b>}</span>)}
             </div>
           )}
-          {flood && <div class="fz-flood" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 47) % 100}%`, '--i': i }} />)}</div>}
+          {flood && <div key={flood} class={`fz-flood${flood === 'gold' ? ' fz-gold' : ''}`} aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 47) % 100}%`, '--i': i }} />)}</div>}
           {banner && (
-            <button class={`fz-banner fz-tier-${banner.tier}`} onClick={() => setBanner(null)}>
+            <button class={`fz-banner fz-tier-${banner.tier}${banner.gold ? ' fz-gold' : ''}`} onClick={() => setBanner(null)}>
               {banner.tier > 0 && Array.from({ length: 8 + banner.tier * 8 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 9) % 100}%`, '--i': i }} />)}
               <strong>{banner.title}</strong>
               <span>{banner.detail}</span>

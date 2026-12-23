@@ -35,7 +35,10 @@ const meta: Meta<Args> = {
     // The open tables, today's objectives, and your profile (none on a first visit).
     api: (args: Args) => ({
       '/api/tables': args.tables === 'some' ? sampleListings : [],
-      '/api/jackpot': { amount: 1_420, last: { name: 'Bea', amount: 1_640, at: Date.now() - 3_600_000 } },
+      '/api/jackpots': {
+        slots: { amount: 1_420, last: { name: 'Bea', amount: 1_640, at: Date.now() - 3_600_000 } },
+        fizzbeard: { amount: 2_185, last: null },
+      },
       '/api/objectives': sampleObjectives(args.returning ? 1 : 0),
       '/api/profile': args.returning ? sampleProfile() : null,
     }),

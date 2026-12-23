@@ -1,4 +1,4 @@
-import type { SlotStats } from './slots.ts';
+import type { JackpotView, SlotStats } from './slots.ts';
 import type { TableCommon } from './types.ts';
 
 /**
@@ -24,7 +24,7 @@ export type PaySymbol = (typeof SYMBOLS)[number];
  */
 export const BALLS = ['mini', 'minor', 'fizz'] as const;
 export type Ball = (typeof BALLS)[number];
-export const OVERFLOW_ODDS: Record<Ball, number> = { mini: 20, minor: 27, fizz: 56 };
+export const OVERFLOW_ODDS: Record<Ball, number> = { mini: 20, minor: 27, fizz: 64 };
 /** How much fizz has gone in each ball since it last ran over. */
 export type Fizzes = Record<Ball, number>;
 
@@ -58,7 +58,7 @@ export const FREE_SPINS = 8;
 export const MAX_SWIGS = 15;
 export const SWIGS_PER_ROUND = 5;
 export const EXTRA_SPINS = 3;
-/** The most a whole round can pay, Happy Hour included, in bets. */
+/** The most a whole round can pay, Happy Hour included, in bets. The jackpot is paid on top. */
 export const MAX_WIN = 1000;
 
 /** Free spins under way: Happy Hour, or a hiccup fit. */
@@ -101,7 +101,9 @@ export interface FizzSpin {
   bubbles: number[];
   /** Fizz in the balls as this spin's reels stopped, its own included (before any overflow empties one). */
   fizz: Fizzes;
-  /** What this spin paid: its wins and its bubbles. */
+  /** The progressive jackpot, if this spin won it: paid on top of the round's cap. Only a paid spin can. */
+  jackpot?: number;
+  /** What this spin paid: its wins, its bubbles and any jackpot. */
   paid: number;
   /** The whole round so far, earlier free spins included. */
   total: number;
@@ -128,6 +130,8 @@ export interface FizzbeardView extends TableCommon {
   game: 'fizzbeard';
   players: FizzPlayer[];
   seats: number;
+  /** This game's own pot, shared by all its tables. */
+  jackpot: JackpotView;
 }
 
 /** A player's record here: the same counts as the other slot keeps. */

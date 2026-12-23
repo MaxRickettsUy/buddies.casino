@@ -19,6 +19,24 @@
 }
 .fz-tools,.fz-friends { display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap; }
 .fz-tools { z-index:3; }
+.fz-jackpot {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  height:34px;
+  padding:0 14px;
+  color:#ffd97a;
+  background:linear-gradient(#4a2a63, #241338);
+  border:1px solid #e0ab45;
+  border-radius:20px;
+  box-shadow:0 0 16px -4px #ffc24a80, inset 0 1px 0 #ffffff30;
+  white-space:nowrap;
+}
+.fz-jackpot svg { flex:none; }
+.fz-jackpot-label { font:700 11px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; }
+.fz-jackpot strong { font:700 19px/1 var(--serif); color:#fff6d8; font-variant-numeric:tabular-nums; }
+.fz-jackpot-last { padding-left:8px; border-left:1px solid #e0ab4559; font-size:12px; color:#dcc3ea; }
+.fz-jackpot.hit { border-color:#fff2a6; box-shadow:0 0 26px #ffcc40d9, inset 0 0 12px #ffe08066; }
 .fz-room button,.fz-tools select { cursor:pointer; }
 .fz-room button:disabled { cursor:default; }
 .fz-tools > button,.fz-tools select,.fz-friends button,.fz-info-mid button {
@@ -258,6 +276,11 @@
 .fz-banner span { font:700 3cqw/1.25 var(--sans); max-width:86cqw; }
 .fz-banner i { position:absolute; bottom:-5cqw; width:calc(1.2cqw + mod(var(--i), 4) * .9cqw); aspect-ratio:1; border-radius:50%; border:.22cqw solid #fff; background:var(--brew-mid); }
 
+/* The jackpot: the same flood and bubbles, in gold. */
+.fz-gold { --brew-hi:#fff0a8; --brew-mid:#ffc02e; --brew-lo:#c9730c; }
+.fz-gold.fz-banner { background:radial-gradient(ellipse, #4a2205f2 15%, #2b1204cc 50%, #1b0f3355); }
+.fz-gold.fz-banner span { font-size:5.4cqw; font-variant-numeric:tabular-nums; }
+
 /* ─── The rules' paytable ─── */
 .fz-pays { width:100%; border-collapse:collapse; margin:10px 0; font-variant-numeric:tabular-nums; }
 .fz-pays th,.fz-pays td { padding:3px 8px; text-align:right; border-bottom:1px solid var(--hair); }
@@ -383,8 +406,12 @@
   .fz-spin span { max-width:20cqw; }
   .fz-banner strong { font-size:12cqw; }
   .fz-banner span { font-size:5cqw; }
+  .fz-gold.fz-banner span { font-size:8cqw; }
   .fz-flood { border-top-width:4cqw; }
   .fz-flood i,.fz-banner i { width:calc(2.4cqw + mod(var(--i), 5) * 1.3cqw); }
+}
+@media (max-width:560px) {
+  .fz-jackpot-last { display:none; }
 }
 @media (orientation:portrait) and (max-width:560px) {
   .fz-room { justify-content:safe center; padding-top:6px; }

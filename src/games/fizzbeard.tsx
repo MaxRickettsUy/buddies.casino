@@ -22,7 +22,7 @@ export function FizzbeardPlay({ table, conn, onSpinning }: { table: FizzbeardVie
     conn.send({ t: 'fizzbeard', bet, free: !!me.bonus, serial: me.serial });
   };
   return (
-    <Machine key={player.id} player={player} play={player === me ? play : undefined}
+    <Machine key={player.id} player={player} jackpot={table.jackpot} play={player === me ? play : undefined}
       showRules={false}
       onSpinning={player === me ? onSpinning : undefined}
       pending={pending || conn.status !== 'open'}

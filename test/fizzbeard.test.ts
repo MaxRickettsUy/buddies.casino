@@ -6,6 +6,8 @@ import {
 } from '../shared/fizzbeard.ts';
 import { FizzbeardRoom } from '../server/fizzbeard/room.ts';
 import { WEIGHTS, prize, spin, symbol, winsOn } from '../server/fizzbeard/spin.ts';
+import { Jackpot } from '../server/slots/jackpot.ts';
+import { JACKPOT_ODDS, JACKPOT_SEED } from '../shared/slots.ts';
 import { openTable, restoreTable, saveTable } from '../server/games.ts';
 import { Wallets } from '../server/wallets.ts';
 
@@ -21,6 +23,9 @@ const drawOf = (tile: Tile) => {
   }
   throw new Error(tile);
 };
+
+/** A jackpot nobody wins. */
+const dry = () => new Jackpot(undefined, () => JACKPOT_ODDS);
 
 const NONE = { mini: 0, minor: 0, fizz: 0 };
 interface Script { board?: Tile[]; over?: Ball[]; hiccup?: number[]; bubbles?: number[] }
@@ -176,7 +181,7 @@ test('a round stops at the most it can pay', () => {
 
 test('duplicate, stale, unaffordable, invalid and unseated spins cannot spend chips', () => {
   const wallets = new Wallets(() => false, 5);
-  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls());
+  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls(), dry());
   const a = room.join('a', 'Ana');
   room.connect('a');
   assert.equal(room.view().nets[a.id], 0);
@@ -195,7 +200,7 @@ test('duplicate, stale, unaffordable, invalid and unseated spins cannot spend ch
 
 test('the ball and a Happy Hour survive a save and another table, and cost one bet', () => {
   const wallets = new Wallets(() => false, 10);
-  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls({ board: board({ 1: 'fizz', 2: 'fizz' }) }, { board: board({ 1: 'fizz' }), over: ['fizz'] }));
+  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls({ board: board({ 1: 'fizz', 2: 'fizz' }) }, { board: board({ 1: 'fizz' }), over: ['fizz'] }), dry());
   room.join('a', 'Ana');
   room.connect('a');
   room.play('a', 5, 0, false);
@@ -214,7 +219,7 @@ test('the ball and a Happy Hour survive a save and another table, and cost one b
   assert.equal(restored.view().players[0].last?.over.includes('fizz'), true);
   assert.ok(openTable('fizzbeard', 'FIZZ', () => {}, loaded) instanceof FizzbeardRoom);
 
-  const other = new FizzbeardRoom('HICC', () => {}, loaded, null, rolls());
+  const other = new FizzbeardRoom('HICC', () => {}, loaded, null, rolls(), dry());
   other.join('a', 'Ana');
   other.connect('a');
   assert.throws(() => other.play('a', 10, 2, true));
@@ -230,7 +235,7 @@ test('the ball and a Happy Hour survive a save and another table, and cost one b
 
 test('a wallet from before the small balls plays on, and a fit keeps the flavour and the big ball', () => {
   const wallets = new Wallets(() => false, 100);
-  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls({ board: board({ 1: 'minor' }), over: ['minor'] }));
+  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls({ board: board({ 1: 'minor' }), over: ['minor'] }), dry());
   const a = room.join('a', 'Ana');
   room.connect('a');
   a.wallet.brewball = { fizz: 26 };
@@ -239,4 +244,58 @@ test('a wallet from before the small balls plays on, and a fit keeps the flavour
   const p = room.view().players[0];
   assert.deepEqual([p.fizz, p.flavour, p.bonus?.fit], [{ mini: 0, minor: 0, fizz: 26 }, 0, true]);
   assert.equal(a.wallet.games?.fizzbeard?.bonuses, 0);
+});
+
+test('the jackpot grows at every table, is won in proportion to the bet, and is kept apart from the Shoppe’s', () => {
+  let roll = JACKPOT_ODDS;
+  const jackpots = { slots: dry(), fizzbeard: new Jackpot(undefined, () => roll) };
+  const wallets = new Wallets(() => false, 500);
+  const a = openTable('fizzbeard', 'BREW', () => {}, wallets, undefined, null, jackpots) as FizzbeardRoom;
+  const b = new FizzbeardRoom('HICC', () => {}, wallets, null, rolls({}, { board: board({ 1: 'mini' }), over: ['mini'] }), jackpots.fizzbeard);
+  const shoppe = openTable('slots', 'SLOP', () => {}, wallets, undefined, null, jackpots);
+  a.join('a', 'Ana');
+  b.join('b', 'Bea');
+  a.play('a', 50, 0, false);
+  assert.equal(a.view().jackpot.amount, JACKPOT_SEED + 1);
+  assert.equal(b.view().jackpot.amount, JACKPOT_SEED + 1);
+  assert.equal(shoppe.game === 'slots' && shoppe.view().jackpot.amount, JACKPOT_SEED);
+
+  // On a $25 bet a draw of 25 loses and 24 wins, on top of the mini's bubbles.
+  roll = 25;
+  b.play('b', 25, 0, false);
+  assert.equal(b.view().players[0].last?.jackpot, undefined);
+  roll = 24;
+  b.play('b', 25, 1, false);
+  const last = b.view().players[0].last!;
+  assert.equal(last.jackpot, JACKPOT_SEED + 3);
+  assert.equal(last.paid, 75 + JACKPOT_SEED + 3);
+  assert.equal(last.total, last.paid);
+  const w = wallets.get('b');
+  assert.equal(w.bankroll, 500 - 50 + last.paid);
+  assert.equal(w.games?.fizzbeard?.net, last.paid - 50);
+  assert.equal(w.games?.fizzbeard?.biggestWin, last.paid - 25);
+  assert.equal(a.view().jackpot.amount, JACKPOT_SEED);
+  assert.deepEqual([a.view().jackpot.last?.name, a.view().jackpot.last?.amount], ['Bea', JACKPOT_SEED + 3]);
+});
+
+test('free spins neither feed nor win the jackpot, and one won with Happy Hour leaves the hour its whole cap', () => {
+  const jackpot = new Jackpot(undefined, () => 0);
+  const wallets = new Wallets(() => false, 5);
+  const room = new FizzbeardRoom('BREW', () => {}, wallets, null, rolls({ board: board({ 1: 'fizz' }), over: ['fizz'] }), jackpot);
+  room.join('a', 'Ana');
+  room.play('a', 5, 0, false);
+  const p = room.view().players[0];
+  assert.equal(p.last?.jackpot, JACKPOT_SEED);
+  assert.equal(p.bank, JACKPOT_SEED);
+  assert.deepEqual(p.bonus, { left: FREE_SPINS, bet: 5, swigs: 0, total: 0 });
+  const before = jackpot.snapshot();
+  room.play('a', 5, 1, true);
+  assert.equal(room.view().players[0].last?.jackpot, undefined);
+  assert.equal(room.view().players[0].bank, JACKPOT_SEED);
+  assert.deepEqual(jackpot.snapshot(), before);
+
+  // A restored table goes on sharing the pot it's given.
+  const restored = restoreTable(JSON.parse(JSON.stringify(saveTable(room))), () => {}, wallets, { slots: dry(), fizzbeard: jackpot });
+  assert.ok(restored instanceof FizzbeardRoom);
+  assert.deepEqual(restored.view().jackpot, jackpot.view());
 });

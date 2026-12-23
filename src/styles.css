@@ -1251,7 +1251,7 @@ a.door:hover .art-holdem .card {
   font-size: 16.5px;
 }
 
-/* Live casino-wide progressive jackpot callout on the Slots room and Home door. */
+/* Live casino-wide progressive jackpot callout on the two slots' rooms and Home doors. */
 .door-jackpot {
   color: var(--brass-hi);
   font-weight: 600;
