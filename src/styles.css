@@ -1113,97 +1113,55 @@ a.door:hover .art-slots .art-felt {
   }
 }
 
-/* The slots' door: every machine side by side, cut on the slant, and what's behind it alongside. */
-.art-machines .art-felt {
-  display: flex;
-  place-items: stretch;
-  gap: 5px;
-  width: 100%;
+/* The slot room: a one-armed bandit on the felt. */
+.art-bandit .art-felt {
   border-radius: 14px;
-  overflow: hidden;
-  background: linear-gradient(var(--brass-hi), var(--brass-lo));
 }
 
-.art-machine {
-  --slant: 22px;
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  margin-right: calc(var(--slant) * -1);
-  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+/* Fitted to the felt, not the other way round. */
+.art-bandit svg {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
 }
 
-.art-machine:first-child {
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+.bandit-sign {
+  font: 900 12.6px var(--sans);
+  letter-spacing: 0.02em;
+  fill: #ffd95c;
 }
 
-.art-machine:last-child {
-  margin-right: 0;
-  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+.bandit-arm {
+  transform-origin: 132px 76px;
 }
 
-.art-machine .art-scene {
-  transition: transform 0.35s var(--ease-out);
-}
-
-.art-machine.art-brock .art-scene {
-  background-position: 14% 50%;
-}
-
-.art-machine.art-fizzbeard .art-scene {
-  background-position: 22% 50%;
-}
-
-.art-machine.art-slots .art-scene {
-  background-position: 0 50%;
-}
-
-a.door:hover .art-machine .art-scene {
-  transform: scale(1.06);
-}
-
-.door-slots {
-  margin-bottom: clamp(12px, 2vw, 20px);
-}
-
-.door-slots .door-name {
-  --size: 34px;
-}
-
-@media (min-width: 761px) {
-  .door-slots {
-    flex-direction: row;
+@media (prefers-reduced-motion: no-preference) {
+  .bandit-arm {
+    transition: transform 0.3s var(--ease-out);
   }
-  .door-slots .art {
-    flex: 1 1 0;
-    aspect-ratio: auto;
-    border-right: 1px solid var(--hair);
-    border-bottom: 0;
+  .bandit-reel {
+    transition: transform calc(0.9s + var(--reel) * 0.25s) cubic-bezier(0.2, 0.7, 0.2, 1.03);
   }
-  .door-slots .art-felt {
-    height: 100%;
+  a.door:hover .bandit-arm {
+    transform: rotate(62deg);
   }
-  .door-slots .door-text {
-    flex: 0 0 34%;
-    box-sizing: border-box;
-    justify-content: center;
-    padding: 20px 22px;
+  /* Four places on, which is the other seven (SlotMachineArt.tsx). */
+  a.door:hover .bandit-reel {
+    transform: translateY(136px);
   }
 }
 
-/* There's room on a phone for these two to be a picture over the words. */
+/* The slot room's doors have room on a phone to be a picture over the words. */
 @media (max-width: 760px) {
-  .door.door-slots,
   .slots-hall .door {
     flex-direction: column;
   }
-  .door.door-slots .art,
   .slots-hall .door .art {
     flex: none;
     border-right: 0;
     border-bottom: 1px solid var(--hair);
   }
-  .door.door-slots .art-felt,
   .slots-hall .door .art-felt {
     aspect-ratio: 2.1;
   }
@@ -1212,9 +1170,6 @@ a.door:hover .art-machine .art-scene {
   }
   .slots-hall .door-name {
     --size: 26px;
-  }
-  .art-machine {
-    --slant: 14px;
   }
 }
 
@@ -1401,6 +1356,11 @@ a.door:hover .art-holdem .card {
   margin: 10px auto 14px;
   max-width: 52ch;
   font-size: 16.5px;
+}
+
+.door-jackpot {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* A slot's jackpot in lights, on its door and in its room (JackpotMarquee.tsx). It's as wide as

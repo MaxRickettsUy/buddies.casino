@@ -16,13 +16,14 @@ import { JackpotMarquee } from './JackpotMarquee.tsx';
 import { PlayingCard } from './Card.tsx';
 import { IconPicker, NameIcon } from './Emoji.tsx';
 import { PageBar } from './PageBar.tsx';
+import { SlotMachineArt } from './SlotMachineArt.tsx';
 import { Die } from './craps/Dice.tsx';
 import { VaultDoor } from './vault/VaultDoor.tsx';
 
 /*
  * The front of the casino, in four rooms:
- *   /          the entrance: a door for each table game and one for the slots, and joining by code
- *   /slots     the slots' own page: a door for each machine
+ *   /          the entrance: a door for each table game and one for the slot room, and joining by code
+ *   /slots     the slot room: a door for each machine
  *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock
  *              a game's own room: its house rules, its open tables, and opening a new one
  *   /t/CODE    an invite: pick a name and sit down at that table
@@ -48,7 +49,7 @@ function useOpenTables(enabled: boolean) {
   return tables;
 }
 
-/** The slots, which have a page of their own, and a progressive jackpot each. */
+/** The slots, which have a room to themselves, and a progressive jackpot each. */
 const isSlot = (game: GameKind): game is keyof JackpotViews => game === 'slots' || game === 'fizzbeard' || game === 'brock';
 
 /** The slots' casino-wide progressive jackpots, refreshed alongside open tables. */
@@ -306,11 +307,12 @@ function ShovelHow() {
   );
 }
 
-/** The slots' page. */
+/** The slot room, where all the slots are. */
 const SLOTS_PATH = '/slots';
+const SLOTS_NAME = 'Slot Room';
 const SLOTS = GAMES.filter((g) => isSlot(g.game));
 
-/** Which room an address is: a game's, or `null` for the entrance and the slots' page. Anything unknown is the entrance. */
+/** Which room an address is: a game's, or `null` for the entrance and the slot room. Anything unknown is the entrance. */
 export const gameAt = (path: string): GameKind | null => GAMES.find((g) => g.path === path.replace(/\/$/, ''))?.game ?? null;
 
 /** A game's room, to return to when you leave one of its tables. */
@@ -701,43 +703,37 @@ function GameDoor({ info, tables, jackpots, go }: { info: GameInfo; tables: Tabl
   );
 }
 
-/** The way to the slots: a door as wide as the floor, with all the machines on it and the biggest of their jackpots. */
-function SlotsDoor({ tables, jackpots, go }: { tables: TableListing[] | null; jackpots: JackpotViews | null; go: (path: string) => void }) {
+/** The way to the slot room: a door like a game's, for all the machines. */
+function SlotRoomDoor({ tables, jackpots, go }: { tables: TableListing[] | null; jackpots: JackpotViews | null; go: (path: string) => void }) {
   return (
-    <a class="door door-slots" href={SLOTS_PATH} onClick={navClick(SLOTS_PATH, go)}>
-      <div class="art art-machines" aria-hidden="true">
-        <div class="art-felt">
-          {SLOTS.map((g) => (
-            <div key={g.game} class={`art-machine art-${g.game}`}>
-              <div class="art-scene" />
-            </div>
-          ))}
-        </div>
-      </div>
+    <a class="door" href={SLOTS_PATH} onClick={navClick(SLOTS_PATH, go)}>
+      <SlotMachineArt />
       <span class="door-text">
-        <span class="door-name" style={{ '--chars': 7.5 }}>
-          Slots
+        <span class="door-name" style={{ '--chars': SLOTS_NAME.length + 2.5 }}>
+          {SLOTS_NAME}
           <BcBadge />
         </span>
-        <JackpotMarquee game="slots" amount={jackpots && Math.max(...Object.values(jackpots).map((j) => j.amount))} label="Biggest jackpot" />
-        <span class="door-meta">{SLOTS.length} machines, spins from $1</span>
+        <span class="door-meta">
+          Spins from $1
+          {jackpots && <>, <span class="door-jackpot">jackpots to {money(Math.max(...Object.values(jackpots).map((j) => j.amount)))}</span></>}
+        </span>
         <DoorPlaying tables={tables} games={SLOTS.map((g) => g.game)} />
       </span>
     </a>
   );
 }
 
-/** The slots' page: a door for each machine. */
-function SlotsHall({ tables, jackpots, go }: { tables: TableListing[] | null; jackpots: JackpotViews | null; go: (path: string) => void }) {
+/** The slot room: a door for each machine. */
+function SlotRoom({ tables, jackpots, go }: { tables: TableListing[] | null; jackpots: JackpotViews | null; go: (path: string) => void }) {
   return (
     <>
-      <PageBar home="button" title="Slots" go={go} />
+      <PageBar home="button" title={SLOTS_NAME} go={go} />
       <main class="floor slots-hall">
         <header class="floor-head">
-          <h1 class="wordmark">Slots</h1>
+          <h1 class="wordmark">{SLOTS_NAME}</h1>
           <p class="lede">Every machine has a jackpot of its own.</p>
         </header>
-        <nav class="doors" aria-label="Slots">
+        <nav class="doors" aria-label={SLOTS_NAME}>
           {SLOTS.map((g) => (
             <GameDoor key={g.game} info={g} tables={tables} jackpots={jackpots} go={go} />
           ))}
@@ -811,13 +807,11 @@ function Entrance({
 
         <TodayCard />
 
-        <nav aria-label="Games">
-          <SlotsDoor tables={tables} jackpots={jackpots} go={go} />
-          <div class="doors">
-            {GAMES.filter((g) => !isSlot(g.game)).map((g) => (
-              <GameDoor key={g.game} info={g} tables={tables} go={go} />
-            ))}
-          </div>
+        <nav class="doors" aria-label="Games">
+          <SlotRoomDoor tables={tables} jackpots={jackpots} go={go} />
+          {GAMES.filter((g) => !isSlot(g.game)).map((g) => (
+            <GameDoor key={g.game} info={g} tables={tables} go={go} />
+          ))}
         </nav>
 
         <form
@@ -956,7 +950,7 @@ function GameRoom({
 
   return (
     <>
-      <PageBar home="button" back={isSlot(info.game) ? { path: SLOTS_PATH, name: 'Slots' } : undefined} title={info.name} go={go} />
+      <PageBar home="button" back={isSlot(info.game) ? { path: SLOTS_PATH, name: SLOTS_NAME } : undefined} title={info.name} go={go} />
       <main class={`room-page room-${info.game}`}>
         <header class="room-head">
           <GameArt game={info.game} />
@@ -1149,7 +1143,7 @@ export function Lobby({
   const jackpots = useJackpots(!code && (!info || isSlot(info.game)));
 
   useEffect(() => {
-    document.title = info ? `${info.name} | buddies.casino` : hall ? 'Slots | buddies.casino' : 'buddies.casino';
+    document.title = info ? `${info.name} | buddies.casino` : hall ? `${SLOTS_NAME} | buddies.casino` : 'buddies.casino';
   }, [info, hall]);
 
   const page = code ? (
@@ -1170,7 +1164,7 @@ export function Lobby({
       onJoin={onJoin}
     />
   ) : hall ? (
-    <SlotsHall tables={tables} jackpots={jackpots} go={go} />
+    <SlotRoom tables={tables} jackpots={jackpots} go={go} />
   ) : (
     <Entrance
       tables={tables}

@@ -1,6 +1,6 @@
 # Le Shoppe De Sloppe
 
-Open **Le Shoppe De Sloppe** from the slots' page (`/slots`), or go straight to `/shoppe`. Up to six people can spin independently at one table. Choose a name to watch another machine, then **My machine** to return. Chat and reactions stay available. The seats are for people only.
+Open **Le Shoppe De Sloppe** from the Slot Room (`/slots`), or go straight to `/shoppe`. Up to six people can spin independently at one table. Choose a name to watch another machine, then **My machine** to return. Chat and reactions stay available. The seats are for people only.
 
 ## A round
 
