@@ -748,7 +748,7 @@ function Entrance({
       <main class="floor">
         <header class="floor-head">
           <h1 class="wordmark">buddies.casino</h1>
-          <p class="lede">bet hard. win it back</p>
+          <p class="lede">bet hard. win it back.</p>
         </header>
 
         {/* The leaderboard and the Vault, two square doors side by side over the games. */}
@@ -807,8 +807,8 @@ function Entrance({
                   {g.stakes}
                   {jackpots && hasJackpot(g.game) ? (
                     <>
-                      {' · '}
-                      <span class="door-jackpot">Jackpot {money(jackpots[g.game].amount)}</span>
+                      {', '}
+                      <span class="door-jackpot">jackpot {money(jackpots[g.game].amount)}</span>
                     </>
                   ) : null}
                 </span>

@@ -105,7 +105,7 @@ function InspectModal({
                     You own {padEdition(item.owned.edition)} of {item.run}
                   </span>
                   <span class="vault-owned-sub">
-                    Bought {formatDate(item.owned.boughtAt)} · One per player.
+                    Bought {formatDate(item.owned.boughtAt)}. One per player.
                   </span>
                 </div>
               ) : item.left === 0 || item.nextEdition === null ? (
@@ -252,7 +252,7 @@ export default function VaultPage() {
                     <img src={item.image} alt={item.alt} loading="lazy" />
                     <span class={`vault-badge${item.owned ? ' owned' : soldOut ? ' sold-out' : ''}`}>
                       {item.owned
-                        ? `Owned · ${padEdition(item.owned.edition)}`
+                        ? `You own ${padEdition(item.owned.edition)}`
                         : soldOut
                           ? 'Sold out'
                           : `${item.left} of ${item.run} left`}

@@ -262,7 +262,7 @@ export function VaultCheckoutModal({
       class="vault-modal-backdrop vco-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`Checkout · ${item.name}`}
+      aria-label={`Checkout: ${item.name}`}
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
@@ -279,7 +279,7 @@ export function VaultCheckoutModal({
         </button>
 
         <div class="vco-body">
-          <div class="vault-detail-maker">The Vault · Checkout</div>
+          <div class="vault-detail-maker">The Vault checkout</div>
           <h2 class="vco-heading">Confirm purchase</h2>
 
           <div class="vco-item-row">
@@ -331,7 +331,7 @@ export function VaultCheckoutModal({
               disabled={busy}
               onClick={() => void completePurchase()}
             >
-              {busy ? 'Completing purchase…' : `Complete purchase · ${money(item.price)}`}
+              {busy ? 'Completing purchase…' : `Complete purchase for ${money(item.price)}`}
             </button>
             <button type="button" class="vault-cancel-btn" disabled={busy} onClick={onClose}>
               Cancel
@@ -346,7 +346,7 @@ export function VaultCheckoutModal({
 }
 
 /**
- * Step 2: Separate celebratory checkout success modal featuring the buddies.casino · THE VAULT
+ * Step 2: Separate celebratory checkout success modal featuring the Vault's
  * branded luxury shopping bag and purchase receipt.
  */
 export function VaultSuccessModal({
@@ -375,7 +375,7 @@ export function VaultSuccessModal({
       class="vault-modal-backdrop vco-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`Purchased ${item.name} · ${padEdition(edition)}`}
+      aria-label={`Purchased ${item.name}, ${padEdition(edition)}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onDone();
       }}
@@ -394,7 +394,7 @@ export function VaultSuccessModal({
           <VaultShoppingBag edition={edition} run={item.run} />
 
           <div class="vco-body">
-            <div class="vault-detail-maker">buddies.casino · The Vault</div>
+            <div class="vault-detail-maker">The Vault at buddies.casino</div>
             <h2 class="vco-heading">It’s in the bag</h2>
 
             <div class="vco-item-row">
@@ -413,7 +413,7 @@ export function VaultSuccessModal({
             <div class="vault-owned-box">
               <span class="vault-owned-title">
                 <Check size={16} aria-hidden="true" />
-                Purchased · {padEdition(edition)} of {item.run}
+                Purchased {padEdition(edition)} of {item.run}
               </span>
               <span class="vault-owned-sub">
                 Added to your profile showcase. Remaining bankroll: {money(bankroll)}.

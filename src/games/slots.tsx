@@ -41,7 +41,7 @@ export function SlotsPlay({ table, conn, onSpinning }: { table: SlotsView; conn:
           {table.players.map(p => (
             <button key={p.id} aria-pressed={player === p} onClick={() => setWatch(p.id)}>
               <NameIcon emoji={p.emoji} />{p === me ? 'My machine' : p.name}
-              {!p.connected ? ' · Away' : p === player ? '' : p.bonus ? ' · ' + p.bonus.left + ' free' : p.last && p.last.total > p.last.bet ? ' · ' + money(p.last.total) : ''}
+              {!p.connected ? ' (away)' : p === player ? '' : p.bonus ? ' (' + p.bonus.left + ' free)' : p.last && p.last.total > p.last.bet ? ' (' + money(p.last.total) + ')' : ''}
             </button>
           ))}
         </div>

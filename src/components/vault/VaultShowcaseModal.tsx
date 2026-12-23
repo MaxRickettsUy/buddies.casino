@@ -89,7 +89,7 @@ export default function VaultShowcaseModal({
       class="vault-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.name} · ${padEdition(owned.edition)}`}
+      aria-label={`${item.name}, ${padEdition(owned.edition)}`}
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}

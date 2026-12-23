@@ -92,7 +92,7 @@ export function gradingLabel(card: ChampionCard, edition: number, reverse = fals
     c.font = 'bold 68px Arial';
     c.fillText(reverse ? 'CHAMPION SERIES' : name,65,165);
     c.font = 'bold 50px Arial';
-    c.fillText(reverse ? name+'   •   '+roster+' / 020' : '1ST EDITION   •   HOLO',65,240);
+    c.fillText(reverse ? name+'  '+roster+' / 020' : '1ST EDITION HOLO',65,240);
     c.textAlign = 'right';
     c.font = 'bold 54px Arial';
     c.fillText(reverse ? 'EDITION' : '#'+roster,1373,83);

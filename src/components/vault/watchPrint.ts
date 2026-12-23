@@ -90,7 +90,7 @@ export function backPrint(edition: number) {
       c.arc(0,0,r,0,tau);
       c.stroke();
     }
-    const inscription = 'BOLEX    •    DEEPWATER 300    •    904L STEEL    •    SAPPHIRE    •    ';
+    const inscription = 'BOLEX         DEEPWATER 300         904L STEEL         SAPPHIRE         ';
     for (let i = 0; i < inscription.length; i++) {
       c.save();
       c.rotate((i-2) * tau / inscription.length);

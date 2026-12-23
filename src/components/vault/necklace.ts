@@ -241,7 +241,7 @@ export function clasp(root: T.Group, metals: Metals, run: number) {
   }
   const {plate,engrave} = engraving(root,new T.PlaneGeometry(15.7,8),15.7/8,metals);
   plate.position.set(0,claspY,2.83);
-  const setEdition = (n: number) => engrave('18K  ·  750', 'No. ' + String(n).padStart(2,'0') + ' / ' + run);
+  const setEdition = (n: number) => engrave('18K   750', 'No. ' + String(n).padStart(2,'0') + ' / ' + run);
   setEdition(1);
   return setEdition;
 }

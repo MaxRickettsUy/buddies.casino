@@ -265,9 +265,9 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
   };
   const caption = error ? 'Artwork could not load. Reload to retry.' : !ready ? 'Setting the table…'
     : !play ? 'Watching ' + player.name : pending ? 'Spinning…'
-    : active ? 'Tap the spin button to skip' : bonus ? title(bonus.grand) + ' · ' + bonus.left + ' free spins left'
+    : active ? 'Tap the spin button to skip' : bonus ? title(bonus.grand) + ', ' + bonus.left + ' free spins left'
     : !afford ? bank < BETS[0] ? 'Out of chips' : 'Lower your bet to spin'
-    : last ? 'Last round  ' + money(last.total - last.bet, { sign: true }) : 'Match 9 anywhere · 3 domes for free spins';
+    : last ? 'Last round  ' + money(last.total - last.bet, { sign: true }) : 'Match 9 anywhere. 3 domes for free spins';
   const royal = night && (last?.grand ?? bonus?.grand);
   const backdrop = ribs && !modeled ? SHOCK : night ? FEAST : SCENE;
   const jackpotHit = banner === 'JACKPOT!' && !!last?.jackpot;
@@ -325,7 +325,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
             {(jackpotHit || win >= bet * 40) && <div class="sl-splats" aria-hidden="true">{Array.from({ length: 9 }, (_,i) =>
               <b key={i} style={{left: (i * 37 % 98) + '%', top: (i * 61 % 100) + '%', animationDelay: (i * 0.086) + 's'}} />)}</div>}
             <strong>{banner}</strong>
-            <span>{jackpotHit && last?.jackpot ? (bonus && !last.free ? `${money(last.jackpot)} · ${FREE_SPINS} free spins` : money(last.jackpot)) : bonus && !last?.free ? '10 free spins · ' + bonus.mult + '×' : money(win)}</span>
+            <span>{jackpotHit && last?.jackpot ? (bonus && !last.free ? `${money(last.jackpot)} and ${FREE_SPINS} free spins` : money(last.jackpot)) : bonus && !last?.free ? '10 free spins at ' + bonus.mult + '×' : money(win)}</span>
           </button>}
         </div>
       </div>

@@ -281,7 +281,7 @@ export function VaultViewer({
               </button>
             )}
           </div>
-          {mode === 'unavailable' && <span class="vv-hint">Still view · 3D requires WebGL</span>}
+          {mode === 'unavailable' && <span class="vv-hint">Still view. 3D requires WebGL</span>}
         </div>
       )}
     </div>

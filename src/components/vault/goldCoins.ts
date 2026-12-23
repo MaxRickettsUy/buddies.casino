@@ -57,7 +57,7 @@ function die(edition?: number) {
   c.fillRect(-24, -24, 48, 48);
   c.fillStyle = '#593114';
   legend(c, edition ? 'T H E   V A U L T' : 'B U D D I E S   C A S I N O', edition ? 1.73 : 2.35);
-  legend(c, edition ? 'LIMITED EDITION' : '999.9  FINE GOLD  •  200 G', 2.32, true);
+  legend(c, edition ? 'LIMITED EDITION' : '999.9  FINE GOLD     200 G', 2.32, true);
   for (const side of [-1, 1]) {
     c.save();
     c.translate(side * 19.95, 0);

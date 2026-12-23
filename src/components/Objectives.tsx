@@ -55,7 +55,7 @@ export function TodayCard() {
         <h2 id="today-title" class="today-title">
           Today's objectives
         </h2>
-        <span class="today-meta">{doneCount(view) === 3 ? 'All done. New ones at midnight' : `${doneCount(view)} of 3 done · New ones at midnight`}</span>
+        <span class="today-meta">{doneCount(view) === 3 ? 'All done. New ones at midnight' : `${doneCount(view)} of 3 done. New ones at midnight`}</span>
       </div>
       <ObjectivesList view={view} />
     </section>
@@ -84,7 +84,7 @@ export function ObjectiveDoneNote({ note, onDone }: { note: ObjectiveNote; onDon
   }, [note.id]);
   return (
     <div class={`objective-note tier-${note.tier}`} role="status" key={note.id}>
-      <span class="objective-note-kicker">Objective done · +{money(note.reward)}</span>
+      <span class="objective-note-kicker">Objective done: +{money(note.reward)}</span>
       <span class="objective-note-label">{note.label}</span>
     </div>
   );

@@ -142,7 +142,7 @@ function exhibitionBack(root: T.Group, satin: T.Material, bright: T.Material, da
     c.fillStyle = '#402813';
     crest(c,2.2,11);
     for (const s of [-1,1]) {
-      const word = s===1 ? 'CALIBRE' : 'B • 41';
+      const word = s===1 ? 'CALIBRE' : 'B 41';
       Array.from(word).forEach((letter,i) => {
         c.save();
         c.rotate(.61*s-(i-(word.length-1)/2)*.088);

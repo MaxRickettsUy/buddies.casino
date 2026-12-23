@@ -29,7 +29,7 @@ function Row({ row, game }: { row: LeaderRow; game: LeaderGame }) {
         <span class="lb-id">{row.id}</span>
       </a>
       {vault && edition && (
-        <span class="lb-vault" title={`${vault.name} · No. ${edition} of ${vault.run}`}>
+        <span class="lb-vault" title={`${vault.name}, No. ${edition} of ${vault.run}`}>
           <img class="lb-vault-img" src={vault.image} alt={vault.shortName} loading="lazy" />
           <span class="lb-vault-ed">#{edition}</span>
         </span>

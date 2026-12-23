@@ -105,7 +105,7 @@ export default function VaultArt() {
   const still = '/art/vault/' + filename;
 
   useEffect(() => {
-    document.title = name + ' · The Vault | buddies.casino';
+    document.title = name + ' | The Vault | buddies.casino';
     if (!active) return;
     const element = canvas.current!;
     function lost() { setMode('unavailable'); }
@@ -203,13 +203,13 @@ export default function VaultArt() {
           setView(views[0]);
           setMode('loading');
         }}>View in 3D</button>}
-        {mode === 'unavailable' && <span class="va-hint">Still view · 3D requires WebGL</span>}
+        {mode === 'unavailable' && <span class="va-hint">Still view. 3D requires WebGL</span>}
       </section>
       <section class="va-details">
         {card ? <>
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>{name} <em>Holo</em></h1>
-          <p>First edition &ensp;·&ensp; #{card.roster} / 020 &ensp;·&ensp; Gem Mint 10</p>
+          <p>First edition, #{card.roster} / 020, Gem Mint 10</p>
         </> : isNecklace(key) ? <>
           <div class="va-label va-maker">{VAULT_BY_ID[key].maker}</div>
           <h1>{VAULT_BY_ID[key].name.replace(name,'')}<em>{name}</em></h1>
@@ -217,27 +217,27 @@ export default function VaultArt() {
         </> : key === 'jersey' ? <>
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>Assman’s <em>Hockey Jersey</em></h1>
-          <p>No. 69 &ensp;·&ensp; Signed in black ink &ensp;·&ensp; Walnut frame</p>
+          <p>No. 69, signed in black ink, walnut frame</p>
         </> : key === 'coins' ? <>
           <div class="va-label va-maker">The Vault</div>
           <h1>BC Gold <em>Coins</em></h1>
-          <p>5 × 200 g &ensp;·&ensp; 999.9 fine gold &ensp;·&ensp; Reeded edge</p>
+          <p>5 × 200 g, 999.9 fine gold, reeded edge</p>
         </> : key === 'santos' ? <>
           <div class="va-label va-maker">Bartier</div>
           <h1><em>Santos</em></h1>
-          <p>35.1 mm &ensp;·&ensp; Stainless steel &ensp;·&ensp; Silver opaline</p>
+          <p>35.1 mm, stainless steel, silver opaline</p>
         </> : key === 'nautilus' ? <>
           <div class="va-label va-maker">Batek Bhilippe</div>
           <h1><em>Nautilus</em></h1>
-          <p>40 mm &ensp;·&ensp; Stainless steel &ensp;·&ensp; Ribbed blue dial</p>
+          <p>40 mm, stainless steel, ribbed blue dial</p>
         </> : royal ? <>
           <div class="va-label va-maker">Baudemars</div>
           <h1>Royal <em>Flush</em></h1>
-          <p>41 mm &ensp;·&ensp; Stainless steel &ensp;·&ensp; Midnight blue</p>
+          <p>41 mm, stainless steel, midnight blue</p>
         </> : <>
           <div class="va-label va-maker">Bolex</div>
           <h1>Deepwater <em>300</em></h1>
-          <p>41 mm &ensp;·&ensp; 904L stainless steel &ensp;·&ensp; Black ceramic</p>
+          <p>41 mm, 904L stainless steel, black ceramic</p>
         </>}
         <dl>
           <div><dt>Vault value</dt><dd>{price} <small>chips</small></dd></div>
