@@ -7,6 +7,7 @@ import { sampleLeaderboard, sampleProfile } from './samples.ts';
 import { SecretsSteps } from './Secrets.tsx';
 import { SignUpCard } from './SignUp.tsx';
 import { WelcomeScene } from './Welcome.tsx';
+import { VaultOpeningCard } from './vault/VaultOpening.tsx';
 import { FIND_REWARD, LOOK_IDS, lookBack } from '../../shared/looks.ts';
 
 /** The pages and popups beyond the tables, each against a pretend server. */
@@ -30,6 +31,11 @@ export const SigningUp: StoryObj = {
 /** The welcome, once you've picked a username: your $500 turns into chips. */
 export const Welcoming: StoryObj = {
   render: () => <WelcomeScene onClose={() => {}} />,
+};
+
+/** Word that the Vault is open, once on each device: the steel door swings open on what's inside. */
+export const VaultOpens: StoryObj = {
+  render: () => <VaultOpeningCard onClose={() => {}} onEnter={() => {}} />,
 };
 
 /**

@@ -1,0 +1,150 @@
+/* The pop-up that says the Vault is open: the Vault's emerald, with the lobby's steel door swinging
+   open on a watch, a holo card and gold coins. Everything it moves ends where it's laid out here, so
+   with reduced motion the door simply stands open. */
+
+.vault-opening-card {
+  overflow-x: hidden;
+  background: radial-gradient(ellipse 80% 62% at 50% 26%, #21413c 0%, #0a1a18 66%, #060f0e 100%);
+}
+
+.vo-art {
+  position: relative;
+  width: 340px;
+  max-width: 100%;
+  height: 248px;
+  margin: 0 auto 14px;
+  perspective: 900px;
+}
+
+.vo-door {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 246px;
+  height: 236px;
+  margin-left: -127px;
+  transform-style: preserve-3d;
+}
+
+.vo-frame,
+.vo-slab {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vo-frame {
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.55));
+}
+
+/* Lamplight from inside, filling the doorway. */
+.vo-glow {
+  position: absolute;
+  left: 51.9%;
+  top: 50%;
+  width: 206px;
+  height: 206px;
+  margin: -103px 0 0 -103px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffedb8 0%, #e2b85c 26%, #6d5526 56%, #12201c 82%);
+  animation: vo-light 0.9s ease 1.35s both;
+}
+
+/* The door swings on its hinges, at the left of the frame, towards you. */
+.vo-slab {
+  transform-origin: 14.5% 50%;
+  transform: rotateY(-64deg);
+  animation: vo-swing 1.15s cubic-bezier(0.55, 0.05, 0.25, 1) 1.2s both;
+}
+
+.vo-slab .art-vault-wheel {
+  transition: none;
+  animation: vo-wheel 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.35s both;
+}
+
+.vo-item {
+  position: absolute;
+  filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.6));
+  animation: vo-rise 0.75s var(--ease-out) both;
+}
+
+.vo-watch {
+  left: 50%;
+  top: 28px;
+  width: 128px;
+  margin-left: -60px;
+  animation-delay: 1.75s;
+}
+
+.vo-card {
+  left: calc(50% - 116px);
+  top: 84px;
+  width: 86px;
+  rotate: -11deg;
+  animation-delay: 1.95s;
+}
+
+.vo-coins {
+  left: calc(50% + 8px);
+  bottom: 6px;
+  width: 134px;
+  animation-delay: 2.1s;
+}
+
+.vault-opening-card .unlock-title {
+  font-size: 38px;
+  color: var(--ivory);
+}
+
+.vault-opening-card .unlock-text {
+  margin-bottom: 10px;
+  color: #c3d0cb;
+  text-wrap: balance;
+}
+
+.vault-opening-card .vo-fine {
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: #adbdb8;
+}
+
+@keyframes vo-wheel {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(288deg);
+  }
+}
+
+@keyframes vo-swing {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(-64deg);
+  }
+}
+
+@keyframes vo-light {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vo-glow,
+  .vo-slab,
+  .vo-slab .art-vault-wheel,
+  .vo-item {
+    animation: none;
+  }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Profile } from '../../shared/types.ts';
 import { claim, release } from '../dialogs.ts';
-import { accountCall, adoptAccount, loggedOut, markWelcomed, rememberEmoji, rememberName, savedEmoji, setAccount, useAccount, welcomed } from '../net.ts';
+import { VAULT_OPEN } from '../flags.ts';
+import { accountCall, adoptAccount, loggedOut, markVaultShown, markWelcomed, rememberEmoji, rememberName, savedEmoji, setAccount, useAccount, welcomed } from '../net.ts';
 import { IconPicker } from './Emoji.tsx';
 import { WelcomeScene } from './Welcome.tsx';
 
@@ -39,6 +40,8 @@ export function FirstVisit() {
       <WelcomeScene
         onClose={() => {
           markWelcomed();
+          // Open since before they came, so its opening is no news to them.
+          if (VAULT_OPEN) markVaultShown();
           setStage('done');
         }}
       />

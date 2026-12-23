@@ -32,6 +32,7 @@ import { PlayerPage, ProfilePage, UnlockPopup } from './components/Profile.tsx';
 import { type MenuTab, Sidebar } from './components/Sidebar.tsx';
 import { ChatShortcut } from './components/Emoji.tsx';
 import { GlobalChat, PageChat } from './components/GlobalChat.tsx';
+import { VaultOpening } from './components/vault/VaultOpening.tsx';
 import { VAULT_OPEN } from './flags.ts';
 import { money } from './format.ts';
 import { isLookId, lookBack } from '../shared/looks.ts';
@@ -226,7 +227,8 @@ function App() {
             emoji={emoji}
             onEmoji={setEmoji}
           />
-          {/* The secret tables, once; then the week's free game, and a buyback if you're out of money, offered as you come in, whether to the lobby or straight to your table. */}
+          {/* The Vault's opening, once; the secret tables, once; then the week's free game, and a buyback if you're out of money, offered as you come in, whether to the lobby or straight to your table. */}
+          <VaultOpening />
           <Secrets />
           <EntryGames />
         </PageChat>
@@ -368,6 +370,7 @@ function App() {
       )}
       {conn.objectiveNote && <ObjectiveDoneNote key={conn.objectiveNote.id} note={conn.objectiveNote} onDone={conn.dismissObjectiveNote} />}
       {rulesOpen && <GameRules game={table.game} onClose={() => setRulesOpen(false)} />}
+      <VaultOpening />
       <Secrets />
       <EntryGames />
       {conn.buyback && (

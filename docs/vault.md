@@ -8,6 +8,8 @@ The Vault is shut in production, and on staging, until the server is started wit
 
 While it's shut, its door in the lobby says "Coming soon" and can't be opened, `/vault` shows the lobby, and the server refuses to list items or take purchases. Anyone who already owns an item keeps it on their profile and can still sell it back, since owning one blocks buybacks. Pages already open pick up the change when they're next reloaded.
 
+Once it's open, a pop-up says so the first time each device comes in, on the lobby or at a table: the steel door swings open on a watch, a holo card and gold coins, with a button to step inside. It's shown once, before the other pop-ups, and never while the Vault is shut. Anyone who signs up with it already open doesn't get it, nor does anyone who has been to `/vault` on that device. `?vault-opening` in the address shows it again. The release with the pop-up has to be live before the switch is turned on, or people who find their own way in first won't see it.
+
 The switch is in `server/flags.ts`, which marks the page for `src/flags.ts` to read.
 
 ## The catalogue
@@ -67,6 +69,7 @@ All endpoints identify the player via the `x-player-token` header:
 - `server/vault.ts`: `vaultView`, `lowestFreeEdition`, `buyVaultItem` and `sellVaultItem`
 - `server/wallets.ts`, `server/table.ts`, `server/index.ts`: wallet ownership, `holdings`, `vaultLoss`, buyback block and `/api/vault*` endpoints
 - `src/components/vault/VaultPage.tsx`, `VaultViewer.tsx`, `VaultShowcase.tsx`, `VaultShowcaseModal.tsx`, `vault.css`: the `/vault` shop, reusable 3D viewer, profile showcase and sell-back modal
+- `src/components/vault/VaultOpening.tsx`: the pop-up saying it's open, with small pictures of three items in `opening/`; `VaultDoor.tsx` draws the door, for it and the lobby
 - `src/components/vault/watchScene.ts`, `deepwater.ts`, `royalFlush.ts`, `santos.ts`, `nautilus.ts`, `coinScene.ts`, `goldCoins.ts`, `cardScene.ts`, `championCards.ts`, `jerseyScene.ts`, `necklaces.ts`, `necklace.ts` (the chain, clasp and stone setting every necklace shares), `shovelChainScene.ts`, `troughChainScene.ts`, `fizzballChainScene.ts`, `VaultArt.tsx`: procedural 3D scenes and `/vault-art` still exporter
 - `src/sound.ts`: `playVaultDoor`, `playVaultBuy` and `playVaultSell`
 - Tests: `test/vault.test.ts`
