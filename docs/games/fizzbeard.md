@@ -33,7 +33,7 @@ A whole round, free spins and bubbles included, pays at most 1,000× the bet, wi
 
 ## The progressive jackpot
 
-Fizzbeard's Folly has a pot of its own, separate from Le Shoppe De Sloppe's, shared by every one of its tables. It starts at $500 and grows by 3% of every paid spin. Any paid spin can win all of it, whatever lands, with a chance of the bet in 150,000: 1 in 30,000 at $5 and 1 in 3,000 at $50. Then it starts again at $500. Free spins neither feed nor win it.
+Fizzbeard's Folly has a pot of its own, separate from the other slots', shared by every one of its tables. It starts at $500 and grows by 3% of every paid spin. Any paid spin can win all of it, whatever lands, with a chance of the bet in 150,000: 1 in 30,000 at $5 and 1 in 3,000 at $50. Then it starts again at $500. Free spins neither feed nor win it.
 
 The jackpot is paid on top of the round's 1,000× cap, and doesn't use up any of what Happy Hour can pay if the same spin sets that off. The pot shows over the machine, on the game's door and in its room, with who won it last. While a winning spin's reels are still turning, the machine keeps showing the amount being won.
 

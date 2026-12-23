@@ -1,3 +1,4 @@
+import type { BrockStats, BrockView } from './brock.ts';
 import type { FizzStats, FizzbeardView } from './fizzbeard.ts';
 import type { SlotStats, SlotsView } from './slots.ts';
 import type { BuybackGame, BuybackMove, BuybackView } from './buyback.ts';
@@ -196,8 +197,8 @@ export interface Rules {
 }
 
 /** The games the casino plays. A table plays one, for its whole life. */
-export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shoveltoss' | 'baccarat' | 'slots' | 'fizzbeard';
-export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'slots', 'fizzbeard'];
+export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shoveltoss' | 'baccarat' | 'slots' | 'fizzbeard' | 'brock';
+export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'slots', 'fizzbeard', 'brock'];
 export const isGameKind = (g: unknown): g is GameKind => GAME_KINDS.includes(g as GameKind);
 
 /** What every table's view has, whatever its game (docs/casino-plan.md, 1.2). */
@@ -225,7 +226,7 @@ export interface TableCommon {
 }
 
 /** Each game sends its own view of the table. */
-export type TableView = BlackjackView | HoldemView | RouletteView | CrapsView | ShoveltossView | BaccaratView | SlotsView | FizzbeardView;
+export type TableView = BlackjackView | HoldemView | RouletteView | CrapsView | ShoveltossView | BaccaratView | SlotsView | FizzbeardView | BrockView;
 
 export interface BlackjackView extends TableCommon {
   game: 'blackjack';
@@ -303,6 +304,8 @@ export interface PlayerRecord {
   slots: SlotStats | null;
   /** Fizzbeard's Folly record, once they've had a spin. */
   fizzbeard: FizzStats | null;
+  /** Brock Bottom record, once they've had a spin. */
+  brock: BrockStats | null;
   /** How many of the secret tables they've found (not which, so nothing is spoiled). */
   found: number;
   /** Daily objectives they've done, all time (shared/objectives.ts). */
@@ -403,6 +406,7 @@ export type ClientMessage =
   | { t: 'baccarat'; move: BaccaratMove }
   | { t: 'slots'; serial: number; bet: number; free: boolean }
   | { t: 'fizzbeard'; serial: number; bet: number; free: boolean }
+  | { t: 'brock'; serial: number; bet: number; free: boolean }
   /** Start (or resume) a buyback mini game, play a move in it, or collect its winnings. */
   /** `game` (development only) picks which game, and skips the "below the minimum" rule. */
   | { t: 'buyback'; game?: BuybackGame }

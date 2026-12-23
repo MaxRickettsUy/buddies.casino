@@ -95,6 +95,7 @@ export const Profile: StoryObj<{ newcomer: boolean }> = {
             craps: null,
             slots: null,
             fizzbeard: null,
+            brock: null,
             shoveltoss: null,
             baccarat: null,
           })

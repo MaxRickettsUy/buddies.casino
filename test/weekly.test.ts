@@ -111,10 +111,11 @@ describe('the buyback offered as you come in', () => {
     assert.match(buybackProblem(w)!, /Sell a Vault item/);
   });
 
-  test('not with free spins still to play at either slot, though they can still ask for one', () => {
+  test('not with free spins still to play at any slot, though they can still ask for one', () => {
     const shoppe = { ...broke(), slotBonus: { left: 3 } } as ReturnType<typeof broke>;
     const folly = { ...broke(), brewball: { fizz: 0, bonus: { left: 3, bet: 5, swigs: 0, total: 0 } } } as ReturnType<typeof broke>;
-    for (const w of [shoppe, folly]) {
+    const mine = { ...broke(), rush: { left: 3, bet: 5, gems: [], total: 0 } } as ReturnType<typeof broke>;
+    for (const w of [shoppe, folly, mine]) {
       assert.equal(needsBuyback(w), false);
       assert.equal(buybackProblem(w), null);
     }

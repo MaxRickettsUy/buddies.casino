@@ -11,7 +11,7 @@ export const MAX_WIN = 1000;
 export const MAX_MULT = 12;
 export const MATCH = 9;
 export const PAYS: Record<Food, number> = { apple: 1, corn: 1, onion: 1, carrot: 1, cheese: 2, cabbage: 2, ribs: 4 };
-/** A slot's progressive jackpot, here and at Fizzbeard's Folly, each with its own pot: starts at $500, grows by 3% of every paid spin, won at bet / 150,000 (~3.33% jackpot RTP). */
+/** A slot's progressive jackpot, here, at Fizzbeard's Folly and at Brock Bottom, each with its own pot: starts at $500, grows by 3% of every paid spin, won at bet / 150,000 (~3.33% jackpot RTP). */
 export const JACKPOT_SEED = 500;
 export const JACKPOT_CONTRIB_CENTS = 3;
 export const JACKPOT_ODDS = 150_000;
@@ -22,8 +22,8 @@ export interface JackpotLast {
   at: number;
 }
 
-/** Both slots' pots, for the lobby (GET /api/jackpots). */
-export type JackpotViews = Record<'slots' | 'fizzbeard', JackpotView>;
+/** Every slot's pot, for the lobby (GET /api/jackpots). */
+export type JackpotViews = Record<'slots' | 'fizzbeard' | 'brock', JackpotView>;
 
 export interface JackpotView {
   amount: number;

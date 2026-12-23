@@ -15,7 +15,7 @@ To start everyone over (before a big release, say), set `RESET_SAVE` to a label 
 
 ## Permanent tables
 
-To keep a standing table with a code of your choosing, set `PERMANENT_TABLES` to one or more four-letter codes, comma-separated (for example `PERMANENT_TABLES=HOME`). Those tables are opened on startup and are never cleaned up, so `/t/HOME` always works. A code can name its game after a colon (`HOME:blackjack`, `POKR:holdem`, `SPIN:roulette`, `DICE:craps`, `DIRT:shoveltoss`, `PUNT:baccarat`, `SLOP:slots` or `BREW:fizzbeard`); left out, it's blackjack. Malformed entries are skipped with a warning in the log.
+To keep a standing table with a code of your choosing, set `PERMANENT_TABLES` to one or more four-letter codes, comma-separated (for example `PERMANENT_TABLES=HOME`). Those tables are opened on startup and are never cleaned up, so `/t/HOME` always works. A code can name its game after a colon (`HOME:blackjack`, `POKR:holdem`, `SPIN:roulette`, `DICE:craps`, `DIRT:shoveltoss`, `PUNT:baccarat`, `SLOP:slots`, `BREW:fizzbeard` or `BUFF:brock`); left out, it's blackjack. Malformed entries are skipped with a warning in the log.
 
 ## The Vault
 

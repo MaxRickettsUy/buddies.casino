@@ -1097,6 +1097,18 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/fizzbeard.jpg') 80% 30% / cover no-repeat;
 }
 
+/* Brock Bottom: a still of the 3D mine beside its reels, made at /brock-art. */
+.art-brock .art-felt {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e07a20;
+}
+
+.art-brock .art-scene {
+  background: url('/art/brock.jpg') 20% 40% / cover no-repeat;
+}
+
+a.door:hover .art-brock .art-scene,
 a.door:hover .art-shoveltoss .art-scene,
 a.door:hover .art-fizzbeard .art-scene,
 a.door:hover .art-slots .art-felt {
@@ -1301,7 +1313,7 @@ a.door:hover .art-holdem .card {
   font-size: 16.5px;
 }
 
-/* Live casino-wide progressive jackpot callout on the two slots' rooms and Home doors. */
+/* Live casino-wide progressive jackpot callout on the slots' rooms and Home doors. */
 .door-jackpot {
   color: var(--brass-hi);
   font-weight: 600;

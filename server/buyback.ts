@@ -168,7 +168,7 @@ export function buybackProblem(wallet: Wallet): string | null {
  * checks they've nothing riding on a round.
  */
 export function needsBuyback(wallet: Wallet, now = Date.now()): boolean {
-  return !buybackProblem(wallet) && !wallet.slotBonus && !wallet.brewball?.bonus && buybacksLeft(wallet, now).left > 0;
+  return !buybackProblem(wallet) && !wallet.slotBonus && !wallet.brewball?.bonus && !wallet.rush && buybacksLeft(wallet, now).left > 0;
 }
 
 /** Counts a buyback just started. Only the last BUYBACKS_PER_DAY are kept: no more are needed. */

@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { FLAVOURS } from '../../../shared/fizzbeard.ts';
 import type { Mood } from './Fizzbeard.tsx';
-import { type P3, groove, lathe, on, star, sweep, weave } from './sculpt.ts';
+import { type P3, bend, fuse, groove, lathe, on, star, sweep, weave } from './sculpt.ts';
 import { createBall } from './ball.ts';
 
 /**
@@ -577,40 +576,6 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
       renderer.dispose();
     },
   };
-}
-
-/** Joins the shapes directly in a group that are made of the same stuff. */
-function fuse(group: THREE.Object3D) {
-  const alike = new Map<THREE.Material, THREE.Mesh<THREE.BufferGeometry, THREE.Material>[]>();
-  for (const o of group.children) {
-    if (!(o instanceof THREE.Mesh) || o.children.length) continue;
-    alike.set(o.material, [...(alike.get(o.material) ?? []), o]);
-  }
-  for (const [material, meshes] of alike) {
-    if (meshes.length < 2) continue;
-    const parts = meshes.map((m) => {
-      m.updateMatrix();
-      const g = m.geometry.applyMatrix4(m.matrix);
-      if (!g.index) g.setIndex(Array.from({ length: g.getAttribute('position').count }, (_, i) => i));
-      return g;
-    });
-    const one = new THREE.Mesh(mergeGeometries(parts), material);
-    one.castShadow = one.receiveShadow = true;
-    group.remove(...meshes);
-    for (const g of parts) g.dispose();
-    group.add(one);
-  }
-}
-
-/** Moves every point of a shape, then works its shading out again. */
-function bend(g: THREE.BufferGeometry, move: (p: THREE.Vector3) => void) {
-  const at = g.getAttribute('position') as THREE.BufferAttribute;
-  const p = new THREE.Vector3();
-  for (let i = 0; i < at.count; i++) {
-    move(p.fromBufferAttribute(at, i));
-    at.setXYZ(i, p.x, p.y, p.z);
-  }
-  g.computeVertexNormals();
 }
 
 /** An eyeball's skin: hazel, a little bloodshot. The sphere's +z is a quarter of the way along. */

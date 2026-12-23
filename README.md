@@ -2,7 +2,7 @@
 
 ![buddies.casino: an ace and a king on a green felt table](public/social.jpg)
 
-Multiplayer casino games in the browser: blackjack, Texas Hold'em, baccarat, roulette, craps, slots and Shoveltoss, a game of our own. One person opens a table and shares the four-letter code or invite link. Friends sit down, and each plays from their own running bankroll, shared across every game.
+Multiplayer casino games in the browser: blackjack, Texas Hold'em, baccarat, roulette, craps, three slot machines and Shoveltoss, a game of our own. One person opens a table and shares the four-letter code or invite link. Friends sit down, and each plays from their own running bankroll, shared across every game.
 
 ## Run it
 
@@ -27,6 +27,7 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 
 | Game | | Rules, bets and how a round goes |
 |---|---|---|
+| Brock Bottom | Five-reel slots with a very strong miner, who digs through to a wall of diamonds | [docs/games/brock.md](docs/games/brock.md) |
 | Fizzbeard's Folly | Five-reel slots with a drunken wizard, whose potion runs over into free spins | [docs/games/fizzbeard.md](docs/games/fizzbeard.md) |
 | Le Shoppe De Sloppe | Six-reel slots with cascading ingredients, free spins and a shared lounge | [docs/games/slots.md](docs/games/slots.md) |
 | Shoveltoss | A game of our own: bet on how a shovel lands in a pit of dirt | [docs/games/shoveltoss.md](docs/games/shoveltoss.md) |

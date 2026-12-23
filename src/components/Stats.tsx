@@ -35,8 +35,8 @@ function Game({ name, net, four, children }: { name: string; net: number; four?:
  * game they've played, with what they're up or down at it.
  */
 export function RecordStats({ record }: { record: PlayerRecord }) {
-  const { stats, holdem, roulette, craps, shoveltoss, baccarat, slots, fizzbeard } = record;
-  const rounds = stats.hands + (slots?.spins ?? 0) + (fizzbeard?.spins ?? 0) + (holdem?.hands ?? 0) + (roulette?.spins ?? 0) + (craps?.hands ?? 0) + (shoveltoss?.tosses ?? 0) + (baccarat?.rounds ?? 0);
+  const { stats, holdem, roulette, craps, shoveltoss, baccarat, slots, fizzbeard, brock } = record;
+  const rounds = stats.hands + (slots?.spins ?? 0) + (fizzbeard?.spins ?? 0) + (brock?.spins ?? 0) + (holdem?.hands ?? 0) + (roulette?.spins ?? 0) + (craps?.hands ?? 0) + (shoveltoss?.tosses ?? 0) + (baccarat?.rounds ?? 0);
   if (rounds === 0) return <p class="profile-note">No rounds played yet.</p>;
   return (
     <section class="stats" aria-label="Stats">
@@ -47,6 +47,14 @@ export function RecordStats({ record }: { record: PlayerRecord }) {
         <Stat value={record.objectives} label={record.objectives === 1 ? 'Objective done' : 'Objectives done'} />
       </div>
       <ul class="stats-games">
+        {brock && brock.spins > 0 && (
+          <Game name="Brock Bottom" net={brock.net} four>
+            <Stat value={brock.spins} label="Paid spins" />
+            <Stat value={brock.bonuses} label="Diamond Rushes" />
+            <Stat value={pct(brock.won, brock.spins)} label="Won" />
+            <Stat value={money(brock.biggestWin)} label="Best round" />
+          </Game>
+        )}
         {fizzbeard && fizzbeard.spins > 0 && (
           <Game name="Fizzbeard's Folly" net={fizzbeard.net} four>
             <Stat value={fizzbeard.spins} label="Paid spins" />

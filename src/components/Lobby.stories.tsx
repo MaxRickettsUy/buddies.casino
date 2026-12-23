@@ -37,6 +37,7 @@ const meta: Meta<Args> = {
       '/api/tables': args.tables === 'some' ? sampleListings : [],
       '/api/jackpots': {
         slots: { amount: 1_420, last: { name: 'Bea', amount: 1_640, at: Date.now() - 3_600_000 } },
+        brock: { amount: 1_075, last: null },
         fizzbeard: { amount: 2_185, last: null },
       },
       '/api/objectives': sampleObjectives(args.returning ? 1 : 0),
@@ -47,7 +48,7 @@ const meta: Meta<Args> = {
   },
   args: { path: '/', tables: 'some', returning: true, error: '' },
   argTypes: {
-    path: { control: 'inline-radio', options: ['/', '/fizzbeard', '/slots', '/shoveltoss', '/blackjack', '/poker', '/baccarat', '/roulette', '/craps'] },
+    path: { control: 'inline-radio', options: ['/', '/brock', '/fizzbeard', '/slots', '/shoveltoss', '/blackjack', '/poker', '/baccarat', '/roulette', '/craps'] },
     tables: { control: 'inline-radio', options: ['some', 'none'] },
     returning: { control: 'boolean', description: 'Someone with a bankroll and a name, or a first visit' },
   },
@@ -60,6 +61,7 @@ type Story = StoryObj<Args>;
 export const Entrance: Story = {};
 export const EntranceOnAPhone: Story = { globals: { viewport: { value: 'phone', isRotated: false } } };
 export const RoomOnAPhone: Story = { args: { path: '/poker' }, globals: { viewport: { value: 'phone', isRotated: false } } };
+export const BrockRoom: Story = { args: { path: '/brock' } };
 export const FizzbeardRoom: Story = { args: { path: '/fizzbeard' } };
 export const SlotsRoom: Story = { args: { path: '/slots' } };
 export const ShoveltossRoom: Story = { args: { path: '/shoveltoss' } };

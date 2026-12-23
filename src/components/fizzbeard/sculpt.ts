@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-/** The few ways Fizzbeard's shapes are made (fizzScene.ts): sweeping, turning on a lathe, and sticking things on. */
+/** The few ways the shapes of Fizzbeard (fizzScene.ts) and Brock (../brock/brockScene.ts) are made: sweeping, turning on a lathe, and sticking things on. */
 
 export type P3 = [number, number, number];
 
@@ -140,4 +141,38 @@ export function weave() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
   return t;
+}
+
+/** Joins the shapes directly in a group that are made of the same stuff. */
+export function fuse(group: THREE.Object3D) {
+  const alike = new Map<THREE.Material, THREE.Mesh<THREE.BufferGeometry, THREE.Material>[]>();
+  for (const o of group.children) {
+    if (!(o instanceof THREE.Mesh) || o.children.length) continue;
+    alike.set(o.material, [...(alike.get(o.material) ?? []), o]);
+  }
+  for (const [material, meshes] of alike) {
+    if (meshes.length < 2) continue;
+    const parts = meshes.map((m) => {
+      m.updateMatrix();
+      const g = m.geometry.applyMatrix4(m.matrix);
+      if (!g.index) g.setIndex(Array.from({ length: g.getAttribute('position').count }, (_, i) => i));
+      return g;
+    });
+    const one = new THREE.Mesh(mergeGeometries(parts), material);
+    one.castShadow = one.receiveShadow = true;
+    group.remove(...meshes);
+    for (const g of parts) g.dispose();
+    group.add(one);
+  }
+}
+
+/** Moves every point of a shape, then works its shading out again. */
+export function bend(g: THREE.BufferGeometry, move: (p: THREE.Vector3) => void) {
+  const at = g.getAttribute('position') as THREE.BufferAttribute;
+  const p = new THREE.Vector3();
+  for (let i = 0; i < at.count; i++) {
+    move(p.fromBufferAttribute(at, i));
+    at.setXYZ(i, p.x, p.y, p.z);
+  }
+  g.computeVertexNormals();
 }

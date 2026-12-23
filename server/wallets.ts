@@ -1,3 +1,4 @@
+import type { BrockStats, Rush, Tunnels } from '../shared/brock.ts';
 import type { FizzStats, Fizzes, HappyHour } from '../shared/fizzbeard.ts';
 import type { Bonus, SlotStats } from '../shared/slots.ts';
 import { type CrapsStats, type HoldemStats, type LeaderGame, type RouletteStats, type Leaderboard, type LeaderRow, type PlayerRecord, type PlayerStats, type Profile, type ShoveltossStats, type BaccaratStats, OLD_GRANT, STARTING_BANKROLL, moneyIn } from '../shared/types.ts';
@@ -57,10 +58,14 @@ export interface Wallet {
    */
   onTables?: number;
   /** Each game's record beside blackjack's `stats`. Missing until a player plays that game. */
-  games?: { holdem?: HoldemStats; roulette?: RouletteStats; craps?: CrapsStats; shoveltoss?: ShoveltossStats; baccarat?: BaccaratStats; slots?: SlotStats; fizzbeard?: FizzStats };
+  games?: { holdem?: HoldemStats; roulette?: RouletteStats; craps?: CrapsStats; shoveltoss?: ShoveltossStats; baccarat?: BaccaratStats; slots?: SlotStats; fizzbeard?: FizzStats; brock?: BrockStats };
   slotBonus?: Bonus;
   /** Their balls at Fizzbeard's Folly: the fizz in each since it last ran over (`fizz` is the big one's), and any free spins under way. */
   brewball?: Pick<Fizzes, 'fizz'> & Partial<Fizzes> & { bonus?: HappyHour };
+  /** Their tunnels at Brock Bottom: feet dug at each bet. */
+  tunnels?: Tunnels;
+  /** Their Diamond Rush there, if one is under way. */
+  rush?: Rush;
   /**
    * When their weekly game's clock last started (server/weekly.ts): when they last played it, or
    * when the wallet opened, so a new player's first weekly game comes a week on (the welcome's
@@ -259,6 +264,8 @@ export class Wallets {
       delete w.games;
       delete w.slotBonus;
       delete w.brewball;
+      delete w.tunnels;
+      delete w.rush;
       delete w.vault;
       delete w.vaultLoss;
     }
@@ -333,6 +340,7 @@ const OTHER_GAMES = {
   shoveltoss: (w: Wallet) => w.games?.shoveltoss,
   slots: (w: Wallet) => w.games?.slots,
   fizzbeard: (w: Wallet) => w.games?.fizzbeard,
+  brock: (w: Wallet) => w.games?.brock,
   baccarat: (w: Wallet) => w.games?.baccarat,
 } as const;
 
@@ -343,6 +351,7 @@ function roundsOf(game: keyof typeof OTHER_GAMES, w: Wallet): number {
   if (game === 'holdem') return w.games?.holdem?.hands ?? 0;
   if (game === 'slots') return w.games?.slots?.spins ?? 0;
   if (game === 'fizzbeard') return w.games?.fizzbeard?.spins ?? 0;
+  if (game === 'brock') return w.games?.brock?.spins ?? 0;
   if (game === 'roulette') return w.games?.roulette?.spins ?? 0;
   if (game === 'craps') return w.games?.craps?.hands ?? 0;
   if (game === 'baccarat') return w.games?.baccarat?.rounds ?? 0;
@@ -372,6 +381,7 @@ function record(w: Wallet): PlayerRecord {
     shoveltoss: w.games?.shoveltoss ?? null,
     slots: w.games?.slots ?? null,
     fizzbeard: w.games?.fizzbeard ?? null,
+    brock: w.games?.brock ?? null,
     baccarat: w.games?.baccarat ?? null,
     found: (w.backs ?? []).filter(isThemeCode).length,
     objectives: w.objectivesDone ?? 0,

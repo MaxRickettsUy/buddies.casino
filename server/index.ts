@@ -102,7 +102,7 @@ const buybacks = new Buybacks();
 /** Weekly games (server/weekly.ts): the same games as buybacks, kept apart so one can't stand in for the other. */
 const weeklies = new Buybacks();
 /** Each slot's casino-wide progressive jackpot, shared by all its tables. */
-const jackpots: Jackpots = { slots: new Jackpot(), fizzbeard: new Jackpot() };
+const jackpots: Jackpots = { slots: new Jackpot(), fizzbeard: new Jackpot(), brock: new Jackpot() };
 const wallets = new Wallets((token) => [...rooms.values()].some((r) => r.players.has(token)));
 
 /**
@@ -153,6 +153,8 @@ interface SaveFile {
   jackpot?: JackpotSnapshot;
   /** Fizzbeard's. Missing from saves made before it had one. */
   fizzbeardJackpot?: JackpotSnapshot;
+  /** Brock Bottom's. Missing from saves made before the game. */
+  brockJackpot?: JackpotSnapshot;
   /** The RESET_SAVE this save was made after, if any. */
   reset?: string;
 }
@@ -210,7 +212,7 @@ let saveFailed = false;
 function save() {
   saveTimer = null;
   try {
-    const data: SaveFile = { version: 3, wallets: wallets.snapshot(staked), rooms: [...rooms.values()].map(saveTable), jackpot: jackpots.slots.snapshot(), fizzbeardJackpot: jackpots.fizzbeard.snapshot(), reset: resetDone };
+    const data: SaveFile = { version: 3, wallets: wallets.snapshot(staked), rooms: [...rooms.values()].map(saveTable), jackpot: jackpots.slots.snapshot(), fizzbeardJackpot: jackpots.fizzbeard.snapshot(), brockJackpot: jackpots.brock.snapshot(), reset: resetDone };
     // Never half-written, and backed up hourly and daily (server/savefile.ts).
     writeSave(DATA_FILE, JSON.stringify(data));
     backUp(DATA_FILE);
@@ -267,6 +269,7 @@ function load() {
     const saved = Array.isArray(data) ? { wallets: [], rooms: data } : data;
     jackpots.slots.restore('jackpot' in saved ? saved.jackpot : undefined);
     jackpots.fizzbeard.restore('fizzbeardJackpot' in saved ? saved.fizzbeardJackpot : undefined);
+    jackpots.brock.restore('brockJackpot' in saved ? saved.brockJackpot : undefined);
     for (const w of saved.wallets) wallets.put(w);
     for (const s of saved.rooms) {
       // One table that can't come back is left out (its chips go home below), not everyone.
@@ -683,7 +686,7 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
   if (req.method === 'GET' && path === '/api/build') return reply(200, { build: BUILD });
   if (req.method !== 'GET' || !['/api/leaderboard', '/api/tables', '/api/profile', '/api/objectives', '/api/jackpots'].includes(path)) return reply(404, { error: 'Not found' });
   if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
-  if (path === '/api/jackpots') return reply(200, { slots: jackpots.slots.view(), fizzbeard: jackpots.fizzbeard.view() } satisfies JackpotViews);
+  if (path === '/api/jackpots') return reply(200, { slots: jackpots.slots.view(), fizzbeard: jackpots.fizzbeard.view(), brock: jackpots.brock.view() } satisfies JackpotViews);
   if (path === '/api/tables') {
     // Development lists every table, private and full ones too (themed tables first), so they
     // can be opened from the lobby while working on them. Production lists public tables with a
@@ -1124,6 +1127,10 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
           break;
         case 'fizzbeard':
           if (room.game !== 'fizzbeard') throw new GameError("That isn't a move at this table.");
+          room.play(token, msg.bet, msg.serial, msg.free);
+          break;
+        case 'brock':
+          if (room.game !== 'brock') throw new GameError("That isn't a move at this table.");
           room.play(token, msg.bet, msg.serial, msg.free);
           break;
         // ─── Baccarat's moves ───

@@ -20,7 +20,7 @@ import { VaultDoor } from './vault/VaultDoor.tsx';
 /*
  * The front of the casino, in three rooms:
  *   /          the entrance: a door for each game, and joining by code
- *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /slots, /fizzbeard
+ *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /slots, /fizzbeard, /brock
  *              a game's own room: its house rules, its open tables, and opening a new one
  *   /t/CODE    an invite: pick a name and sit down at that table
  */
@@ -45,8 +45,8 @@ function useOpenTables(enabled: boolean) {
   return tables;
 }
 
-/** Which games have a progressive jackpot: the two slots, each with its own. */
-const hasJackpot = (game: GameKind): game is keyof JackpotViews => game === 'slots' || game === 'fizzbeard';
+/** Which games have a progressive jackpot: the slots, each with its own. */
+const hasJackpot = (game: GameKind): game is keyof JackpotViews => game === 'slots' || game === 'fizzbeard' || game === 'brock';
 
 /** The slots' casino-wide progressive jackpots, refreshed alongside open tables. */
 function useJackpots(enabled: boolean) {
@@ -84,6 +84,15 @@ interface GameInfo {
 
 /** The casino's games (docs/casino-plan.md, 1.6), our newest game first. */
 export const GAMES: GameInfo[] = [
+  {
+    game: 'brock',
+    path: '/brock',
+    name: 'Brock Bottom',
+    tagline: 'Slots with a very strong man digging for diamonds',
+    blurb: "Every pick digs Brock's tunnel a foot deeper. Break through and it's a Diamond Rush.",
+    stakes: 'Spins from $5',
+    exclusive: true,
+  },
   {
     game: 'fizzbeard',
     path: '/fizzbeard',
@@ -152,6 +161,21 @@ export const GAMES: GameInfo[] = [
     stakes: 'Line bets from $5',
   },
 ];
+
+/** How to play Brock Bottom, in its room. */
+function BrockHow() {
+  return (
+    <section class="room-how" aria-label="How to play">
+      <h2 class="open-title">How to play</h2>
+      <ol>
+        <li>Choose a bet from $5 to $50. Land a symbol on three or more reels in a row from the left, anywhere on them, to win.</li>
+        <li>Every pick digs a foot of tunnel. Dig all 30 and you're through to the diamonds, every time. Three diamonds on one spin get you there early.</li>
+        <li>In the Diamond Rush, diamonds stay where they land and each new one puts you back to 3 digs. When you run out, they all pay. Fill the board and they pay double.</li>
+      </ol>
+      <p class="room-how-note">Each bet has a tunnel of its own, and it's saved when you leave. Any paid spin can also hit the shared progressive jackpot. Up to six friends can play side by side.</p>
+    </section>
+  );
+}
 
 /** How to play Fizzbeard's Folly, in its room. */
 function FizzbeardHow() {
@@ -375,7 +399,7 @@ function whoIsPlaying(tables: TableListing[] | null, game: GameKind): string | n
 }
 
 /** A small scene of each game's table: the felt and a few cards, drawn for its door and its room. */
-const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard'>, Card[]> = {
+const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard' | 'brock'>, Card[]> = {
   blackjack: [
     { id: 'art-a', rank: 'A', suit: 'S' },
     { id: 'art-k', rank: 'K', suit: 'H' },
@@ -395,6 +419,15 @@ const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots
 };
 
 export function GameArt({ game }: { game: GameKind }) {
+  if (game === 'brock') {
+    return (
+      <div class="art art-brock" aria-hidden="true">
+        <div class="art-felt">
+          <div class="art-scene" />
+        </div>
+      </div>
+    );
+  }
   if (game === 'fizzbeard') {
     return (
       <div class="art art-fizzbeard" aria-hidden="true">
@@ -935,14 +968,15 @@ function GameRoom({
             <h2 class="open-title">Open your own</h2>
             <p class="room-open-copy">A fresh table with its own code. Anyone with the link can sit down.</p>
             {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
-            {info.game !== 'slots' && info.game !== 'fizzbeard' && <LookPicker looks={looks} look={look} onPick={setLook} />}
+            {!hasJackpot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
             <button class="btn primary large" disabled={busy}>
-              {busy ? 'Finding your seat…' : info.game === 'slots' || info.game === 'fizzbeard' ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
+              {busy ? 'Finding your seat…' : hasJackpot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
             </button>
             <LobbyError error={error} />
           </form>
 
           {/* The game's rules, after the tables and Open your own: under the tables on a wide screen, last on a phone. */}
+          {info.game === 'brock' && <BrockHow />}
           {info.game === 'fizzbeard' && <FizzbeardHow />}
           {info.game === 'slots' && <SlotsHow />}
           {info.game === 'blackjack' && <BlackjackHow />}
