@@ -20,8 +20,8 @@ const EMOJI_KEY = 'holecard.emoji';
  */
 const WELCOMED_KEY = 'holecard.welcomed.1';
 const SECRETS_KEY = 'holecard.secretsShown.1';
-/** Set once you've had the Vault's welcome (src/components/vault/VaultOpening.tsx). */
-const VAULT_SHOWN_KEY = 'holecard.vaultShown.1';
+/** Set once you've had the Vault's welcome (src/components/vault/VaultOpening.tsx). `.1` was also set just by visiting. */
+const VAULT_SHOWN_KEY = 'holecard.vaultShown.2';
 const MORE_BETS_KEY = 'holecard.moreBetsShown.1';
 /** Set when you log out, so the next first-visit card opens on logging back in. */
 const LOGGED_OUT_KEY = 'holecard.loggedOut';
