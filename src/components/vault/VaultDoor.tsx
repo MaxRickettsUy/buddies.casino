@@ -4,7 +4,7 @@ const around = (n: number) => Array.from({ length: n }, (_, i) => (i * 360) / n)
 /**
  * The Vault's round steel door, shut in its brass frame, with its hinges, the bolts that lock it, a
  * ring of rivets, a combination dial and a brass handwheel (the one on the Vault's shopping bag).
- * The lobby draws it whole; the opening's pop-up (VaultOpening.tsx) draws the `frame` and the `slab`
+ * The lobby draws it whole; the Vault's welcome (VaultOpening.tsx) draws the `frame` and the `slab`
  * apart, one over the other, so the door can swing.
  */
 export function VaultDoor({ class: className, part }: { class?: string; part?: 'frame' | 'slab' }) {

@@ -33,9 +33,9 @@ export const Welcoming: StoryObj = {
   render: () => <WelcomeScene onClose={() => {}} />,
 };
 
-/** Word that the Vault is open, once on each device: the steel door swings open on what's inside. */
-export const VaultOpens: StoryObj = {
-  render: () => <VaultOpeningCard onClose={() => {}} onEnter={() => {}} />,
+/** The welcome to the Vault, the first time each device opens it: the steel door swings open on what's inside. */
+export const VaultWelcome: StoryObj = {
+  render: () => <VaultOpeningCard onClose={() => {}} />,
 };
 
 /**

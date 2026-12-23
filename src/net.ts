@@ -20,7 +20,7 @@ const EMOJI_KEY = 'holecard.emoji';
  */
 const WELCOMED_KEY = 'holecard.welcomed.1';
 const SECRETS_KEY = 'holecard.secretsShown.1';
-/** Set once you've been told the Vault is open (src/components/vault/VaultOpening.tsx), or been inside. */
+/** Set once you've had the Vault's welcome (src/components/vault/VaultOpening.tsx). */
 const VAULT_SHOWN_KEY = 'holecard.vaultShown.1';
 const MORE_BETS_KEY = 'holecard.moreBetsShown.1';
 /** Set when you log out, so the next first-visit card opens on logging back in. */
@@ -93,7 +93,7 @@ export const markWelcomed = () => void store(WELCOMED_KEY, '1');
 /** Whether this browser has been told about the secret tables; and marking that it has. */
 export const secretsShown = () => store(SECRETS_KEY) === '1';
 export const markSecretsShown = () => void store(SECRETS_KEY, '1');
-/** Whether this browser knows the Vault is open; and marking that it does. */
+/** Whether this browser has had the Vault's welcome; and marking that it has. */
 export const vaultShown = () => store(VAULT_SHOWN_KEY) === '1';
 export const markVaultShown = () => void store(VAULT_SHOWN_KEY, '1');
 /** Whether this browser has been shown craps' More bets button (on a phone); and marking that it has. */

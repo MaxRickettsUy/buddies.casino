@@ -3,13 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 import { SELL_BACK_PERCENT, type VaultItemId, type VaultListing, type VaultView, isVaultItemId } from '../../../shared/vault.ts';
 import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
-import { markVaultShown, playerToken } from '../../net.ts';
+import { playerToken } from '../../net.ts';
 import { loadVaultSounds } from '../../sound.ts';
 import { NameIcon } from '../Emoji.tsx';
 import { LobbyLinks } from '../Lobby.tsx';
 import { BackToTable, PageBar } from '../PageBar.tsx';
 import { BANKROLL_CHANGED } from '../EntryGames.tsx';
 import { VaultCheckoutModal, VaultSuccessModal } from './VaultCheckoutModal.tsx';
+import { VaultOpening } from './VaultOpening.tsx';
 import { VaultViewer } from './VaultViewer.tsx';
 import './vault.css';
 
@@ -187,8 +188,6 @@ export default function VaultPage() {
 
   useEffect(() => {
     document.title = 'The Vault | buddies.casino';
-    // Found it already: no need for the pop-up saying it's open.
-    markVaultShown();
     loadVaultSounds();
     const load = async () => {
       try {
@@ -315,6 +314,8 @@ export default function VaultPage() {
           }}
         />
       )}
+
+      <VaultOpening />
     </>
   );
 }

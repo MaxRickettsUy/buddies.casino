@@ -8,7 +8,7 @@ The Vault is shut in production, and on staging, until the server is started wit
 
 While it's shut, its door in the lobby says "Coming soon" and can't be opened, `/vault` shows the lobby, and the server refuses to list items or take purchases. Anyone who already owns an item keeps it on their profile and can still sell it back, since owning one blocks buybacks. Pages already open pick up the change when they're next reloaded.
 
-Once it's open, a pop-up says so the first time each device comes in, on the lobby or at a table: the steel door swings open on a watch, a holo card and gold coins, with a button to step inside. It's shown once, before the other pop-ups, and never while the Vault is shut. Anyone who signs up with it already open doesn't get it, nor does anyone who has been to `/vault` on that device. `?vault-opening` in the address shows it again. The release with the pop-up has to be live before the switch is turned on, or people who find their own way in first won't see it.
+The first time each device opens the Vault, a pop-up welcomes it: the lobby's steel door swings open on a watch, a holo card and gold coins, with a line on what's for sale. Following a link to one item goes straight to that item, and the welcome waits for the next visit. `/vault?vault-opening` shows it again.
 
 The switch is in `server/flags.ts`, which marks the page for `src/flags.ts` to read.
 
