@@ -2,6 +2,7 @@ import { Moon, Rotate3D, RotateCcw, Sun } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { VAULT_BY_ID, type VaultItemId } from '../../../shared/vault.ts';
 import { championCards } from './championCards.ts';
+import { isNecklace, necklaces } from './necklaces.ts';
 import type { WatchModel, watchScene } from './watchScene.ts';
 
 type Scene = Pick<ReturnType<typeof watchScene>, 'dispose' | 'rotate' | 'setEdition'> & {
@@ -30,9 +31,9 @@ const VIEWER_META: Record<VaultItemId, ViewerMeta> = {
   coins: {
     views: ['Set', 'Front', 'Edge', 'Reverse'],
   },
-  'shovel-chain': {
-    views: ['Front', 'Chain', 'Pendant', 'Clasp', 'Back'],
-  },
+  'trough-chain': { views: necklaces['trough-chain'].views },
+  'shovel-chain': { views: necklaces['shovel-chain'].views },
+  'fizzball-chain': { views: necklaces['fizzball-chain'].views },
   deepwater: {
     views: ['Classic', 'Dial', 'Profile', 'Caseback'],
     watch: 'watch',
@@ -72,10 +73,10 @@ async function loadScene(
     signal.throwIfAborted();
     return coinScene(canvas) as Scene;
   }
-  if (itemId === 'shovel-chain') {
-    const { shovelChainScene } = await import('./shovelChainScene.ts');
+  if (isNecklace(itemId)) {
+    const createNecklace = await necklaces[itemId].scene();
     signal.throwIfAborted();
-    return shovelChainScene(canvas, VAULT_BY_ID[itemId].run);
+    return createNecklace(canvas, VAULT_BY_ID[itemId].run) as Scene;
   }
   const { watchScene: createWatch } = await import('./watchScene.ts');
   signal.throwIfAborted();

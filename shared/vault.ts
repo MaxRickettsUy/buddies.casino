@@ -12,7 +12,9 @@ export type VaultItemId =
   | 'alexsama'
   | 'wagie'
   | 'coins'
+  | 'trough-chain'
   | 'shovel-chain'
+  | 'fizzball-chain'
   | 'deepwater'
   | 'royal-flush'
   | 'santos'
@@ -103,6 +105,18 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     artKey: 'coins',
   },
   {
+    id: 'trough-chain',
+    name: 'White Gold Trough Chain',
+    shortName: 'Trough Chain',
+    maker: 'Le Shoppe De Sloppe',
+    subtitle: '18k white gold · Curb chain · Grain-engraved trough',
+    price: 15_000,
+    run: 3,
+    image: '/art/vault/trough-chain.png',
+    alt: 'A white gold curb chain with a pig trough pendant, its slops running over the rim beside a snout badge',
+    artKey: 'trough-chain',
+  },
+  {
     id: 'shovel-chain',
     name: 'Diamond Shovel Chain',
     shortName: 'Shovel Chain',
@@ -125,6 +139,18 @@ export const VAULT_ITEMS: readonly VaultItem[] = [
     image: '/art/vault/assman-jersey.png',
     alt: 'Assman’s signed royal blue No. 69 hockey jersey in a walnut frame',
     artKey: 'jersey',
+  },
+  {
+    id: 'fizzball-chain',
+    name: 'Sapphire Fizzball Chain',
+    shortName: 'Fizzball Chain',
+    maker: 'Fizzbeard’s Folly',
+    subtitle: '18k white gold · Curb chain · Pavé sapphire brew',
+    price: 30_000,
+    run: 3,
+    image: '/art/vault/fizzball-chain.png',
+    alt: 'A white gold curb chain with a round bottle pendant, filled with blue sapphires under a head of fizz, and a bent straw',
+    artKey: 'fizzball-chain',
   },
   {
     id: 'santos',

@@ -2,10 +2,16 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Download, Moon, RotateCcw, Rotate3D, Sun } from 'lucide-preact';
 import type { WatchModel, watchScene } from './watchScene.ts';
 import { championCards } from './championCards.ts';
+import { type NecklaceId, isNecklace, necklaces } from './necklaces.ts';
 import { VAULT_BY_ID } from '../../../shared/vault.ts';
 import './vaultArt.css';
 
 const formatPrice = (n: number) => '$' + n.toLocaleString('en-US');
+
+function necklace<K extends NecklaceId>(id: K) {
+  const {shortName,run,price,alt} = VAULT_BY_ID[id];
+  return {name:shortName, file:id, run, price:formatPrice(price), editionView:'Clasp', alt, views:necklaces[id].views} as const;
+}
 
 const catalogue = {
   watch: {
@@ -34,11 +40,9 @@ const catalogue = {
     views:['Set','Front','Edge','Reverse'],
   },
   ...championCards,
-  'shovel-chain': {
-    name:VAULT_BY_ID['shovel-chain'].shortName, file:'shovel-chain', run:VAULT_BY_ID['shovel-chain'].run,
-    price:formatPrice(VAULT_BY_ID['shovel-chain'].price), editionView:'Clasp', alt:VAULT_BY_ID['shovel-chain'].alt,
-    views:['Front','Chain','Pendant','Clasp','Back'],
-  },
+  'trough-chain': necklace('trough-chain'),
+  'shovel-chain': necklace('shovel-chain'),
+  'fizzball-chain': necklace('fizzball-chain'),
   jersey: {
     name:VAULT_BY_ID.jersey.shortName, file:'assman-jersey', run:VAULT_BY_ID.jersey.run, price:formatPrice(VAULT_BY_ID.jersey.price), editionView:'Plate',
     alt:VAULT_BY_ID.jersey.alt,
@@ -75,10 +79,10 @@ async function loadScene(canvas: HTMLCanvasElement, signal: AbortSignal): Promis
     signal.throwIfAborted();
     return coinScene(canvas);
   }
-  if (key === 'shovel-chain') {
-    const {shovelChainScene} = await import('./shovelChainScene.ts');
+  if (isNecklace(key)) {
+    const createNecklace = await necklaces[key].scene();
     signal.throwIfAborted();
-    return shovelChainScene(canvas,run);
+    return createNecklace(canvas,run) as Scene;
   }
   const {watchScene} = await import('./watchScene.ts');
   signal.throwIfAborted();
@@ -206,9 +210,9 @@ export default function VaultArt() {
           <div class="va-label va-maker">Shoveltoss</div>
           <h1>{name} <em>Holo</em></h1>
           <p>First edition &ensp;·&ensp; #{card.roster} / 020 &ensp;·&ensp; Gem Mint 10</p>
-        </> : key === 'shovel-chain' ? <>
-          <div class="va-label va-maker">Shoveltoss</div>
-          <h1>Diamond <em>Shovel Chain</em></h1>
+        </> : isNecklace(key) ? <>
+          <div class="va-label va-maker">{VAULT_BY_ID[key].maker}</div>
+          <h1>{VAULT_BY_ID[key].name.replace(name,'')}<em>{name}</em></h1>
           <p>{VAULT_BY_ID[key].subtitle}</p>
         </> : key === 'jersey' ? <>
           <div class="va-label va-maker">Shoveltoss</div>

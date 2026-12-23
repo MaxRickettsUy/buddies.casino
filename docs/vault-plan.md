@@ -1,6 +1,6 @@
 # The Vault: the plan
 
-Part 8 of the casino, after the games. All four phases (8a–8d) are now built — see [vault.md](vault.md) for the live reference. The dev/staging studio exporter remains available at `/vault-art` for the Deepwater 300, Baudemars Royal Flush, Bartier Santos, Batek Bhilippe Nautilus, BC Gold Coins, Diamond Shovel Chain, Chuggo, [Buck](buck-art.md), [Alexsama](alexsama-art.md), [Wagie](wagie-art.md) and [Assman’s jersey](assman-jersey.md).
+Part 8 of the casino, after the games. All four phases (8a–8d) are now built — see [vault.md](vault.md) for the live reference. The dev/staging studio exporter remains available at `/vault-art` for the Deepwater 300, Baudemars Royal Flush, Bartier Santos, Batek Bhilippe Nautilus, BC Gold Coins, White Gold Trough Chain, Diamond Shovel Chain, Sapphire Fizzball Chain, Chuggo, [Buck](buck-art.md), [Alexsama](alexsama-art.md), [Wagie](wagie-art.md) and [Assman’s jersey](assman-jersey.md).
 
 Players win a lot of play money and have nothing to spend it on. The Vault is a shop for a few very expensive things, each made in a numbered run, so the richest players can turn winnings into something to show off. Like the other plans, each phase below ships on its own, and nothing about the games changes.
 
@@ -63,7 +63,7 @@ The prices sit where a good player can reach the jersey after a strong run or a 
   For the jersey, open `/vault-art?item=jersey` at edition 01. Use **Save PNG** in **Front** and **Back** to export `assman-jersey.png` and `assman-jersey-back.png` into `public/art/vault/`.
   For the cards, open `/vault-art?item=card` for Chuggo or `/vault-art?item=buck` for Buck. At edition 01 select **Front**, then **Save PNG**. Save the file as `public/art/vault/chuggo.png` or `public/art/vault/buck.png`.
   For the coins, open `/vault-art?item=coins`, select **Save PNG** and save the set as `public/art/vault/bc-gold-coins.png`.
-  For the Diamond Shovel Chain, open `/vault-art?item=shovel-chain` and save the **Front** view as `public/art/vault/shovel-chain.png`. **Chain** shows the entire necklace and **Clasp** shows the selected edition number.
+  For the necklaces, open `/vault-art?item=shovel-chain`, `?item=trough-chain` or `?item=fizzball-chain` and save the **Front** view under `public/art/vault/` with the item's name, such as `shovel-chain.png`. **Chain** shows the entire necklace and **Clasp** shows the selected edition number.
   For the Deepwater and Royal Flush, choose **Save PNG** and save the file under `public/art/vault/` as `deepwater-300.png` or `royal-flush.png`. The export uses a fixed pose, time and date so the hands always frame the name.
 
 ## 8.6 Phases
