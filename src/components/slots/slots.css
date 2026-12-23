@@ -120,17 +120,53 @@
   mix-blend-mode:screen;
   transition:transform .55s;
 }
-.sl-roll .sl-whisker {
+.sl-cast,.sl-wings,.sl-front { position:absolute; inset:0; pointer-events:none; }
+.sl-front { background:var(--scene) center / 100% 100%; }
+/* Continue the left reel post through the painted splash behind the new pour. */
+.sl-cast::before {
+  content:'';
   position:absolute;
-  width:100%;
-  height:100%;
-  background:var(--scene) center / 100% 100%;
-  clip-path:polygon(8% 29%,10% 27.7%,12% 28.5%,13.6% 30%,12% 32.7%,9% 32%,8% 31%);
-  transform-origin:12.5% 29%;
-  animation:sl-twirl .32s ease-in-out 3;
+  inset:0;
+  background:var(--scene) 0 9cqw / 100% 100% no-repeat;
+  clip-path:inset(65.35% 77.14% 26.16% 21.57%);
 }
-.sl-roll .sl-whisker.right { clip-path:polygon(13% 29.8%,14.1% 27%,17.8% 25%,17.6% 29.5%,15.2% 30%); transform-origin:14% 29%; animation-direction:reverse; }
-@keyframes sl-twirl { 50% { transform:rotate(13deg); } }
+/* The painted fallback still uses the CSS fill and bubbles. */
+.sl-modeled .sl-trough { background:none; box-shadow:none; transform:none; }
+.sl-stage.sl-modeled::after { content:none; }
+.sl-wings {
+  --shade:#220c07;
+  --fade:42%;
+  --window:linear-gradient(to right,#000 18%,transparent 20%);
+  background:linear-gradient(180deg,#582014,var(--shade) 52%,#592613);
+  mask-image:var(--window),linear-gradient(transparent 30%,#000 var(--fade));
+}
+.sl-cast.night .sl-wings {
+  --shade:#280722;
+  --fade:36%;
+}
+/* Continue the far window behind the chef, fading into the dark wood below. */
+.sl-wings::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  transform:scaleX(-1);
+  background:var(--scene) right top / 119% 100% no-repeat;
+  mask-image:linear-gradient(to left,#000 21%,transparent 22%),linear-gradient(transparent 8%,#000 13% 25%,transparent 43%);
+  mask-composite:intersect;
+}
+.sl-wings::after {
+  content:'';
+  position:absolute;
+  top:48%;
+  right:2%;
+  width:.65cqw;
+  aspect-ratio:1;
+  border-radius:50%;
+  color:#ffcc72;
+  background:currentColor;
+  box-shadow:0 0 1.2cqw .35cqw #ffa31c, -2.6cqw .95cqw .15cqw .04cqw, -2.6cqw .95cqw 1.2cqw .3cqw #ef7128,
+    1.9cqw 4cqw .1cqw, 1.9cqw 4cqw 1cqw .25cqw #fa7622, -5cqw 1.2cqw .15cqw, -5cqw 1.2cqw 1cqw .2cqw #ff9118;
+}
 .sl-match:not(.sl-shock) .sl-trough::before {
   content:'♪  ♫';
   position:absolute;
@@ -234,24 +270,13 @@
   .sl-cabinet { width:min(100cqw, 74.6cqh); aspect-ratio:100/134; }
   .sl-window { height:100cqw; overflow:hidden; }
   .sl-stage { --scene:var(--portrait); }
+  .sl-cast::before { content:none; }
+  .sl-wings { --window:linear-gradient(to right,#000 14.5%,transparent 15%); }
+  .sl-wings::after { top:45%; }
   .sl-stage .sl-trough { left:15%; top:85%; width:70%; height:6%; }
   .sl-stage .sl-mult { top:92%; font-size:4.6cqw; border-radius:5cqw; padding:0 3cqw; }
   .sl-mult span { font-size:3.8cqw; }
   .sl-stage .sl-lights { inset:14% 14.7% 16.7%; }
-  .sl-stage.sl-roll .sl-whisker {
-    clip-path:polygon(3% 31%,6% 31%,10% 30%,11% 32%,8% 35%,3% 35%);
-    transform-origin:10% 31%;
-  }
-  .sl-stage.sl-roll .sl-whisker.right {
-    clip-path:polygon(10% 31%,14% 29%,14% 33%,11% 33%);
-    transform-origin:11% 31%;
-  }
-  .sl-stage.sl-match:not(.sl-shock) .sl-piglet {
-    clip-path:polygon(86% 50%,87% 42%,94% 38%,100% 43%,100% 62%,86% 60%);
-  }
-  .sl-stage.sl-match:not(.sl-shock) .sl-piglet.front {
-    clip-path:polygon(86% 67%,87% 62%,96% 59%,100% 62%,100% 80%,86% 77%);
-  }
   .sl-window .sl-stage::after { left:11%; top:87%; }
   .sl-stage.sl-match .sl-trough::before { left:103%; bottom:680%; width:13cqw; }
 
@@ -298,19 +323,7 @@
 /* The server has settled already. Keep the buyback button hidden until the last cascade lands. */
 .sl-room[data-spinning] > .btn { visibility:hidden; }
 
-/* Two staggered hops as the food hits the trough. On a rack win the diners freeze. */
 @media (prefers-reduced-motion:no-preference) {
-  .sl-match:not(.sl-shock) .sl-piglet {
-    position:absolute;
-    inset:0;
-    background:var(--scene) center / 100% 100%;
-    clip-path:polygon(81% 59%,82% 50%,81% 46%,85% 41%,90% 43%,95% 47%,92% 55%,91% 64%,85% 70%,81% 67%);
-    animation:sl-hop .36s .2s ease-out 2;
-  }
-  .sl-match:not(.sl-shock) .sl-piglet.front {
-    clip-path:polygon(87% 74%,86% 65%,88% 57%,93% 57%,98% 58%,100% 62%,100% 77%,92% 80%);
-    animation-delay:.33s;
-  }
   .sl-stage::after {
     content:'';
     position:absolute;
@@ -343,7 +356,6 @@
   45% { transform:translate(.5cqw,-1.6cqw); opacity:1; }
   100% { transform:translate(1.6cqw,1.7cqw); opacity:0; }
 }
-@keyframes sl-hop { 45% { transform:translateY(-1.15%); } }
 @keyframes sl-splat {
   from { transform:scale(0); }
   15% { transform:scale(1.2); }

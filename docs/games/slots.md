@@ -26,4 +26,6 @@ On each opening board, each cell independently has a 0.95% chance of wild, a 0.9
 
 In development, `/slots-preview` runs the same resolver locally with pretend chips. Select Ribs, Feeding Frenzy or Grand Buffet to force the corresponding opening board. These controls are excluded from the production build.
 
-The [art prompts](../prompts/slots.md) produced the scenes in [public/art/slots](../../public/art/slots). The renderer traces individual symbols from the daytime illustration and animates them on canvas. Keep the 1672 × 941 desktop and 1254 × 1254 mobile framing when replacing artwork, or update the source paths and the deck positions together.
+The [art prompts](../prompts/slots.md) produced the scenes in [public/art/slots](../../public/art/slots). The [chef and piglets](../../src/components/slots/pigModels.ts), [copper saucepan](../../src/components/slots/saucepan.ts) and [wooden trough](../../src/components/slots/trough.ts) share a Three.js scene. The pan pivots at the chef’s hoof. The stream follows the splash as the soup rises with each cascade. [Pigs.tsx](../../src/components/slots/Pigs.tsx) masks the painted characters and cookware and keeps the desktop controls in front. The original paintings serve as the fallback while loading and when WebGL is unavailable.
+
+The renderer traces individual symbols from the daytime illustration and animates them on canvas. Keep the 1672 × 941 desktop and 1254 × 1254 mobile framing when replacing artwork, or update the character masks, trough placement, symbol paths and deck positions together.

@@ -6,6 +6,7 @@ import { playChip, playPayout, slotRoll, slotTone, useMuted } from '../../sound.
 import { useSlotMusic } from '../../settings.ts';
 import { cascadeSound, dinnerBell, flourish, useMusette } from './audio.ts';
 import { DROP_MS, FEAST, mobileArt, opening, reels, SCENE, SHOCK, sizeReels, SPIN_MS, stopAt, WIN_MS, type Phase } from './reels.ts';
+import { Pigs } from './Pigs.tsx';
 import './slots.css';
 
 const idle: Step = { grid: opening, mult: 1, hits: [], paid: 0 };
@@ -85,6 +86,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
   const paint = useRef<ReturnType<typeof reels> | null>(null);
   const seen = useRef(serial);
   const [phase, setPhase] = useState<Phase>('idle');
+  const [modeled, setModeled] = useState(false);
   const [ribs, setRibs] = useState(false);
   const [mult, setMult] = useState(bonus?.mult ?? 1);
   const [win, setWin] = useState(last?.total ?? bonus?.total ?? 0);
@@ -266,7 +268,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
     : !afford ? bank < BETS[0] ? 'Out of chips' : 'Lower your bet to spin'
     : last ? 'Last round  ' + money(last.total - last.bet, { sign: true }) : 'Match 9 anywhere · 3 domes for free spins';
   const royal = night && (last?.grand ?? bonus?.grand);
-  const backdrop = ribs ? SHOCK : night ? FEAST : SCENE;
+  const backdrop = ribs && !modeled ? SHOCK : night ? FEAST : SCENE;
   const jackpotHit = banner === 'JACKPOT!' && !!last?.jackpot;
   // Don't spoil a jackpot win by resetting the marquee before the reels settle.
   const shownPot = active && last?.jackpot ? last.jackpot : jackpot?.amount;
@@ -293,14 +295,11 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
           '--portrait': 'url(' + mobileArt(backdrop) + ')',
         }}>
           <div class="sl-window">
-            <div class={'sl-stage sl-' + phase + (ribs ? ' sl-shock' : '')}>
+            <div class={'sl-stage sl-' + phase + (modeled ? ' sl-modeled' : '') + (ribs ? ' sl-shock' : '')}>
               {royal && <div class="sl-lights" aria-hidden="true">
                 {Array.from({ length: 15 }, (_,i) => <i key={i} style={{left: (i * 6.6 + 3) + '%', animationDelay: (-i * 0.34) + 's'}} />)}
               </div>}
-              <div class="sl-whisker" />
-              <div class="sl-whisker right" />
-              <div class="sl-piglet" />
-              <div class="sl-piglet front" />
+              <Pigs onReady={setModeled} fill={fill} phase={phase} ribs={ribs} night={night} />
               <div class="sl-trough" style={{ '--fill': fill }} />
               <canvas ref={canvas} width="1672" height="941" aria-label={active ? 'Reels spinning' : finalStep(last).grid.join(', ')} />
               {(active && (phase === 'match' || phase === 'drop') || night) &&
