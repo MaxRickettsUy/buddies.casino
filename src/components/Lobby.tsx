@@ -638,8 +638,8 @@ function NameField({
 }
 
 /**
- * The links at the foot of the page; the entrance and the game rooms have the profile as a button at
- * the top instead, and the entrance the leaderboard as a door.
+ * The foot of the page: the version, and on an invite, a link to the leaderboard. Everywhere else
+ * that's reached from its door at the entrance, and the profile from the button at the top.
  */
 export function LobbyLinks({ profile = true, leaderboard = true }: { profile?: boolean; leaderboard?: boolean }) {
   const go = useNavigate();
@@ -738,7 +738,7 @@ function SlotRoom({ tables, jackpots, go }: { tables: TableListing[] | null; jac
             <GameDoor key={g.game} info={g} tables={tables} jackpots={jackpots} go={go} />
           ))}
         </nav>
-        <LobbyLinks profile={false} />
+        <LobbyLinks profile={false} leaderboard={false} />
       </main>
     </>
   );
@@ -1033,7 +1033,7 @@ function GameRoom({
           {info.game === 'baccarat' && <BaccaratHow />}
         </div>
 
-        <LobbyLinks profile={false} />
+        <LobbyLinks profile={false} leaderboard={false} />
       </main>
     </>
   );
