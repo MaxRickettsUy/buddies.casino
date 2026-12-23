@@ -9,6 +9,7 @@ import { Countdown } from '../Countdown.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../Emoji.tsx';
 import type { Reaction } from '../../net.ts';
 import { HintButton } from '../Dock.tsx';
+import { RulesButton } from '../RulesButton.tsx';
 import { type PokerChoice, TurnButtons, usePokerAdvice } from './HoldemDock.tsx';
 import { useShowTotals, useTotalsToggle } from '../../settings.ts';
 import { COMPACT_BELOW, FeltTexture, H, NpcTag, type Pt, RecentResults, W, at, useBox } from '../Table.tsx';
@@ -85,18 +86,21 @@ export function HoldemTable(props: HoldemTableProps) {
   const box = useRef<HTMLDivElement>(null);
   const { width, height } = useBox(box);
   const compact = width > 0 && width < COMPACT_BELOW;
+  const seated = props.view.players.some((p) => p.id === props.me);
   return (
     <div class={`stage-box ${compact ? 'is-compact' : 'is-wide'}`} ref={box}>
       {width === 0 ? null : compact ? <CompactHoldem {...props} /> : <WideOval {...props} scale={Math.max(0.2, Math.min(width / W, height / H))} />}
       {/* Reactions bottom right and quick chat bottom left, as at blackjack, once you're seated.
           On a phone both live in your own seat instead (MySeat). */}
-      {width > 0 && !compact && props.view.players.some((p) => p.id === props.me) && (
+      {width > 0 && !compact && seated && (
         <>
           <ChatButton onSay={props.onReact} />
           <HintButton />
           <ReactButton onReact={props.onReact} />
         </>
       )}
+      {/* How to play is there for someone waiting for a seat too. */}
+      {width > 0 && !(compact && seated) && <RulesButton />}
     </div>
   );
 }
@@ -704,6 +708,7 @@ function MySeat({
       )}
       {/* Reactions from the top-right corner of your seat and quick chat from the top-left, as at blackjack. */}
       <ReactButton onReact={onReact} />
+      <RulesButton />
       <ChatButton onSay={onReact} />
       <HintButton />
       {/* Your win/loss tracker, centred on your seat's top border, as at blackjack. */}

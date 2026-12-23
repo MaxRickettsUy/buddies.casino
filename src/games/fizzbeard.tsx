@@ -23,7 +23,6 @@ export function FizzbeardPlay({ table, conn, onSpinning }: { table: FizzbeardVie
   };
   return (
     <Machine key={player.id} player={player} jackpot={table.jackpot} play={player === me ? play : undefined}
-      showRules={false}
       onSpinning={player === me ? onSpinning : undefined}
       pending={pending || conn.status !== 'open'}
       corners={[<ChatButton key="chat" onSay={react} />, <ReactButton key="react" onReact={react} />]}>

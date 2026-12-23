@@ -10,6 +10,7 @@ import { playChipRiffle } from '../sound.ts';
 import { CompactTable } from './CompactTable.tsx';
 import { Countdown } from './Countdown.tsx';
 import { ActionButtons, HintButton } from './Dock.tsx';
+import { RulesButton } from './RulesButton.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from './Emoji.tsx';
 import type { Reaction } from '../net.ts';
 
@@ -80,6 +81,7 @@ export function Table(props: TableProps) {
   const box = useRef<HTMLDivElement>(null);
   const { width, height } = useBox(box);
   const compact = width > 0 && width < COMPACT_BELOW;
+  const seated = props.table.players.some((p) => p.id === props.me);
   return (
     <div class={`stage-box ${compact ? 'is-compact' : 'is-wide'}`} ref={box}>
       {width === 0 ? null : compact ? (
@@ -90,13 +92,15 @@ export function Table(props: TableProps) {
       {/* Anyone seated can react or quick-chat; it floats up from their seat on every screen. The
           reactions sit bottom right, quick chat bottom left. On a phone both buttons live in your
           own seat instead (CompactTable). */}
-      {width > 0 && !compact && props.table.players.some((p) => p.id === props.me) && (
+      {width > 0 && !compact && seated && (
         <>
           <ChatButton onSay={(line) => props.send({ t: 'react', emoji: line })} />
           <HintButton />
           <ReactButton onReact={(emoji) => props.send({ t: 'react', emoji })} />
         </>
       )}
+      {/* How to play is there for someone waiting for a seat too. */}
+      {width > 0 && !(compact && seated) && <RulesButton />}
     </div>
   );
 }

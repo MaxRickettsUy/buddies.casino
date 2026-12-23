@@ -3,6 +3,7 @@ import { type Bets, type RouletteView, betTotal, colourOf } from '../../../share
 import { money } from '../../format.ts';
 import type { Reaction } from '../../net.ts';
 import { ChipStack, POKER_DENOMINATIONS } from '../Chip.tsx';
+import { RulesButton } from '../RulesButton.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../Emoji.tsx';
 import { Layout, type SeatBets } from './Layout.tsx';
 import { Wheel } from './Wheel.tsx';
@@ -221,7 +222,17 @@ export function RouletteTable({
           result={result}
           wonSpots={wonSpots}
           wide={wide}
-          corners={wide && onReact ? [<ChatButton key="chat" onSay={onReact} />, <ReactButton key="react" onReact={onReact} />] : undefined}
+          corners={
+            wide
+              ? [
+                  onReact && <ChatButton key="chat" onSay={onReact} />,
+                  <div key="right" class="corner-pair stacked">
+                    <RulesButton />
+                    {onReact && <ReactButton onReact={onReact} />}
+                  </div>,
+                ]
+              : undefined
+          }
         />
         {/* The winnings, from each winning spot to the badge of whoever bet it, as at the other games. */}
         <div class="rl-payouts" aria-hidden="true">
@@ -245,10 +256,13 @@ export function RouletteTable({
           </div>
         )}
       </div>
-      {!wide && onReact && (
+      {!wide && (
         <div class="rl-corners">
-          <ChatButton onSay={onReact} />
-          <ReactButton onReact={onReact} />
+          {onReact && <ChatButton onSay={onReact} />}
+          <div class="corner-pair">
+            <RulesButton />
+            {onReact && <ReactButton onReact={onReact} />}
+          </div>
         </div>
       )}
     </section>

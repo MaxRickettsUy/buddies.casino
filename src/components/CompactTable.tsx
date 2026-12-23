@@ -6,6 +6,7 @@ import { useShowTotals } from '../settings.ts';
 import { playChipRiffle } from '../sound.ts';
 import { Countdown } from './Countdown.tsx';
 import { ActionButtons, HintButton } from './Dock.tsx';
+import { RulesButton } from './RulesButton.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from './Emoji.tsx';
 import type { Reaction } from '../net.ts';
 import { SIDE_BETS } from '../../shared/sidebets.ts';
@@ -151,8 +152,9 @@ function MySeat({
       {showNet(p, table) && <NetBadge net={p.lastNet!} key={`net-${table.round}`} size={30} />}
       {/* Your win/loss tracker, centred on your seat's top border. */}
       <RecentResults list={p.recent} />
-      {/* Reactions, from the top-right corner of your seat, and quick chat from the top-left. */}
+      {/* Reactions, from the top-right corner of your seat with how to play under them, and quick chat from the top-left. */}
       <ReactButton onReact={(emoji) => send({ t: 'react', emoji })} />
+      <RulesButton />
       <ChatButton onSay={(line) => send({ t: 'react', emoji: line })} />
       <HintButton />
       {/* What you're doing, at the top of your seat between the chat and reaction buttons. */}

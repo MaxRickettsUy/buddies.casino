@@ -7,7 +7,7 @@ import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '@fontsource-variable/hanken-grotesk';
 import './styles.css';
 
-import { CircleHelp, LogOut, Menu } from 'lucide-preact';
+import { LogOut, Menu } from 'lucide-preact';
 import { render } from 'preact';
 import { lazy, Suspense } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -15,6 +15,7 @@ import { settleCardsNow } from './components/Card.tsx';
 import { BuybackModal } from './components/Buyback.tsx';
 import { GameRules } from './components/GameRules.tsx';
 import { Weekly } from './components/Weekly.tsx';
+import { RulesShortcut } from './components/RulesButton.tsx';
 import { ObjectiveDoneNote } from './components/Objectives.tsx';
 import { CardGallery } from './components/CardGallery.tsx';
 import { HoldemPreview } from './components/holdem/HoldemPreview.tsx';
@@ -76,6 +77,7 @@ function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const openRules = () => setRulesOpen(true);
   const [tab, setTab] = useState<MenuTab>('games');
   const [slotSpinning, setSlotSpinning] = useState(false);
   // Your icon: kept on this device, and sent to the table when it changes.
@@ -308,16 +310,6 @@ function App() {
         </span>
         {conn.status !== 'open' && <span class="conn-warn">Reconnecting…</span>}
         {bank}
-        {/* How to play this game: an icon on a phone, a labelled button on desktop. */}
-        <button
-          class="rules-btn"
-          onClick={() => setRulesOpen(true)}
-          aria-label="How to play"
-          title="How to play"
-        >
-          <CircleHelp size={18} aria-hidden="true" />
-          <span class="rules-label">Rules</span>
-        </button>
         {/* Leave the table: a labelled button on desktop, an exit icon on a phone. */}
         <button
           class="leave-btn"
@@ -348,7 +340,7 @@ function App() {
               if (!matchMedia('(min-width: 961px)').matches) setSheet(true);
             },
           }}>
-            {play}
+            <RulesShortcut.Provider value={openRules}>{play}</RulesShortcut.Provider>
           </ChatShortcut.Provider>
           {/* The Holiday table's snow, whichever game is wearing it. */}
           {theme === 'holiday' && <Snow />}

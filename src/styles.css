@@ -1508,7 +1508,7 @@ a.door:hover .art-holdem .card {
 }
 
 /* On a narrow phone the table's top bar keeps just "buddies": it shares the bar with your chips,
-   rules, the way out and the menu. */
+   the way out and the menu. */
 @media (max-width: 420px) {
   .topbar {
     gap: 6px;
@@ -1567,10 +1567,10 @@ a.door:hover .art-holdem .card {
   font-variation-settings: 'opsz' 24;
 }
 
-/* Rules & Leave table, in the top bar: icons on a phone (matching the menu button), labelled
-   buttons on desktop. Rules starts the right-hand group unless the bankroll does (on phones). */
-.rules-btn,
+/* Leave table, in the top bar: an icon on a phone (matching the menu button), a labelled button on
+   desktop. It starts the right-hand group unless the bankroll does. */
 .leave-btn {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1587,29 +1587,21 @@ a.door:hover .art-holdem .card {
   cursor: pointer;
 }
 
-.rules-btn {
-  margin-left: auto;
-}
-
-.topbar-bank ~ .rules-btn {
+.topbar-bank ~ .leave-btn {
   margin-left: 0;
 }
 
-.rules-label,
 .leave-label {
   display: none;
 }
 
 @media (min-width: 961px) {
-  .rules-btn,
   .leave-btn {
     padding: 0 14px;
   }
-  .topbar-bank ~ .rules-btn,
-  .rules-btn {
+  .topbar-bank ~ .leave-btn {
     margin-left: auto;
   }
-  .rules-label,
   .leave-label {
     display: inline;
   }
@@ -1741,7 +1733,7 @@ a.door:hover .art-holdem .card {
   .topbar-bank.wide-too {
     display: flex;
   }
-  .topbar-bank.wide-too ~ .rules-btn {
+  .topbar-bank.wide-too ~ .leave-btn {
     margin-left: 0;
   }
   .room {
@@ -5931,6 +5923,31 @@ a.door:hover .art-holdem .card {
 .c-me .hint-fab {
   left: 8px;
   top: 52px;
+}
+
+/* How to play: just left of the reactions on the wide table, under them on a phone. */
+.rules-fab {
+  right: 66px;
+  z-index: 44;
+}
+
+.c-me .rules-fab {
+  right: 8px;
+  top: 52px;
+}
+
+/* How to play and the reactions side by side, in the corner of the tables whose buttons are laid
+   out rather than placed. Alone (nobody to react as, waiting for a seat), it still keeps right. */
+.corner-pair {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.corner-pair.stacked {
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
 }
 
 .hint-fab .react-toggle.on {

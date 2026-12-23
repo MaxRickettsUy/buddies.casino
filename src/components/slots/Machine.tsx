@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { CircleHelp, Music, Trophy, Volume2, VolumeX, X } from 'lucide-preact';
 import { BETS, FOODS, FREE_SPINS, JACKPOT_CONTRIB_CENTS, JACKPOT_ODDS, JACKPOT_SEED, MATCH, MAX_WIN, PAYS, type JackpotView, type SlotPlayer, type Spin, type Step } from '../../../shared/slots.ts';
 import { money } from '../../format.ts';
+import { RulesShortcut } from '../RulesButton.tsx';
 import { playChip, playPayout, slotRoll, slotTone, useMuted } from '../../sound.ts';
 import { useSlotMusic } from '../../settings.ts';
 import { cascadeSound, dinnerBell, flourish, useMusette } from './audio.ts';
@@ -67,16 +68,16 @@ interface Props {
   onSpinning?: (spinning: boolean) => void;
   pending?: boolean;
   tools?: preact.ComponentChildren;
-  /** Show the inline Rules button in `.sl-tools` (false when the table top bar supplies one). */
-  showRules?: boolean;
   /** Quick chat (left) and reactions (right) flanking the status bar under the cabinet. */
   corners?: [preact.ComponentChildren, preact.ComponentChildren];
   children?: preact.ComponentChildren;
 }
 
-export function Machine({ player, jackpot, play, onSpinning, pending, tools, corners, showRules = true, children }: Props) {
+export function Machine({ player, jackpot, play, onSpinning, pending, tools, corners, children }: Props) {
   const { bank, last, bonus, serial } = player;
   const [stake, setStake] = useState(bonus?.bet ?? last?.bet ?? 5);
+  // At a table the page opens the rules; in the preview the machine shows them itself.
+  const openRules = useContext(RulesShortcut);
   const [rules, setRules] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
@@ -276,7 +277,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
   return (
     <section class="sl-room" data-spinning={active && !!play || undefined} aria-label="Le Shoppe De Sloppe">
       <div class="sl-tools">
-        {showRules && <button onClick={() => setRules(true)} aria-label="How to play"><CircleHelp size={19}/> Rules</button>}
+        <button onClick={openRules ?? (() => setRules(true))} aria-label="How to play"><CircleHelp size={19}/> Rules</button>
         <button onClick={() => setMusic(!music)} aria-label="Music" title={music ? 'Turn music off' : 'Turn music on'} aria-pressed={music}><Music size={18}/></button>
         <button onClick={mute} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
         {tools}

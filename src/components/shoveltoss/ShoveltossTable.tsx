@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { BETS, type Bets, LANDING_NAMES, type Landing, type ShoveltossView, betTotal, paysLabel } from '../../../shared/shoveltoss.ts';
 import { money } from '../../format.ts';
 import type { Reaction } from '../../net.ts';
+import { RulesButton } from '../RulesButton.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../Emoji.tsx';
 import { Chips, type SeatBets } from '../roulette/Layout.tsx';
 import { Pit3D } from './Pit3D.tsx';
@@ -224,12 +225,13 @@ export function ShoveltossTable({
               <Call view={view} outcome={outcome} />
             </Pit>
           )}
-          {onReact && (
-            <div class="sv-corners">
-              <ChatButton onSay={onReact} />
-              <ReactButton onReact={onReact} />
+          <div class="sv-corners">
+            {onReact && <ChatButton onSay={onReact} />}
+            <div class="corner-pair">
+              <RulesButton />
+              {onReact && <ReactButton onReact={onReact} />}
             </div>
-          )}
+          </div>
         </div>
         <div class={`sv-layout${canBet ? '' : ' closed'}`}>
           {BETS.map((b) => (

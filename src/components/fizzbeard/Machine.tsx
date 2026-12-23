@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { CircleHelp, Music, Trophy, Volume2, VolumeX } from 'lucide-preact';
 import {
   type Ball, BETS, COLS, FIT_SPINS, FREE_SPINS, MAX_SWIGS, MAX_WIN, ROWS, SYMBOLS,
@@ -6,6 +6,7 @@ import {
 } from '../../../shared/fizzbeard.ts';
 import type { JackpotView } from '../../../shared/slots.ts';
 import { money } from '../../format.ts';
+import { RulesShortcut } from '../RulesButton.tsx';
 import { useSlotMusic } from '../../settings.ts';
 import { playChip, playPayout, slotRoll, useMuted } from '../../sound.ts';
 import { chime, fizzingOver, glug, hiccup, jackpotBells, overflowing, pop, reelStop, swig, useJig } from './audio.ts';
@@ -48,16 +49,16 @@ interface Props {
   onSpinning?: (spinning: boolean) => void;
   pending?: boolean;
   tools?: preact.ComponentChildren;
-  /** The Rules button over the machine (off when the table's top bar has one). */
-  showRules?: boolean;
   /** Quick chat and reactions, either side of the line under the machine. */
   corners?: [preact.ComponentChildren, preact.ComponentChildren];
   children?: preact.ComponentChildren;
 }
 
-export function Machine({ player, jackpot, play, onSpinning, pending, tools, corners, showRules = true, children }: Props) {
+export function Machine({ player, jackpot, play, onSpinning, pending, tools, corners, children }: Props) {
   const { bank, last, bonus, serial } = player;
   const [stake, setStake] = useState(bonus?.bet ?? last?.bet ?? BETS[0]);
+  // At a table the page opens the rules; in the preview the machine shows them itself.
+  const openRules = useContext(RulesShortcut);
   const [rules, setRules] = useState(false);
   const [music, setMusic] = useSlotMusic();
   const [muted, mute] = useMuted();
@@ -446,7 +447,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
             {lastWinner && <span class="fz-jackpot-last">Last: {lastWinner.name} ({money(lastWinner.amount)})</span>}
           </div>
         )}
-        {showRules && <button onClick={() => setRules(true)} aria-label="How to play"><CircleHelp size={19} /> Rules</button>}
+        <button onClick={openRules ?? (() => setRules(true))} aria-label="How to play"><CircleHelp size={19} /> Rules</button>
         <button onClick={() => setMusic(!music)} aria-label="Music" title={music ? 'Turn music off' : 'Turn music on'} aria-pressed={music}><Music size={18} /></button>
         <button onClick={mute} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
         {tools}

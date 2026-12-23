@@ -1,7 +1,8 @@
 import { ChevronUp, X } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { BETS, type Bets, HARDWAYS, POINTS, type Point, edgeLabel, oddsStep, paysLabel } from '../../../shared/craps.ts';
 import { markMoreBetsShown, moreBetsShown } from '../../net.ts';
+import { RulesShortcut } from '../RulesButton.tsx';
 import type { SeatBets } from '../roulette/Layout.tsx';
 import { Die } from './Dice.tsx';
 
@@ -84,7 +85,6 @@ export function Felt({
   won,
   wide = false,
   corners,
-  onRules,
 }: {
   seats: SeatBets[];
   /** Your own bets, as you see them now, for what a strip or odds target can do. */
@@ -99,9 +99,8 @@ export function Felt({
   wide?: boolean;
   /** Quick chat and reactions, in the felt's two blank corners. */
   corners?: [preact.ComponentChildren, preact.ComponentChildren];
-  /** Open the rules. */
-  onRules?: () => void;
 }) {
+  const onRules = useContext(RulesShortcut);
   const felt = useRef<HTMLDivElement>(null);
   const [pressed, setPressed] = useState<{ target: string; x: number; y: number } | null>(null);
   const [propsOpen, setPropsOpen] = useState(false);
@@ -375,7 +374,7 @@ export function Felt({
               </div>
             )}
             {onRules && (
-              <button type="button" class="cp-props-tab" onClick={onRules}>
+              <button type="button" class="cp-props-tab" onClick={onRules} aria-label="How to play">
                 Rules
               </button>
             )}

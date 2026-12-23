@@ -19,6 +19,7 @@ import type { PublicCard } from '../../../shared/types.ts';
 import { money } from '../../format.ts';
 import type { Reaction } from '../../net.ts';
 import { PlayingCard } from '../Card.tsx';
+import { RulesButton } from '../RulesButton.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../Emoji.tsx';
 import { Chips, type SeatBets } from '../roulette/Layout.tsx';
 
@@ -221,12 +222,13 @@ export function BaccaratTable({
             <Hand side="banker" cards={view.hands.banker} outcome={shown} delays={delays} />
           </div>
           <Call view={{ ...view, outcome: shown }} mood={mood} />
-          {onReact && (
-            <div class="sv-corners bc-corners">
-              <ChatButton onSay={onReact} />
-              <ReactButton onReact={onReact} />
+          <div class="sv-corners bc-corners">
+            {onReact && <ChatButton onSay={onReact} />}
+            <div class="corner-pair">
+              <RulesButton />
+              {onReact && <ReactButton onReact={onReact} />}
             </div>
-          )}
+          </div>
         </div>
         <div class={`bc-layout${canBet ? '' : ' closed'}`}>
           {BETS.map((b) => (
