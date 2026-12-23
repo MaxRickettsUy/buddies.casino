@@ -500,7 +500,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
 /** The spin button: a crown cap, crimped round the edge. */
 function Crown() {
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
+    <svg viewBox="-1 -1 102 102" aria-hidden="true">
       {Array.from({ length: 21 }, (_, i) => {
         const a = (i * 2 * Math.PI) / 21;
         return <circle key={i} cx={50 + 43 * Math.cos(a)} cy={50 + 43 * Math.sin(a)} r="6.6" />;
