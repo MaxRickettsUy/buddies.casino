@@ -1008,6 +1008,10 @@ a.door:hover .art-dice .cp-die:last-child {
 .art-scene {
   position: absolute;
   inset: 0;
+}
+
+.art-scene,
+.art-slots .art-felt {
   transition: transform 0.35s var(--ease-out);
 }
 
@@ -1015,8 +1019,21 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/shoveltoss.jpg') 50% 62% / cover no-repeat;
 }
 
+/* Show the whole machine, from the title to the spin button. Desktop doors
+   set the frame's height, while phone and menu doors set its width. */
+.door .art-slots .art-felt,
+.menu-game .art-slots .art-felt {
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 761px) {
+  .door .art-slots .art-felt {
+    width: auto;
+  }
+}
+
 .art-slots .art-scene {
-  background: url('/art/slots/door.jpg') center 39% / cover no-repeat;
+  background: url('/art/slots/door.jpg') center / cover no-repeat;
 }
 
 /* Fizzbeard's Folly: a still of the machine's 3D wizard, made at /fizzbeard-art. */
@@ -1030,7 +1047,9 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/fizzbeard.jpg') 50% 30% / cover no-repeat;
 }
 
-a.door:hover .art-scene {
+a.door:hover .art-shoveltoss .art-scene,
+a.door:hover .art-fizzbeard .art-scene,
+a.door:hover .art-slots .art-felt {
   transform: scale(1.06);
 }
 
