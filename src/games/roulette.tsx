@@ -4,6 +4,7 @@ import { RouletteDock, type Placing } from '../components/roulette/RouletteDock.
 import { RouletteTable } from '../components/roulette/RouletteTable.tsx';
 import { TopbarBank } from '../components/TopbarBank.tsx';
 import { money } from '../format.ts';
+import { askForBuyback } from '../components/EntryGames.tsx';
 import type { Connection } from '../net.ts';
 import { playBetChange, playChip, useRouletteSounds } from '../sound.ts';
 
@@ -102,7 +103,7 @@ export function RoulettePlay({ table, conn }: { table: RouletteView; conn: Conne
           onBets={change}
           onUndo={undo}
           onMove={(move) => conn.send({ t: 'roulette', move })}
-          onBuyback={() => conn.send({ t: 'buyback' })}
+          onBuyback={askForBuyback}
         />
       ) : (
         <section class="dock rl-dock">

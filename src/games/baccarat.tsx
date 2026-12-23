@@ -4,6 +4,7 @@ import { BaccaratDock, type Placing } from '../components/baccarat/BaccaratDock.
 import { BaccaratTable } from '../components/baccarat/BaccaratTable.tsx';
 import { TopbarBank } from '../components/TopbarBank.tsx';
 import { money } from '../format.ts';
+import { askForBuyback } from '../components/EntryGames.tsx';
 import type { Connection } from '../net.ts';
 import { playBetChange, playChip, useBaccaratSounds } from '../sound.ts';
 
@@ -102,7 +103,7 @@ export function BaccaratPlay({ table, conn }: { table: BaccaratView; conn: Conne
           onBets={change}
           onUndo={undo}
           onMove={(move) => conn.send({ t: 'baccarat', move })}
-          onBuyback={() => conn.send({ t: 'buyback' })}
+          onBuyback={askForBuyback}
         />
       ) : (
         <section class="dock rl-dock">

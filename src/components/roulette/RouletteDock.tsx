@@ -5,7 +5,7 @@ import { money } from '../../format.ts';
 import { Chip, type Denomination } from '../Chip.tsx';
 import { Countdown } from '../Countdown.tsx';
 import { colourName } from './RouletteTable.tsx';
-import { BuybackButton } from '../Buyback.tsx';
+import { BuybackPrompt } from '../Buyback.tsx';
 
 /**
  * The roulette dock (docs/casino-plan.md, 4.3 and 4.7). While betting: the chip to place, the
@@ -49,7 +49,7 @@ export function RouletteDock({
   /** Take back the last change, or null if there's nothing to take back. */
   onUndo: (() => void) | null;
   onMove: (move: RouletteMove) => void;
-  onBuyback: () => void;
+  onBuyback: (offer: boolean) => void;
 }) {
   const total = betTotal(bets);
   const room = Math.min(me.bank, view.limits.maxSpin);
@@ -105,7 +105,7 @@ export function RouletteDock({
         {broke ? (
           <div class="dock-row">
             <p class="dock-note">Your bankroll is below {money(BUYBACK_BELOW)}.</p>
-            <BuybackButton onClick={onBuyback} />
+            <BuybackPrompt onAsk={onBuyback} />
           </div>
         ) : (
           <div class="rl-rack" role="radiogroup" aria-label="Chip to place">

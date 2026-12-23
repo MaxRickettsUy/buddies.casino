@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useState } from 'preact/hooks';
 import { BUYBACK_BELOW } from '../../shared/buyback.ts';
 import type { SlotPlayer, SlotsView } from '../../shared/slots.ts';
-import { BuybackButton } from '../components/Buyback.tsx';
+import { BuybackPrompt } from '../components/Buyback.tsx';
+import { askForBuyback } from '../components/EntryGames.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../components/Emoji.tsx';
 import { TopbarBank } from '../components/TopbarBank.tsx';
 import { Machine } from '../components/slots/Machine.tsx';
@@ -12,6 +13,15 @@ export function SlotsPlay({ table, conn, onSpinning }: { table: SlotsView; conn:
   const me = table.players.find(p => p.id === conn.playerId);
   const [watch, setWatch] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  // Kept the same between draws: the machine reports again whenever it changes.
+  const spin = useCallback(
+    (on: boolean) => {
+      setSpinning(on);
+      onSpinning?.(on);
+    },
+    [onSpinning],
+  );
   useEffect(() => setPending(false), [me?.serial, conn.error, conn.status]);
   if (!me) return <p class="dock-note">You’ve left your seat.</p>;
   const player = table.players.find(p => p.id === watch) ?? me;
@@ -23,7 +33,7 @@ export function SlotsPlay({ table, conn, onSpinning }: { table: SlotsView; conn:
   };
   return (
     <Machine key={player.id} player={player} jackpot={table.jackpot} play={player === me ? play : undefined}
-      onSpinning={player === me ? onSpinning : undefined}
+      onSpinning={player === me ? spin : undefined}
       pending={pending || conn.status !== 'open'}
       corners={[<ChatButton key="chat" onSay={react} />, <ReactButton key="react" onReact={react} />]}>
       {table.players.length > 1 && (
@@ -36,7 +46,7 @@ export function SlotsPlay({ table, conn, onSpinning }: { table: SlotsView; conn:
           ))}
         </div>
       )}
-      {player === me && me.bank < BUYBACK_BELOW && !me.bonus && <BuybackButton onClick={() => conn.send({ t: 'buyback' })} />}
+      {player === me && me.bank < BUYBACK_BELOW && !me.bonus && <BuybackPrompt onAsk={askForBuyback} hold={pending || spinning} />}
       {table.players.map(p => <Reactions key={p.id} list={conn.reactions} playerId={p.id} label={p === me ? 'You' : p.name} />)}
     </Machine>
   );

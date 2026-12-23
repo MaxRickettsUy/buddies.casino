@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { settleCardsNow } from './components/Card.tsx';
 import { BuybackModal } from './components/Buyback.tsx';
 import { GameRules } from './components/GameRules.tsx';
-import { EntryGames } from './components/EntryGames.tsx';
+import { EntryGames, noteBank } from './components/EntryGames.tsx';
 import { RulesShortcut } from './components/RulesButton.tsx';
 import { ObjectiveDoneNote } from './components/Objectives.tsx';
 import { CardGallery } from './components/CardGallery.tsx';
@@ -178,6 +178,7 @@ function App() {
     const me = conn.table?.players.find((p) => p.id === conn.playerId);
     // Blackjack uses the bankroll or table stack, Hold’em uses chips, and the other games use the bankroll.
     const chips = me ? ('bankroll' in me ? me.bankroll : 'stack' in me ? me.stack : me.bank) : null;
+    if (me && me.bank !== null) noteBank(me.bank);
     // Away from a table (or viewing Leaderboard/Profile), that page names itself.
     if (conn.table && !standalone) document.title = `Table ${conn.table.code}${chips !== null ? ` (${money(chips)})` : ''}`;
   }, [conn.table, conn.playerId, standalone]);

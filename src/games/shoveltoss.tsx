@@ -4,6 +4,7 @@ import { ShoveltossDock, type Placing } from '../components/shoveltoss/Shoveltos
 import { ShoveltossTable } from '../components/shoveltoss/ShoveltossTable.tsx';
 import { TopbarBank } from '../components/TopbarBank.tsx';
 import { money } from '../format.ts';
+import { askForBuyback } from '../components/EntryGames.tsx';
 import type { Connection } from '../net.ts';
 import { playBetChange, playChip, useShoveltossSounds } from '../sound.ts';
 
@@ -102,7 +103,7 @@ export function ShoveltossPlay({ table, conn }: { table: ShoveltossView; conn: C
           onBets={change}
           onUndo={undo}
           onMove={(move) => conn.send({ t: 'shoveltoss', move })}
-          onBuyback={() => conn.send({ t: 'buyback' })}
+          onBuyback={askForBuyback}
         />
       ) : (
         <section class="dock rl-dock">

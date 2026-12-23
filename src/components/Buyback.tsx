@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { BUYBACK_MAX, BUYBACK_NAMES, BUYBACKS_PER_DAY, type BuybackMove, type BuybackView } from '../../shared/buyback.ts';
+import { BUYBACK_NAMES, BUYBACKS_PER_DAY, type BuybackMove, type BuybackView } from '../../shared/buyback.ts';
 import { money } from '../format.ts';
 import { useBuybacksLeft } from '../net.ts';
 import { playChipRiffle } from '../sound.ts';
@@ -13,21 +13,33 @@ import { PlayingCard } from './Card.tsx';
 
 const short = (n: number) => (n >= 1000 ? `$${n / 1000}k` : `$${n}`);
 
+/** How long you see you're out of money before the pop-up asks, so the round's end isn't covered up. */
+const PROMPT_AFTER = 900;
+
 /**
- * Every game's way to a buyback once you're broke: the button, saying how many are left today
- * once you've had one, or that they're used up until tomorrow.
+ * Every game's way to a buyback once you're broke, shown where you'd bet. It has the pop-up offer
+ * one (askForBuyback in EntryGames.tsx), and leaves a plain button for one you've turned down,
+ * saying how many are left today once you've had one, or that they're used up until tomorrow.
+ * `hold` keeps the pop-up back while the reels are still turning.
  */
-export function BuybackButton({ onClick }: { onClick?: () => void }) {
+export function BuybackPrompt({ onAsk, hold = false }: { onAsk: (offer: boolean) => void; hold?: boolean }) {
   const left = useBuybacksLeft();
+  const latest = useRef(onAsk);
+  latest.current = onAsk;
+  useEffect(() => {
+    if (hold || left === 0) return;
+    const t = setTimeout(() => latest.current(true), PROMPT_AFTER);
+    return () => clearTimeout(t);
+  }, [hold, left === 0]);
   if (left === 0)
     return (
-      <button type="button" class="btn primary" disabled>
+      <button type="button" class="btn ghost" disabled>
         No buybacks left today: {BUYBACKS_PER_DAY} more tomorrow
       </button>
     );
   return (
-    <button type="button" class="btn primary" onClick={onClick}>
-      Play for a buyback and win up to {money(BUYBACK_MAX)}
+    <button type="button" class="btn ghost" onClick={() => onAsk(false)}>
+      Play for a buyback
       {left < BUYBACKS_PER_DAY && ` (${left} left today)`}
     </button>
   );

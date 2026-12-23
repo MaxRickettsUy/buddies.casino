@@ -272,7 +272,7 @@ export function BaccaratPreview() {
               : null
           }
           onMove={move}
-          onBuyback={() => setBank(1_000)}
+          onBuyback={(offer) => !offer && setBank(1_000)}
         />
       </main>
       {toast && (

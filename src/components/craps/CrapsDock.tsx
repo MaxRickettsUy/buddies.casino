@@ -5,7 +5,7 @@ import { type Bets, type CrapsMove, type CrapsPlayerView, type CrapsView, betTot
 import { money } from '../../format.ts';
 import { Chip, type Denomination } from '../Chip.tsx';
 import { Countdown } from '../Countdown.tsx';
-import { BuybackButton } from '../Buyback.tsx';
+import { BuybackPrompt } from '../Buyback.tsx';
 
 /**
  * The craps dock (docs/craps-plan.md, 5.3 and 5.7). While betting: the chip to place, the
@@ -56,7 +56,7 @@ export function CrapsDock({
   onChange: (changes: Bets) => void;
   onUndo: (() => void) | null;
   onMove: (move: CrapsMove) => void;
-  onBuyback: () => void;
+  onBuyback: (offer: boolean) => void;
 }) {
   const total = betTotal(bets);
   const now = useServerNow(skew, view.rollFrom);
@@ -118,7 +118,7 @@ export function CrapsDock({
       {broke ? (
         <div class="dock-row">
           <p class="dock-note">Your bankroll is below {money(BUYBACK_BELOW)}.</p>
-          <BuybackButton onClick={onBuyback} />
+          <BuybackPrompt onAsk={onBuyback} />
         </div>
       ) : (
         <div class="rl-rack" role="radiogroup" aria-label="Chip to place">

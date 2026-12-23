@@ -5,6 +5,7 @@ import { CrapsTable } from '../components/craps/CrapsTable.tsx';
 import { TopbarBank } from '../components/TopbarBank.tsx';
 import { apply, diff, sameBets, tapChanges } from '../components/craps/tap.ts';
 import { money } from '../format.ts';
+import { askForBuyback } from '../components/EntryGames.tsx';
 import type { Connection } from '../net.ts';
 import { useDiceOnFelt } from '../settings.ts';
 import { playBetChange, playChip, useCrapsSounds } from '../sound.ts';
@@ -135,7 +136,7 @@ export function CrapsPlay({ table, conn }: { table: CrapsView; conn: Connection 
           onChange={change}
           onUndo={undo}
           onMove={(move) => conn.send({ t: 'craps', move })}
-          onBuyback={() => conn.send({ t: 'buyback' })}
+          onBuyback={askForBuyback}
         />
       ) : (
         <section class="dock cp-dock">

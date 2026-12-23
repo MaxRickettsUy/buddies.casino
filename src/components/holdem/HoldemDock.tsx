@@ -6,7 +6,7 @@ import type { Card } from '../../../shared/types.ts';
 import { money } from '../../format.ts';
 import { Countdown } from '../Countdown.tsx';
 import { useHints } from '../Dock.tsx';
-import { BuybackButton } from '../Buyback.tsx';
+import { BuybackPrompt } from '../Buyback.tsx';
 
 /**
  * What you see on your turn, as the hints read it: your own cards and the table, nothing hidden.
@@ -140,8 +140,8 @@ export function HoldemDock({
   raise: [number, (to: number) => void];
   /** Top up or sit out and back (the preview leaves it out). */
   onSeat?: (d: 'top-up' | 'sit-out' | 'sit-in') => void;
-  /** Play a buyback mini game, once everything you have is under $10. */
-  onBuyback?: () => void;
+  /** Offer a buyback mini game in the pop-up, once everything you have is under $10, or start one. */
+  onBuyback?: (offer: boolean) => void;
   /** Leave for the poker room, to find a table you can afford. */
   onLeave?: () => void;
 }) {
@@ -179,7 +179,7 @@ export function HoldemDock({
       // straight to the table as chips.
       note = `You're out of chips, and your bankroll is below ${money(BUYBACK_BELOW)}.`;
       button = (
-        <BuybackButton onClick={onBuyback} />
+        <BuybackPrompt onAsk={onBuyback} />
       );
     } else if (onLeave && bank < view.blinds.big) {
       // Not broke enough for a buyback, but short of this table's big blind: somewhere cheaper.

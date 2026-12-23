@@ -4,6 +4,7 @@ import { HoldemDock, type PokerChoice, useRaiseTo } from '../components/holdem/H
 import { HoldemTable, boardFlipAfter } from '../components/holdem/HoldemTable.tsx';
 import { TopbarBank } from '../components/TopbarBank.tsx';
 import { money } from '../format.ts';
+import { askForBuyback } from '../components/EntryGames.tsx';
 import type { Connection } from '../net.ts';
 import { playChip, playDeal, playFlip, playPayout } from '../sound.ts';
 
@@ -77,7 +78,7 @@ export function HoldemPlay({ table, conn }: { table: HoldemView; conn: Connectio
           onAct={act}
           raise={raise}
           onSeat={(d: SeatMove) => conn.send({ t: 'holdem', do: d })}
-          onBuyback={() => conn.send({ t: 'buyback' })}
+          onBuyback={askForBuyback}
           onLeave={() => conn.leave('/poker')}
         />
       ) : (
