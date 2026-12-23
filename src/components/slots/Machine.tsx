@@ -277,19 +277,19 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
   return (
     <section class="sl-room" data-spinning={active && !!play || undefined} aria-label="Le Shoppe De Sloppe">
       <div class="sl-tools">
+        {shownPot !== undefined && (
+          <div class={'sl-jackpot' + (jackpotHit ? ' hit' : '')} title={shownLast ? `Last won by ${shownLast.name} (${money(shownLast.amount)})` : 'Shared across every Le Shoppe De Sloppe table'}>
+            <Trophy size={15} aria-hidden="true" />
+            <span class="sl-jackpot-label">Jackpot</span>
+            <strong class="sl-jackpot-amount">{money(shownPot)}</strong>
+            {shownLast && <span class="sl-jackpot-last">Last: {shownLast.name} ({money(shownLast.amount)})</span>}
+          </div>
+        )}
         <button onClick={openRules ?? (() => setRules(true))} aria-label="How to play"><CircleHelp size={19}/> Rules</button>
         <button onClick={() => setMusic(!music)} aria-label="Music" title={music ? 'Turn music off' : 'Turn music on'} aria-pressed={music}><Music size={18}/></button>
         <button onClick={mute} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
         {tools}
       </div>
-      {shownPot !== undefined && (
-        <div class={'sl-jackpot' + (jackpotHit ? ' hit' : '')} title={shownLast ? `Last won by ${shownLast.name} (${money(shownLast.amount)})` : 'Shared across every Le Shoppe De Sloppe table'}>
-          <Trophy size={15} aria-hidden="true" />
-          <span class="sl-jackpot-label">Jackpot</span>
-          <strong class="sl-jackpot-amount">{money(shownPot)}</strong>
-          {shownLast && <span class="sl-jackpot-last">Last: {shownLast.name} ({money(shownLast.amount)})</span>}
-        </div>
-      )}
       <div class="sl-fit">
         <div class={'sl-cabinet' + (royal ? ' sl-royal' : '')} style={{
           '--scene': 'url(' + backdrop + ')',

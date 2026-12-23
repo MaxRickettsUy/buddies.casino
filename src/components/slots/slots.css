@@ -37,14 +37,15 @@
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:4px 14px;
-  border-radius:999px;
+  height:34px;
+  padding:0 14px;
+  border-radius:20px;
   background:linear-gradient(180deg,#3d1709,#1f0b05);
   border:1px solid #d4a044;
   box-shadow:0 0 18px -4px rgb(255 186 38 / 0.45), inset 0 1px 0 rgb(255 236 170 / 0.3);
   color:#ffe394;
-  font-size:14px;
-  line-height:1.2;
+  line-height:1;
+  white-space:nowrap;
 }
 .sl-jackpot svg { color:#ffca42; flex:none; }
 .sl-jackpot-label {
@@ -56,7 +57,7 @@
 }
 .sl-jackpot-amount {
   font-family:var(--serif);
-  font-size:18px;
+  font-size:19px;
   font-weight:700;
   font-variant-numeric:tabular-nums;
   color:#fff4c2;
@@ -67,7 +68,6 @@
   border-left:1px solid rgb(212 160 68 / 0.35);
   font-size:12px;
   color:#d9b87c;
-  white-space:nowrap;
 }
 .sl-jackpot.hit {
   border-color:#fff2a6;
