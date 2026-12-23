@@ -1,9 +1,9 @@
 import type { PaySymbol, Tile } from '../../../shared/fizzbeard.ts';
 
 /*
- * The ten symbols, drawn in the same ink and flat shading as Fizzbeard himself (Fizzbeard.tsx).
- * Each fills a 100 × 100 box. No ids inside, so any number of them can share a page. The fizz
- * takes the colour of whatever's in the ball (--brew-*).
+ * The symbols, drawn in the same ink and flat shading as Fizzbeard himself (Fizzbeard.tsx).
+ * Each fills a 100 × 100 box. No ids inside, so any number of them can share a page. A fizz
+ * takes the colour of whatever's in its ball (--brew-*): the small balls' are smaller, and named.
  */
 
 /** Each symbol in words, more than one of it. */
@@ -142,12 +142,23 @@ const Fizz = () => (
   </>
 );
 
-const DRAWN: Record<Tile, () => preact.JSX.Element> = { lime: Lime, cherry: Cherry, orange: Orange, berry: Berry, toadstool: Toadstool, book: Book, cat: Cat, hat: Hat, wild: Wild, fizz: Fizz };
+/** A small ball's fizz: the same drop, with its ball's name on a ribbon. */
+const SmallFizz = ({ name, scale }: { name: string; scale: number }) => (
+  <>
+    <g transform={`translate(${50 - 50 * scale} ${42 - 50 * scale}) scale(${scale})`}><Fizz /></g>
+    <path d="M10 66 H90 L84 78 L90 90 H10 L16 78Z" fill="#fff3d6" {...line} stroke-width="3.5" />
+    <text x="50" y="86" text-anchor="middle" fill={INK} class="fz-ball-text">{name}</text>
+  </>
+);
+const Mini = () => <SmallFizz name="Mini" scale={0.7} />;
+const Minor = () => <SmallFizz name="Minor" scale={0.86} />;
+
+const DRAWN: Record<Tile, () => preact.JSX.Element> = { lime: Lime, cherry: Cherry, orange: Orange, berry: Berry, toadstool: Toadstool, book: Book, cat: Cat, hat: Hat, wild: Wild, mini: Mini, minor: Minor, fizz: Fizz };
 
 export function Symbol({ tile }: { tile: Tile }) {
   const Drawn = DRAWN[tile];
   return (
-    <svg class={`fz-symbol fz-is-${tile}`} viewBox="0 0 100 100" aria-hidden="true">
+    <svg class={`fz-symbol fz-of-${tile}`} viewBox="0 0 100 100" aria-hidden="true">
       <Drawn />
     </svg>
   );

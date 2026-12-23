@@ -61,7 +61,7 @@
   border-radius:14px;
   box-shadow:0 10px 38px #0009;
 }
-.fz-scene { position:absolute; inset:0; overflow:hidden; background:#2c3350; }
+.fz-scene { position:absolute; inset:0; overflow:hidden; isolation:isolate; background:#2c3350; }
 /* A little out of focus, so he stands in front of it. */
 .fz-cellar { position:absolute; inset:0; width:100%; height:100%; filter:blur(.14cqw); }
 .fz-cast { position:absolute; left:.4cqw; top:.9cqw; height:47.6cqw; aspect-ratio:620/760; overflow:visible; }
@@ -69,6 +69,16 @@
 /* Wider than he is, so his hat has room to sway. */
 .fz-cast3d { position:absolute; left:-3.4cqw; top:.2cqw; height:48.6cqw; aspect-ratio:19/20; opacity:0; transition:opacity .35s; }
 .fz-cast3d.ready { opacity:1; }
+/* The small balls' shelf. */
+.fz-shelf { position:absolute; left:.5cqw; top:9.3cqw; width:14cqw; }
+.fz-shelf-balls { position:relative; }
+.fz-shelf-balls > * { position:absolute; inset:0; width:100%; height:100%; }
+.fz-shelf-board { position:relative; height:2.5cqw; }
+.fz-shelf-board::before { content:''; position:absolute; inset:0 -.5cqw 0 -1cqw; background:linear-gradient(#a26a36, var(--oak) 25%, var(--oak-lo)); border:.25cqw solid var(--ink); border-radius:.4cqw; }
+.fz-shelf-board span { position:absolute; top:50%; transform:translate(-50%, -50%); font:700 1.35cqw/1 var(--sans); color:#ffe9b8; }
+/* What's in the small balls (SMALL_BREWS). */
+.fz-of-mini { --brew-hi:#fff; --brew-mid:#b9c8ee; --brew-lo:#6a7bb5; }
+.fz-of-minor { --brew-hi:#f0b877; --brew-mid:#8f4a22; --brew-lo:#43200f; }
 /* Happy Hour: the lamps go down and the brew lights the room. */
 .fz-scene::after {
   content:'';
@@ -130,6 +140,7 @@
 .fz-cell { position:relative; flex:none; height:33.334cqh; display:grid; place-items:center; transition:opacity .2s; }
 .fz-cell + .fz-cell { box-shadow:inset 0 1px 0 #7a4a2833; }
 .fz-symbol { display:block; width:min(84cqw, 30cqh); overflow:visible; }
+.fz-ball-text { font:800 23px var(--sans); }
 .fz-wild-text { font:italic 800 27px var(--serif); }
 .fz-cell.dim { opacity:.32; }
 .fz-cell.lit::before {
@@ -147,6 +158,14 @@
 .fz-fly { position:absolute; left:0; top:0; z-index:5; pointer-events:none; width:5cqw; aspect-ratio:1; border-radius:50%; }
 .fz-drop { background:radial-gradient(circle at 34% 30%, #fff 0 12%, var(--brew-hi) 26%, var(--brew-mid) 60%, var(--brew-lo)); border:.28cqw solid var(--ink); }
 .fz-bolt { background:radial-gradient(circle, #fff 0 18%, #ffe45c 38%, #ff9d1e88 60%, transparent 72%); }
+
+/* The mini's bubbles, over the reels until they burst. */
+.fz-bubble,.fz-pop { background:radial-gradient(circle at 32% 28%, #fff 0 9%, #ffffff66 20%, #cfe0ff38 55%, #dfeaffb0 92%); border:.25cqw solid #ffffffd0; box-shadow:0 .4cqw 1.4cqw #0006; }
+.fz-bubble { width:9cqw; }
+.fz-pops { position:absolute; left:40cqw; top:7.7cqw; width:58cqw; height:39.6cqw; z-index:5; pointer-events:none; }
+.fz-pop { position:absolute; left:calc(20% + var(--i) * 30%); top:50%; width:9cqw; aspect-ratio:1; margin:-4.5cqw; border-radius:50%; display:grid; place-items:center; }
+.fz-pop.burst { width:14cqw; margin:-7cqw; background:radial-gradient(circle, #ffe45c 0 45%, #ff9d1e 62%, transparent 70%); border-color:transparent; box-shadow:none; }
+.fz-pop b { font:800 4cqw/1 var(--sans); color:var(--ink); font-variant-numeric:tabular-nums; }
 
 /* ─── The bar ─── */
 .fz-bar {
@@ -314,6 +333,9 @@
   @keyframes fz-win { 50% { transform:scale(1.09) rotate(-3deg); } }
   .fz-cell.hexed .fz-symbol { animation:fz-hexed .45s var(--ease-out); }
   @keyframes fz-hexed { from { transform:scale(.2) rotate(-160deg); } 70% { transform:scale(1.2) rotate(8deg); } }
+  .fz-pop:not(.burst) { animation:fz-bob 1.2s calc(var(--i) * -.4s) ease-in-out infinite alternate; }
+  @keyframes fz-bob { from { transform:translateY(-.5cqw); } to { transform:translateY(.5cqw); } }
+  .fz-pop.burst { animation:fz-pop .4s var(--ease-out); }
   .fz-sign-stat b { animation:fz-bump .4s var(--ease-out); }
   @keyframes fz-bump { 40% { transform:scale(1.5); } }
   .fz-banner strong,.fz-banner span { animation:fz-pop .45s var(--ease-out) both; }
@@ -332,13 +354,23 @@
   .fz-cast { left:1cqw; top:1cqw; height:62cqw; }
   .fz-cast3d { left:-3.5cqw; top:.5cqw; height:62.5cqw; }
   .fz-scene::after { background:radial-gradient(circle at 25cqw 42cqw, transparent 22cqw, color-mix(in srgb, var(--brew-lo) 60%, #150b2c) 80cqw); }
-  .fz-sign { left:52cqw; top:6cqw; width:47cqw; height:auto; flex-direction:column; gap:2.4cqw; font-size:8.6cqw; white-space:normal; text-align:center; }
+  .fz-shelf { left:62cqw; top:34cqw; width:32cqw; z-index:1; }
+  .fz-shelf-board { height:4.6cqw; }
+  .fz-shelf-board::before { border-width:.4cqw; border-radius:.8cqw; }
+  .fz-shelf-board span { font-size:3.1cqw; }
+  .fz-sign { left:52cqw; top:4.5cqw; width:47cqw; height:auto; flex-wrap:wrap; gap:2.4cqw 3cqw; font-size:8.6cqw; white-space:normal; text-align:center; }
+  .fz-sign-name { flex:1 0 100%; }
   .fz-sign-stat { font-size:4.4cqw; }
   .fz-sign-stat b { font-size:9cqw; }
   .fz-frame { left:0; top:59.5cqw; width:100cqw; height:64.5cqw; padding:1.8cqw; border-width:.6cqw 0; border-radius:0; }
   .fz-reels { gap:.8cqw; }
   .fz-reel { border-width:.5cqw; border-radius:1.4cqw; }
   .fz-fly { width:8cqw; }
+  .fz-bubble { width:15cqw; }
+  .fz-pops { left:0; top:59.5cqw; width:100cqw; height:64.5cqw; }
+  .fz-pop { width:15cqw; margin:-7.5cqw; border-width:.4cqw; }
+  .fz-pop.burst { width:26cqw; margin:-13cqw; }
+  .fz-pop b { font-size:7.4cqw; }
   .fz-bar { height:31cqw; border-width:.6cqw; }
   .fz-value { border-width:.4cqw; border-radius:2cqw; font-size:3.3cqw; }
   .fz-value b { font-size:5cqw; }

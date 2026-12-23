@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { FLAVOURS } from '../../../shared/fizzbeard.ts';
 import type { Mood } from './Fizzbeard.tsx';
 import { type P3, groove, lathe, on, star, sweep, weave } from './sculpt.ts';
-import { GLASS_ALPHA, LIQUID_FRAGMENT, LIQUID_VERTEX } from './brew.ts';
+import { createBall } from './ball.ts';
 
 /**
  * Fizzbeard and the Brewball in three.js, sculpted here from swept and turned shapes. Loaded on
@@ -359,52 +359,9 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
   wrist.add(sparkLight);
 
   // ─── The Brewball ───
-  const ball = new THREE.Group();
+  const model = createBall({ bubbles: 46, froth: 300 });
+  const ball = model.group;
   scene.add(ball);
-  const brew = {
-    uLevel: { value: -1 }, uTilt: { value: new THREE.Vector2() }, uRipple: { value: 0.012 }, uTime: { value: 0 },
-    uHi: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLo: { value: new THREE.Color() },
-  };
-  const liquid = new THREE.Mesh(new THREE.SphereGeometry(0.945, 96, 72), new THREE.ShaderMaterial({ uniforms: brew, vertexShader: LIQUID_VERTEX, fragmentShader: LIQUID_FRAGMENT, side: THREE.DoubleSide }));
-  ball.add(liquid);
-
-  const glassOf = (side: THREE.Side) => {
-    const m = new THREE.MeshPhysicalMaterial({ color: '#000000', roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.1, transparent: true, depthWrite: false, side });
-    m.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', GLASS_ALPHA); };
-    return m;
-  };
-  // One turned profile, sphere to screw neck to rolled lip.
-  const profile: [number, number][] = [];
-  for (let a = -Math.PI / 2; a < 1.3; a += 0.045) profile.push([Math.max(0.0001, Math.cos(a)), Math.sin(a)]);
-  profile.push([0.255, 0.985], [0.245, 1.02], [0.245, 1.05], [0.268, 1.068], [0.245, 1.086], [0.245, 1.12], [0.268, 1.138], [0.245, 1.156], [0.245, 1.2], [0.262, 1.215], [0.292, 1.232], [0.3, 1.255], [0.288, 1.278], [0.262, 1.286], [0.238, 1.275], [0.225, 1.24], [0.222, 1.0]);
-  const bottle = lathe(profile, 120);
-  const back = new THREE.Mesh(bottle, glassOf(THREE.BackSide));
-  const front = new THREE.Mesh(bottle, glassOf(THREE.FrontSide));
-  back.renderOrder = 1;
-  front.renderOrder = 6;
-  ball.add(back, front);
-  // The window it's always lit by, painted on the glass
-  const shine = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.78, depthWrite: false, toneMapped: false });
-  const softShine = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false });
-  const onGlass = (points: [number, number][], radii: number[], m: THREE.Material) => {
-    const path = points.map(([lon, lat]): P3 => [1.004 * Math.sin(lon) * Math.cos(lat), 1.004 * Math.sin(lat), 1.004 * Math.cos(lon) * Math.cos(lat)]);
-    const s = new THREE.Mesh(sweep(path, radii, { along: 40, around: 16, squash: 0.03 }), m);
-    s.renderOrder = 7;
-    ball.add(s);
-  };
-  onGlass([[-1.0, -0.12], [-1.0, 0.1], [-0.93, 0.32], [-0.8, 0.5]], [0.026, 0.056, 0.06, 0.022], shine);
-  onGlass([[-0.97, -0.34], [-0.98, -0.27]], [0.03, 0.03], shine);
-  onGlass([[0.42, -0.86], [0.78, -0.7], [1.04, -0.42], [1.14, -0.12]], [0.012, 0.04, 0.04, 0.01], softShine);
-
-  // Bubbles, just inside the glass where they catch the light
-  const BUBBLES = 46;
-  const bubbleGlass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.08, transparent: true, opacity: 0.5, envMapIntensity: 2.4, clearcoat: 1, depthWrite: false });
-  const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), bubbleGlass, BUBBLES);
-  bubbles.renderOrder = 4;
-  bubbles.frustumCulled = false;
-  ball.add(bubbles);
-  const seeds = Array.from({ length: BUBBLES }, (_, i) => ({ lon: ((i * 0.618) % 1) * 2.6 - 1.3, size: 0.012 + ((i * 0.37) % 1) ** 2 * 0.034, speed: 0.1 + ((i * 0.73) % 1) * 0.16, phase: (i * 0.291) % 1 }));
-
   // The straw: clear, with a loop in it for no good reason, so you can see him drink
   const strawPath: P3[] = [[-0.14, -0.72, 0.0], [-0.08, 0.1, 0.02], [-0.02, 0.9, 0.03], [0.05, 1.32, 0.08], [0.05, 1.56, 0.14]];
   for (let i = 0; i <= 9; i++) {
@@ -458,115 +415,56 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
   add(cap, new THREE.CylinderGeometry(0.19, 0.19, 0.01, 48).translate(0, 0.088, 0), gold);
   add(cap, star(0.11, 0.015).rotateX(-Math.PI / 2).translate(0, 0.1, 0), gold);
 
-  // ─── Running over: froth heaped on the neck and creeping down the glass ───
-  const FROTH = 300;
-  const froth = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 13, 9), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.3, clearcoat: 0.6, sheen: 0.5 }), FROTH);
-  froth.castShadow = froth.receiveShadow = true;
-  froth.frustumCulled = false;
-  froth.visible = false;
-  ball.add(froth);
-  const blobs = Array.from({ length: FROTH }, (_, i) => {
-    const h = i / FROTH;
-    const a = i * 2.39996;
-    const r = 0.04 + dice(i, 1) ** 2 * 0.075;
-    const aside = (dice(i, 2) - 0.5) * 0.2;
-    // The first fifth heaps up in the mouth; the rest runs down in five streams.
-    if (h < 0.2) return { at: V([Math.cos(a) * 0.24 * Math.sqrt(h * 5), 1.3 + (0.2 - h) * 1.1, Math.sin(a) * 0.24 * Math.sqrt(h * 5)]), r: r * 1.25, delay: h };
-    const stream = i % 5;
-    const down = (h - 0.2) / 0.8;
-    const lon = [-1.0, -0.35, 0.25, 0.85, 2.6][stream] + Math.sin(down * 5 + stream) * 0.08 + aside;
-    if (down < 0.22) return { at: V([Math.sin(lon) * 0.3, 1.26 - down * 1.1, Math.cos(lon) * 0.3]), r, delay: 0.2 + down * 0.4 };
-    const lat = 1.24 - (down - 0.22) * [1.5, 1.15, 1.7, 1.05, 1][stream];
-    return { at: V([Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)]).multiplyScalar(1.02), r: r * (1 - down * 0.35), delay: 0.2 + down * 0.8 };
-  });
-
   // Whatever never moves within its group is drawn in one go.
   for (const g of [body, head, hat, bell, nose, beard, grip, arm, wrist, cap, tag, ...brows.map((b) => b.g), ...cuffs]) fuse(g);
 
   // ─── Moving it ───
   let state: CastState = { fill: 0.12, flavour: 0, mood: 'idle', tipsy: 0, spilling: false, splash: 0 };
   let first = true;
-  let level = 0.12;
   let tipsy = 0;
   let lids = 0.4;
   let openness = 0;
   let sipping = 0;
-  let spill = 0;
   let moodAt = -10;
-  const tilt = new THREE.Vector2();
-  const tiltSpeed = new THREE.Vector2();
-  let ripple = 0;
   const gaze = new THREE.Vector2();
   const gazeTo = new THREE.Vector2();
   let gazeAt = 0;
   let blinkAt = 2;
-  const colours = { hi: new THREE.Color(), mid: new THREE.Color(), lo: new THREE.Color() };
-  const target = new THREE.Color();
-  const matrix = new THREE.Matrix4();
   const spot = new THREE.Vector3();
-  const size = new THREE.Vector3();
-  const noTurn = new THREE.Quaternion();
   let time = 0;
 
   function pose(dt: number) {
     time += dt;
     const settle = first ? 1 : 1 - Math.exp(-dt * 5);
     const quick = first ? 1 : 1 - Math.exp(-dt * 14);
+    const jump = first;
     first = false;
     const since = time - moodAt;
     const { mood } = state;
 
-    level += (state.fill - level) * settle;
     tipsy += (state.tipsy - tipsy) * settle;
-    const f = FLAVOURS[state.flavour % FLAVOURS.length];
-    colours.hi.lerp(target.set(f.hi), settle);
-    colours.mid.lerp(target.set(f.mid), settle);
-    colours.lo.lerp(target.set(f.lo), settle);
-    brew.uHi.value.copy(colours.hi);
-    brew.uMid.value.copy(colours.mid);
-    brew.uLo.value.copy(colours.lo);
+    const sway = Math.sin(time * (1.15 + tipsy * 0.5));
+    model.update({ dt, time, jump, fill: state.fill, brew: FLAVOURS[state.flavour % FLAVOURS.length], push: sway * (0.5 + tipsy * 2.4), rattling: mood === 'alarm', spilling: state.spilling });
+    const { level, colours, tilt } = model;
     sipBrew.color.copy(colours.mid);
     sipBrew.emissive.copy(colours.mid);
     glow.color.copy(colours.mid);
     glow.intensity = 0.5 + level * 1.9 + tipsy * 0.8;
 
-    // The brew: a spring that's knocked by each drop and by his swaying.
-    const sway = Math.sin(time * (1.15 + tipsy * 0.5));
-    tiltSpeed.x += (-tilt.x * 55 - tiltSpeed.x * 2.4 + sway * (0.5 + tipsy * 2.4)) * dt;
-    tiltSpeed.y += (-tilt.y * 48 - tiltSpeed.y * 2.4) * dt;
-    if (mood === 'alarm') tiltSpeed.x += (Math.random() - 0.5) * 60 * dt;
-    tilt.addScaledVector(tiltSpeed, dt);
-    tilt.clampLength(0, 0.32);
-    ripple *= Math.exp(-dt * 2.2);
-    brew.uTilt.value.copy(tilt);
-    brew.uRipple.value = 0.01 + ripple;
-    brew.uTime.value = time;
-    const surface = -0.93 + level * 1.82;
-    brew.uLevel.value = surface;
-    seeds.forEach((b, i) => {
-      const rise = (time * b.speed + b.phase) % 1;
-      const y = -0.88 + rise * (surface + 0.86);
-      const ring = Math.sqrt(Math.max(0, 0.956 ** 2 - y * y));
-      const lon = b.lon + Math.sin(time * 1.6 + i) * 0.035;
-      const s = b.size * Math.min(1, rise * 7, (1 - rise) * 9) * (surface > -0.8 ? 1 : 0);
-      bubbles.setMatrixAt(i, matrix.compose(spot.set(Math.sin(lon) * ring, y, Math.cos(lon) * ring), noTurn, size.setScalar(Math.max(0.0001, s))));
-    });
-    bubbles.instanceMatrix.needsUpdate = true;
-    const rattle = mood === 'alarm' ? Math.sin(time * 62) * 0.012 : 0;
-    ball.rotation.z = rattle;
+    const rattle = ball.rotation.z;
     tag.rotation.set(0.03 * Math.sin(time * 1.3), 0, 0.035 * sway + rattle * 6 + tilt.x * 0.25);
 
     // Him
     const hic = mood === 'hiccup' ? since : -1;
-    const jump = kick(hic, 0.42);
+    const leap = kick(hic, 0.42);
     const cheer = mood === 'cheer' ? clamp01(since * 4) : 0;
     const gulp = mood === 'swig' ? Math.sin(since * 17) : 0;
     wizard.rotation.z = -sway * (0.011 + tipsy * 0.036) - cheer * Math.sin(time * 11) * 0.03;
     wizard.position.y = -1.5 + cheer * Math.abs(Math.sin(time * 11)) * 0.07;
     body.scale.y = 1 + Math.sin(time * 1.9) * 0.004;
-    head.position.y = 1.5 + jump * 0.09 + gulp * 0.008 + Math.sin(time * 1.9) * 0.006;
-    head.rotation.set(0.06 - jump * 0.16 - cheer * 0.12 + gulp * 0.02, -0.2 + gaze.x * 0.12, 0.05 - Math.sin(time * 1.15 - 0.7) * (0.018 + tipsy * 0.07));
-    beard.position.y = jump * 0.05;
+    head.position.y = 1.5 + leap * 0.09 + gulp * 0.008 + Math.sin(time * 1.9) * 0.006;
+    head.rotation.set(0.06 - leap * 0.16 - cheer * 0.12 + gulp * 0.02, -0.2 + gaze.x * 0.12, 0.05 - Math.sin(time * 1.15 - 0.7) * (0.018 + tipsy * 0.07));
+    beard.position.y = leap * 0.05;
     beard.rotation.z = -sway * 0.006;
     const hop = kick(hic - 0.05, 0.6);
     hat.position.y = HAT + hop * 0.24 + cheer * Math.abs(Math.sin(time * 11 - 0.6)) * 0.035;
@@ -595,10 +493,10 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
       upper.rotation.z = side * -0.12;
     }
     for (const { side, g } of brows) {
-      g.position.y = BROW + (wide ? 0.07 : 0) + jump * 0.04 + (side > 0 ? 0.018 : 0) + cheer * 0.03;
+      g.position.y = BROW + (wide ? 0.07 : 0) + leap * 0.04 + (side > 0 ? 0.018 : 0) + cheer * 0.03;
       g.rotation.z = side * (wide ? -0.2 : -0.1 + (side > 0 ? 0.16 : 0));
     }
-    openness += ((mood === 'alarm' || mood === 'cheer' ? 1 : jump) - openness) * quick;
+    openness += ((mood === 'alarm' || mood === 'cheer' ? 1 : leap) - openness) * quick;
     mouth.scale.set(0.085 + openness * 0.02, 0.03 + openness * 0.075, 0.06);
     mouth.position.y = -0.29 - openness * 0.05;
     lip.position.y = -openness * 0.1;
@@ -617,18 +515,6 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
     sipping += ((mood === 'swig' ? 1 : 0) - sipping) * (mood === 'swig' ? quick : settle);
     sip.geometry.setDrawRange(0, Math.floor(clamp01(sipping * 1.04) * SIP.along) * SIP.around * 6);
 
-    spill = state.spilling ? Math.min(1.6, spill + dt * 1.25) : 0;
-    froth.visible = spill > 0;
-    if (froth.visible) {
-      blobs.forEach((b, i) => {
-        const grown = clamp01((spill - b.delay) * 4.5);
-        const s = b.r * grown * (1 + 0.1 * Math.sin(time * 13 + i * 2));
-        froth.setMatrixAt(i, matrix.compose(spot.copy(b.at), noTurn, size.setScalar(Math.max(0.0001, s))));
-        froth.setColorAt(i, target.copy(colours.hi).lerp(WHITE, i % 4 ? 0.72 : 0.1));
-      });
-      froth.instanceMatrix.needsUpdate = true;
-      froth.instanceColor!.needsUpdate = true;
-    }
   }
 
   let frame = 0;
@@ -636,11 +522,11 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
   let gone = false;
   const draw = () => { if (!gone) renderer.render(scene, camera); };
   /** Everything where it's heading, for a still. */
-  const rest = () => { first = true; time = 1.7; moodAt = time - 0.2; blinkAt = 9; spill = state.spilling ? 1.6 : 0; pose(0); draw(); };
+  const rest = () => { first = true; time = 1.7; moodAt = time - 0.2; blinkAt = 9; pose(0); draw(); };
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
     // Half the frames are plenty while he's only swaying.
-    const calm = state.mood === 'idle' && !state.spilling && ripple < 0.004 && Math.abs(state.fill - level) < 0.004;
+    const calm = state.mood === 'idle' && !state.spilling && model.calm(state.fill);
     if (calm && now - last < 30) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -655,9 +541,7 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
       state = next;
       if (next.mood !== was.mood || (next.mood === 'swig' && next.splash !== was.splash)) moodAt = time;
       if (next.splash !== was.splash) {
-        tiltSpeed.x += 0.9;
-        tiltSpeed.y -= 0.6;
-        ripple = 0.035;
+        model.knock();
       }
       if (next.flavour !== was.flavour || first) label.write(FLAVOURS[next.flavour % FLAVOURS.length].name, () => options.still && draw());
       if (options.still) rest();
@@ -694,14 +578,6 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
     },
   };
 }
-
-/** A number from 0 to 1 that's always the same for `i`. */
-function dice(i: number, salt: number) {
-  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-const WHITE = new THREE.Color('#ffffff');
 
 /** Joins the shapes directly in a group that are made of the same stuff. */
 function fuse(group: THREE.Object3D) {

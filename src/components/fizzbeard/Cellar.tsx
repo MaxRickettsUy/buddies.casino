@@ -10,7 +10,8 @@ const Bottle = ({ x, h, c, w = 34 }: { x: number; h: number; c: string; w?: numb
   </g>
 );
 
-export function Cellar() {
+/** `bottles` leaves out the shelf of empties, where the small balls stand (Shelf.tsx). */
+export function Cellar({ bottles = true }: { bottles?: boolean }) {
   return (
     <svg class="fz-cellar" viewBox="0 0 1600 900" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
       <rect width="1600" height="900" fill="#2c3350" />
@@ -22,9 +23,13 @@ export function Cellar() {
       <circle cx="307" cy="143" r="22" fill="#16264f" />
       <path d="M336 92 V330 M256 220 H416" stroke={INK} stroke-width="6" />
       {/* Shelf of empties */}
-      <Bottle x={18} h={92} c="#4f8f77" /><Bottle x={58} h={66} c="#b0673b" w={40} /><Bottle x={106} h={104} c="#8a5fa8" w={30} /><Bottle x={144} h={74} c="#c39a3e" w={38} /><Bottle x={190} h={56} c="#5d86b8" w={36} />
-      <rect x="0" y="296" width="238" height="18" rx="4" fill="#7a4a28" stroke={INK} stroke-width="4" />
-      <path d="M36 314 V344 M196 314 V344" stroke={INK} stroke-width="9" stroke-linecap="round" />
+      {bottles && (
+        <>
+          <Bottle x={18} h={92} c="#4f8f77" /><Bottle x={58} h={66} c="#b0673b" w={40} /><Bottle x={106} h={104} c="#8a5fa8" w={30} /><Bottle x={144} h={74} c="#c39a3e" w={38} /><Bottle x={190} h={56} c="#5d86b8" w={36} />
+          <rect x="0" y="296" width="238" height="18" rx="4" fill="#7a4a28" stroke={INK} stroke-width="4" />
+          <path d="M36 314 V344 M196 314 V344" stroke={INK} stroke-width="9" stroke-linecap="round" />
+        </>
+      )}
       {/* Barrel */}
       <path d="M-70 900 C-96 780 -96 690 -70 590 H92 C120 690 120 780 92 900Z" fill="#8a5a30" stroke={INK} stroke-width="5" />
       <path d="M-20 590 C-34 690 -34 790 -20 900 M42 590 C56 690 56 790 42 900" fill="none" stroke="#5d3819" stroke-width="5" />

@@ -1,7 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { X } from 'lucide-preact';
 import {
-  EXTRA_SPINS, FREE_SPINS, HAPPY_HICCUP_ODDS, HICCUP_ODDS, MAX_SWIGS, MAX_WIN, OVERFLOW_ODDS, PAYS, SWIGS_PER_ROUND, SYMBOLS,
+  BUBBLES, BUBBLE_PRIZES, EXTRA_SPINS, FIT_SPINS, FIT_WILDS, FREE_SPINS, HAPPY_HICCUP_ODDS, HICCUP_ODDS, MAX_SWIGS, MAX_WIN, OVERFLOW_ODDS, PAYS, SWIGS_PER_ROUND, SYMBOLS,
 } from '../../../shared/fizzbeard.ts';
 import { NAMES, Symbol } from './Symbols.tsx';
 
@@ -42,17 +42,33 @@ export function FizzbeardRules({ onClose }: { onClose: () => void }) {
             <p>About one spin in {HICCUP_ODDS}, Fizzbeard hiccups and his wand turns 2 to 4 symbols wild. In Happy Hour it’s about one in {HAPPY_HICCUP_ODDS}.</p>
           </section>
           <section>
-            <h3>The Brewball</h3>
-            <p>Every fizz that lands goes in the ball. When it runs over, Happy Hour starts.</p>
-            <p><strong>How full it looks is only for show.</strong> Each fizz has the same 1 in {OVERFLOW_ODDS} chance of making it run over, whether the ball looks empty or nearly full, so it’s never “due”. Happy Hour comes about once in 150 spins.</p>
+            <h3>The three balls</h3>
+            <p>Every fizz that lands goes in its own ball. When a ball runs over, its game starts.</p>
+            <table class="fz-pays">
+              <thead><tr><th scope="col">Ball</th><th scope="col">Runs over</th><th scope="col">Pays on average</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><Symbol tile="mini" /> Mini</th><td>1 spin in 79</td><td>4×</td></tr>
+                <tr><th scope="row"><Symbol tile="minor" /> Minor</th><td>1 in 150</td><td>13×</td></tr>
+                <tr><th scope="row"><Symbol tile="fizz" /> Fizzbeard’s</th><td>1 in 234</td><td>59×</td></tr>
+              </tbody>
+            </table>
+            <p><strong>How full they look is only for show.</strong> Each fizz has the same chance of making its ball run over, whether the ball looks empty or nearly full, so it’s never “due”: 1 in {OVERFLOW_ODDS.mini} for the mini, 1 in {OVERFLOW_ODDS.minor} for the minor and 1 in {OVERFLOW_ODDS.fizz} for the big one.</p>
           </section>
           <section>
-            <h3>Happy Hour</h3>
-            <p>{FREE_SPINS} free spins at your bet. Every fizz is a swig, and each swig adds 1× to all wins for the rest of the hour, up to {MAX_SWIGS + 1}×. Every {SWIGS_PER_ROUND}th swig buys {EXTRA_SPINS} more spins. Leave whenever you like: your ball and any free spins are kept.</p>
+            <h3>The mini: bubbles</h3>
+            <p>{BUBBLES} bubbles float out and burst. Each pays {BUBBLE_PRIZES.map(([p]) => `${p}×`).join(', ').replace(/, ([^,]*)$/, ' or $1')} your bet, and most pay {BUBBLE_PRIZES[0][0]}×.</p>
+          </section>
+          <section>
+            <h3>The minor: a hiccup fit</h3>
+            <p>{FIT_SPINS} free spins, and he hiccups on every one, turning {FIT_WILDS} symbols wild. Fizz counts as swigs, just as in Happy Hour.</p>
+          </section>
+          <section>
+            <h3>The big one: Happy Hour</h3>
+            <p>{FREE_SPINS} free spins at your bet. Every fizz, whatever its size, is a swig, and each swig adds 1× to all wins for the rest of the hour, up to {MAX_SWIGS + 1}×. Every {SWIGS_PER_ROUND}th swig buys {EXTRA_SPINS} more spins. If the minor runs over on the same spin, its {FIT_SPINS} spins are added to the hour. Leave whenever you like: your balls and any free spins are kept.</p>
           </section>
           <section>
             <h3>The odds</h3>
-            <p>A round pays at most {MAX_WIN.toLocaleString()}× your bet, Happy Hour included. Over the long run the machine returns about 94% of what’s bet: about 54.5% from paid spins and 39.5% from Happy Hour.</p>
+            <p>A round pays at most {MAX_WIN.toLocaleString()}× your bet, free spins included. Over the long run the machine returns about 94% of what’s bet: about 54.5% from the reels on paid spins, 5.5% from the mini, 9% from the minor and 25% from Happy Hour.</p>
           </section>
         </div>
       </div>

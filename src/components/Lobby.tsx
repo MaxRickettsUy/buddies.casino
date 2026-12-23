@@ -157,9 +157,9 @@ function FizzbeardHow() {
       <ol>
         <li>Choose a bet from $5 to $50. Land a symbol on three or more reels in a row from the left, anywhere on them, to win.</li>
         <li>Now and then Fizzbeard hiccups, and his wand turns 2 to 4 symbols wild.</li>
-        <li>Every fizz goes in his ball. When it runs over, you get 8 free spins, and each fizz in them raises your multiplier.</li>
+        <li>Every fizz goes in one of three balls, and each runs over into its own game: the mini pops bubbles with prizes in them, the minor gives you 3 free spins with a hiccup on each, and the big one gives you 8 free spins where every fizz raises your multiplier.</li>
       </ol>
-      <p class="room-how-note">How full the ball looks is for show: every fizz has the same 1 in 100 chance of making it run over. Up to six friends can play side by side.</p>
+      <p class="room-how-note">How full a ball looks is for show: every fizz has the same chance of making its ball run over, however much is in there. Up to six friends can play side by side.</p>
     </section>
   );
 }

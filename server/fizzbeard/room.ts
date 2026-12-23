@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { BETS, FLAVOURS, type FizzSpin, type FizzbeardView } from '../../shared/fizzbeard.ts';
+import { BETS, FLAVOURS, type FizzSpin, type Fizzes, type FizzbeardView, emptied } from '../../shared/fizzbeard.ts';
 import { noteObjectives } from '../objectives.ts';
 import { GameError, Table, type Seat } from '../table.ts';
 import type { Wallets } from '../wallets.ts';
@@ -20,9 +20,12 @@ export interface FizzbeardSnapshot {
 
 const seats = 6;
 
+/** What's in a wallet's balls. Saves from before the small ones have only the big one's. */
+const fizzIn = (ball?: Partial<Fizzes>): Fizzes => ({ mini: ball?.mini ?? 0, minor: ball?.minor ?? 0, fizz: ball?.fizz ?? 0 });
+
 /**
  * Six machines side by side, each spun on its own. A spin settles whole before anything moves on
- * screen. The ball and any Happy Hour are the wallet's, so both follow you to another table.
+ * screen. The balls and any free spins are the wallet's, so both follow you to another table.
  */
 export class FizzbeardRoom extends Table<Machine, never> {
   readonly game = 'fizzbeard';
@@ -44,25 +47,26 @@ export class FizzbeardRoom extends Table<Machine, never> {
     const p = this.seated(token);
     const w = p.wallet;
     const stats = w.games?.fizzbeard ?? { spins: 0, freeSpins: 0, bonuses: 0, won: 0, biggestWin: 0, net: 0 };
-    const ball = w.brewball ?? { fizz: 0 };
+    const ball = w.brewball;
     // A stale tap or a retry is refused. A free spin that arrives late must never cost a bet.
-    if (serial !== stats.spins + stats.freeSpins || free !== !!ball.bonus)
+    if (serial !== stats.spins + stats.freeSpins || free !== !!ball?.bonus)
       throw new GameError('That spin is already settled. Refresh to see the latest result.');
-    if (!BETS.includes(bet) || (ball.bonus && ball.bonus.bet !== bet)) throw new GameError('Choose a valid slot bet.');
+    if (!BETS.includes(bet) || (ball?.bonus && ball.bonus.bet !== bet)) throw new GameError('Choose a valid slot bet.');
     const cost = free ? 0 : bet;
     if (w.bankroll < cost) throw new GameError('You don’t have enough for that bet.');
 
-    const result = spin(bet, ball.bonus ?? null, ball.fizz, this.roll);
+    const result = spin(bet, ball?.bonus ?? null, fizzIn(ball), this.roll);
     p.last = result;
     p.lastSerial = serial + 1;
-    w.brewball = { fizz: result.overflow || free ? 0 : result.fizz, ...(result.bonus && { bonus: result.bonus }) };
+    w.brewball = { ...emptied(result), ...(result.bonus && { bonus: result.bonus }) };
     w.bankroll += result.paid - cost;
     w.games ??= {};
     w.games.fizzbeard = stats;
     stats.net += result.paid - cost;
     if (free) stats.freeSpins++;
     else stats.spins++;
-    if (result.overflow) stats.bonuses++;
+    // Happy Hours only: they count the flavours too (view).
+    if (result.over.includes('fizz')) stats.bonuses++;
     const over = !result.bonus;
     if (over) {
       if (result.total > bet) stats.won++;
@@ -71,7 +75,7 @@ export class FizzbeardRoom extends Table<Machine, never> {
     // The daily objectives say "at slots", and this is one.
     noteObjectives(w, [
       ...(!free ? (['slots.spin'] as const) : []),
-      ...(result.overflow ? (['slots.bonus'] as const) : []),
+      ...(!free && result.bonus ? (['slots.bonus'] as const) : []),
       ...(over && result.total > bet ? (['slots.ahead'] as const) : []),
     ]);
     w.lastSeen = Date.now();
@@ -92,9 +96,9 @@ export class FizzbeardRoom extends Table<Machine, never> {
         return {
           id: p.id, name: p.name, emoji: p.wallet.emoji ?? null, seat: p.seat!, npc: false,
           connected: p.sockets > 0, bank: p.wallet.bankroll, last: serial === p.lastSerial ? p.last : null,
-          serial, bonus, fizz: p.wallet.brewball?.fizz ?? 0,
+          serial, bonus, fizz: fizzIn(p.wallet.brewball),
           // A Happy Hour drinks the flavour that ran over; the next is poured after it.
-          flavour: ((stats?.bonuses ?? 0) - (bonus ? 1 : 0)) % FLAVOURS.length,
+          flavour: ((stats?.bonuses ?? 0) - (bonus && !bonus.fit ? 1 : 0)) % FLAVOURS.length,
         };
       }),
     };
