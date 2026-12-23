@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { BUYBACK_BELOW } from '../shared/buyback.ts';
+import { buybackProblem } from './buyback.ts';
 import type { GameKind, TableListing, TableView } from '../shared/types.ts';
 import { isIcon } from '../shared/emoji.ts';
 import { type LookId, isLookId } from '../shared/looks.ts';
 import { type ThemeCode, isThemeCode, lookOf } from './secrets.ts';
 import { PEAK, busyness, npcTarget, validTimeZone } from './npc.ts';
-import { type Wallet, type Wallets, creditBuyback, holdings, profitOf } from './wallets.ts';
+import { type Wallet, type Wallets, creditBuyback, profitOf } from './wallets.ts';
 
 /**
  * What every table in the casino shares, whatever game it plays (docs/casino-plan.md, 1.1):
@@ -399,12 +400,8 @@ export abstract class Table<P extends Seat, N extends HouseNpc = HouseNpc> {
   buybackFloor(token: string) {
     const p = this.seated(token);
     if (p.inRound) throw new GameError('Wait for this round to finish.');
-    // Owning any Vault item means selling one back to raise money rather than taking a buyback.
-    if (p.wallet.vault?.length)
-      throw new GameError('Sell a Vault item from your profile to raise money instead of taking a buyback.');
-    // Chips sitting on poker tables count, so they can't be parked there to claim a buyback.
-    if (holdings(p.wallet) >= BUYBACK_BELOW)
-      throw new GameError(`You can play for a buyback once your bankroll drops below $${BUYBACK_BELOW}.`);
+    const problem = buybackProblem(p.wallet);
+    if (problem) throw new GameError(problem);
     return BUYBACK_BELOW;
   }
 

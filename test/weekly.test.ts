@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { creditWeekly, weeklyAvailable } from '../server/weekly.ts';
-import { buybacksLeft, noteBuyback } from '../server/buyback.ts';
+import { buybackProblem, buybacksLeft, needsBuyback, noteBuyback } from '../server/buyback.ts';
 import { Wallets, profitOf } from '../server/wallets.ts';
 import { STARTING_BANKROLL, moneyIn } from '../shared/types.ts';
 
@@ -85,6 +85,47 @@ describe('buybacks a day', () => {
     noteBuyback(w, at('2026-12-10T23:00:00Z'));
     assert.deepEqual(buybacksLeft(w, at('2026-12-10T23:30:00Z')), { left: 2, day: '2026-12-10' });
     assert.equal(buybacksLeft(w, at('2026-12-11T00:30:00Z')).left, 3);
+  });
+});
+
+describe('the buyback offered as you come in', () => {
+  const broke = (bankroll = 9) => {
+    const w = new Wallets(() => false, 1000).get('tok-buyback-player-1');
+    w.bankroll = bankroll;
+    return w;
+  };
+
+  test('only under $10, chips on tables included', () => {
+    assert.equal(needsBuyback(broke()), true);
+    assert.equal(needsBuyback(broke(0)), true);
+    assert.equal(needsBuyback(broke(10)), false);
+    const parked = { ...broke(), onTables: 200 };
+    assert.equal(needsBuyback(parked), false);
+    assert.match(buybackProblem(parked)!, /drops below \$10/);
+  });
+
+  test('not to someone holding a Vault item, who can sell it instead', () => {
+    const w = broke(0);
+    w.vault = [{ id: 'trough-chain', edition: 1, pricePaid: 15_000, boughtAt: 0 }] as typeof w.vault;
+    assert.equal(needsBuyback(w), false);
+    assert.match(buybackProblem(w)!, /Sell a Vault item/);
+  });
+
+  test('not with free spins still to play at either slot, though they can still ask for one', () => {
+    const shoppe = { ...broke(), slotBonus: { left: 3 } } as ReturnType<typeof broke>;
+    const folly = { ...broke(), brewball: { fizz: 0, bonus: { left: 3, bet: 5, swigs: 0, total: 0 } } } as ReturnType<typeof broke>;
+    for (const w of [shoppe, folly]) {
+      assert.equal(needsBuyback(w), false);
+      assert.equal(buybackProblem(w), null);
+    }
+  });
+
+  test('not once the day’s three are used, until tomorrow', () => {
+    const w = broke();
+    const noon = at('2026-12-10T12:00:00Z');
+    for (let i = 0; i < 3; i++) noteBuyback(w, noon + i);
+    assert.equal(needsBuyback(w, noon + 10), false);
+    assert.equal(needsBuyback(w, noon + DAY), true);
   });
 });
 

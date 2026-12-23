@@ -5,7 +5,7 @@ import { ChatShortcut } from './Emoji.tsx';
 import type { Profile } from '../../shared/types.ts';
 import { money } from '../format.ts';
 import { lastTable, playerToken } from '../net.ts';
-import { BANKROLL_CHANGED } from './Weekly.tsx';
+import { BANKROLL_CHANGED } from './EntryGames.tsx';
 import { navClick, useNavigate } from '../nav.ts';
 
 /** Your bankroll, for the pages away from a table: null until it's known, or if you've never sat down. */

@@ -6,7 +6,7 @@ import { money } from '../../format.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
 import { playVaultBuy } from '../../sound.ts';
-import { BANKROLL_CHANGED } from '../Weekly.tsx';
+import { BANKROLL_CHANGED } from '../EntryGames.tsx';
 
 const padEdition = (edition: number) => `No. ${String(edition).padStart(2, '0')}`;
 

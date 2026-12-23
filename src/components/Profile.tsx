@@ -11,7 +11,7 @@ import { LobbyLinks } from './Lobby.tsx';
 import { RecordStats } from './Stats.tsx';
 import { BackToTable, PageBar } from './PageBar.tsx';
 import { LoginForm, NO_RESET } from './SignUp.tsx';
-import { BANKROLL_CHANGED } from './Weekly.tsx';
+import { BANKROLL_CHANGED } from './EntryGames.tsx';
 import { VaultShowcase } from './vault/VaultShowcase.tsx';
 
 /** A card back on its own, framed like the cards at the table. */

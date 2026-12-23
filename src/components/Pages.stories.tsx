@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite';
 import type { BuybackView } from '../../shared/buyback.ts';
-import { Weekly } from './Weekly.tsx';
+import { EntryGames } from './EntryGames.tsx';
 import { LeaderboardPage } from './LeaderboardPage.tsx';
 import { BackTile, PlayerPage, ProfilePage, ProfileTab, UnlockPopup } from './Profile.tsx';
 import { sampleLeaderboard, sampleProfile } from './samples.ts';
@@ -46,7 +46,24 @@ export const WeeklyOffer: StoryObj = {
     },
     storage: { 'holecard.welcomed.1': '1' },
   },
-  render: () => <Weekly />,
+  render: () => <EntryGames />,
+};
+
+/**
+ * The buyback's offer: coming in with under $10, and no weekly game to play first. As on the site,
+ * **Not now** hides it until the page is opened anew: reload the preview to see it again.
+ */
+export const BuybackOffer: StoryObj = {
+  parameters: {
+    api: {
+      '/api/weekly': { available: false },
+      '/api/buyback': { available: true, left: 2 },
+      '/api/buyback/start': { game: 'wheel', segments: [1000, 25, 50, 100, 25, 50, 250, 25, 50, 100, 25, 50], result: 6, payout: 250, done: true } satisfies BuybackView,
+      '/api/buyback/collect': { amount: 250 },
+    },
+    storage: { 'holecard.welcomed.1': '1' },
+  },
+  render: () => <EntryGames />,
 };
 
 /** /profile: who you are, your record at each game, and the card backs you've found. */

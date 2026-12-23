@@ -14,6 +14,8 @@ When your whole bankroll drops below $10, the lowest minimum of any table, you p
 
 You get three buybacks a calendar day, in your own time zone (`BUYBACKS_PER_DAY`). One counts as it starts, so walking away from it doesn't give it back. Once you've had one, the button says how many are left today; after the third it says there are none until tomorrow, and the server refuses another. Until then, the weekly game or a secret table you haven't found is the way back. Owning any collectible from [the Vault](vault.md) also blocks buybacks until you sell it back from your profile. Being short of a pricier table's minimum (say $300 at a $420 table) doesn't open a buyback: the controls send you to find a cheaper table instead. Older saves' rebuys still count as $1,000 put in.
 
+Come to the casino needing a buyback (on the lobby, or straight back at your table) and one is offered in a pop-up, so you can play it before you've sat down anywhere. It's offered once a visit, after the weekly game if that's ready too, and only if you still need it by then. It isn't offered with none left today, a round still being played, or free spins waiting at either slot. Choosing Not now uses nothing up: the button is still there at every table. A game you'd started and not collected opens again instead.
+
 ## The weekly game
 
 Once a week, whatever your bankroll, one of the same mini games is on the house, for up to $1,000. It's offered when you come to the casino, on the lobby or straight back at your table. It comes back on the seventh calendar day after your last one, in your own time zone: played on a Tuesday evening, it's ready again from the next Tuesday. A new player's first comes a week after their welcome, which counts as that week's. Starting it uses up the week. Its winnings count as money given, not profit.
@@ -32,6 +34,7 @@ To practise with less than your whole bankroll, pick a table stack in the menu's
 
 - `server/wallets.ts`: wallets, bankrolls and stats
 - `server/buyback.ts` and `shared/buyback.ts`: the buyback mini games, decided on the server; `src/components/Buyback.tsx` draws them
-- `server/weekly.ts` and `src/components/Weekly.tsx`: the weekly game, the same mini games once a week
+- `server/weekly.ts`: the weekly game, the same mini games once a week
+- `src/components/EntryGames.tsx`: the weekly game and a buyback, offered as you come in, over `/api/weekly` and `/api/buyback`
 - `shared/objectives.ts` (the objectives and each day's three), `server/objectives.ts` (counting and paying) and `src/components/Objectives.tsx`: daily objectives; each game reports what happened as a round settles. Tests: `test/objectives.test.ts`
-- Tests: `test/weekly.test.ts` (the weekly game, buybacks a day and the starting bankroll), `test/saves.test.ts`
+- Tests: `test/weekly.test.ts` (the weekly game, buybacks a day, who's offered one coming in, and the starting bankroll), `test/saves.test.ts`

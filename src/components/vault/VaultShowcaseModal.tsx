@@ -8,7 +8,7 @@ import { VAULT_OPEN } from '../../flags.ts';
 import { navClick, useNavigate } from '../../nav.ts';
 import { playerToken } from '../../net.ts';
 import { playVaultSell } from '../../sound.ts';
-import { BANKROLL_CHANGED } from '../Weekly.tsx';
+import { BANKROLL_CHANGED } from '../EntryGames.tsx';
 import { VaultViewer } from './VaultViewer.tsx';
 import './vault.css';
 

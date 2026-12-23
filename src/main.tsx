@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { settleCardsNow } from './components/Card.tsx';
 import { BuybackModal } from './components/Buyback.tsx';
 import { GameRules } from './components/GameRules.tsx';
-import { Weekly } from './components/Weekly.tsx';
+import { EntryGames } from './components/EntryGames.tsx';
 import { RulesShortcut } from './components/RulesButton.tsx';
 import { ObjectiveDoneNote } from './components/Objectives.tsx';
 import { CardGallery } from './components/CardGallery.tsx';
@@ -225,9 +225,9 @@ function App() {
             emoji={emoji}
             onEmoji={setEmoji}
           />
-          {/* The secret tables, once; then the week's free game, offered as you come in, whether to the lobby or straight to your table. */}
+          {/* The secret tables, once; then the week's free game, and a buyback if you're out of money, offered as you come in, whether to the lobby or straight to your table. */}
           <Secrets />
-          <Weekly />
+          <EntryGames />
         </PageChat>
       </Navigate.Provider>
     );
@@ -368,7 +368,7 @@ function App() {
       {conn.objectiveNote && <ObjectiveDoneNote key={conn.objectiveNote.id} note={conn.objectiveNote} onDone={conn.dismissObjectiveNote} />}
       {rulesOpen && <GameRules game={table.game} onClose={() => setRulesOpen(false)} />}
       <Secrets />
-      <Weekly />
+      <EntryGames />
       {conn.buyback && (
         <BuybackModal view={conn.buyback} onMove={(move) => conn.send({ t: 'buyback-move', move })} onCollect={() => conn.send({ t: 'buyback-collect' })} />
       )}

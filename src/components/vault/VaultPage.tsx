@@ -8,7 +8,7 @@ import { loadVaultSounds } from '../../sound.ts';
 import { NameIcon } from '../Emoji.tsx';
 import { LobbyLinks } from '../Lobby.tsx';
 import { BackToTable, PageBar } from '../PageBar.tsx';
-import { BANKROLL_CHANGED } from '../Weekly.tsx';
+import { BANKROLL_CHANGED } from '../EntryGames.tsx';
 import { VaultCheckoutModal, VaultSuccessModal } from './VaultCheckoutModal.tsx';
 import { VaultViewer } from './VaultViewer.tsx';
 import './vault.css';

@@ -1,9 +1,9 @@
 import { randomInt } from 'node:crypto';
-import { BUYBACK_MAX, BUYBACKS_PER_DAY, type BuybackGame, type BuybackMove, type BuybackView, HIGHLOW_RANKS } from '../shared/buyback.ts';
+import { BUYBACK_BELOW, BUYBACK_MAX, BUYBACKS_PER_DAY, type BuybackGame, type BuybackMove, type BuybackView, HIGHLOW_RANKS } from '../shared/buyback.ts';
 import type { Card, Suit } from '../shared/types.ts';
 import { dayOf } from './days.ts';
 import { validTimeZone } from './npc.ts';
-import type { Wallet } from './wallets.ts';
+import { type Wallet, holdings } from './wallets.ts';
 
 /**
  * The server side of the buyback mini games. Every outcome is decided here, from a secure random
@@ -147,6 +147,28 @@ export function buybacksLeft(wallet: Wallet, now = Date.now()): { left: number; 
   const day = dayOf(now, zone);
   const used = (wallet.buybacks ?? []).filter((t) => dayOf(t, zone) === day).length;
   return { left: Math.max(0, BUYBACKS_PER_DAY - used), day };
+}
+
+/**
+ * Why a wallet can't have a buyback, or null if it can: whatever table you're at (or none), your
+ * whole bankroll has to be under $10, the lowest minimum anywhere. How many are left today is
+ * apart (buybacksLeft).
+ */
+export function buybackProblem(wallet: Wallet): string | null {
+  // Owning any Vault item means selling one back to raise money rather than taking a buyback.
+  if (wallet.vault?.length) return 'Sell a Vault item from your profile to raise money instead of taking a buyback.';
+  // Chips sitting on poker tables count, so they can't be parked there to claim a buyback.
+  if (holdings(wallet) >= BUYBACK_BELOW) return `You can play for a buyback once your bankroll drops below $${BUYBACK_BELOW}.`;
+  return null;
+}
+
+/**
+ * Whether to offer a buyback to someone coming in (GET /api/buyback): they can have one, have one
+ * left today, and have no free spins to play, which might win them enough without it. The caller
+ * checks they've nothing riding on a round.
+ */
+export function needsBuyback(wallet: Wallet, now = Date.now()): boolean {
+  return !buybackProblem(wallet) && !wallet.slotBonus && !wallet.brewball?.bonus && buybacksLeft(wallet, now).left > 0;
 }
 
 /** Counts a buyback just started. Only the last BUYBACKS_PER_DAY are kept: no more are needed. */

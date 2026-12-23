@@ -10,7 +10,7 @@ import { isIcon, isReaction } from '../shared/emoji.ts';
 import { FIND_REWARD, isLookId } from '../shared/looks.ts';
 import { THEME_CODES, codeOfLook, lookOf } from './secrets.ts';
 import { BUYBACK_BELOW, BUYBACK_NAMES, BUYBACKS_PER_DAY } from '../shared/buyback.ts';
-import { Buybacks, buybacksLeft, noteBuyback } from './buyback.ts';
+import { Buybacks, buybackProblem, buybacksLeft, needsBuyback, noteBuyback } from './buyback.ts';
 import { creditWeekly, weeklyAvailable } from './weekly.ts';
 import { objectivesView, whenObjectiveDone } from './objectives.ts';
 import { testTools, vaultEnabled, withFlags } from './flags.ts';
@@ -181,6 +181,12 @@ whenObjectiveDone((token, { objective, reward }) => {
   for (const set of sockets.values()) for (const ws of set) if (socketToken.get(ws) === token && ws.readyState === WebSocket.OPEN) ws.send(message);
   scheduleSave();
 });
+
+/** Tells a player's browsers at the tables how many buybacks they have left today, for the button. */
+function tellBuybacksLeft(token: string) {
+  const message = JSON.stringify({ t: 'buybacks', ...buybacksLeft(wallets.get(token)) } satisfies ServerMessage);
+  for (const set of sockets.values()) for (const ws of set) if (socketToken.get(ws) === token && ws.readyState === WebSocket.OPEN) ws.send(message);
+}
 
 function broadcast(room: AnyTable) {
   sendState(room);
@@ -490,6 +496,11 @@ function readJson(req: http.IncomingMessage, limit = 1024): Promise<unknown> {
  * - GET /api/weekly: { available, view? }, view being a game you've started and not collected.
  * - POST /api/weekly/start: starts this week's game (or returns the one you're playing), using up the week.
  * - POST /api/weekly/move, { move }: a move in it. POST /api/weekly/collect: { amount }, into your bankroll.
+ *
+ * And buybacks (server/buyback.ts), for being offered one as you come in: /api/buyback, with the
+ * same four calls. It's the game the tables' own button plays, over their socket, so one started
+ * there carries on here. Its GET gives `left` too, how many you can still start today.
+ *
  * And the Vault (server/vault.ts), by the token header; all but selling answer 404 while it's shut (server/flags.ts):
  * - GET /api/vault: the catalogue, remaining editions, owners and your spendable bankroll.
  * - POST /api/vault/buy, { id }: buys the lowest free edition from your bankroll (not money in play).
@@ -575,40 +586,64 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
       .catch((e) => failed(res, e));
     return;
   }
-  if (path === '/api/weekly' || path.startsWith('/api/weekly/')) {
+  // The weekly game and buybacks played away from a table are the same games, with their own rules
+  // for who may start one and how it's paid.
+  const houseGame = path.match(/^\/api\/(weekly|buyback)(\/.*)?$/);
+  if (houseGame) {
     if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
     // Only someone with a bankroll plays: a newcomer gets theirs when they first sit down.
     if (!token || !wallets.has(token)) return reply(200, { available: false });
+    const isWeekly = houseGame[1] === 'weekly';
+    const step = houseGame[2] ?? '';
+    const games = isWeekly ? weeklies : buybacks;
     const w = wallets.get(token);
     const tz = req.headers['x-time-zone'];
-    if (req.method === 'GET' && path === '/api/weekly') {
-      const view = weeklies.current(token);
-      return reply(200, view ? { available: true, view } : { available: weeklyAvailable(w, tz) });
+    // Your own day, for counting your buybacks, as when you sit down.
+    if (!isWeekly && validTimeZone(tz)) w.tz = tz;
+    const open = games.current(token);
+    const available = () =>
+      isWeekly ? weeklyAvailable(w, tz) : needsBuyback(w) && staked(token) === 0 && ![...rooms.values()].some((r) => r.players.get(token)?.inRound);
+    if (req.method === 'GET' && step === '') {
+      const left = isWeekly ? undefined : buybacksLeft(w).left;
+      return reply(200, open ? { available: true, view: open, left } : { available: available(), left });
     }
     if (req.method !== 'POST') return reply(404, { error: 'Not found' });
-    if (path === '/api/weekly/start') {
-      const open = weeklies.current(token);
+    if (step === '/start') {
       if (open) return reply(200, open);
-      // Development can play it again whenever asked to, for working on it.
-      if (!weeklyAvailable(w, tz) && !(DEV && url.searchParams.has('again'))) return reply(409, { error: "You've had this week's game. Come back next week." });
-      w.weeklyAt = Date.now();
+      // Development can play the weekly game again whenever asked to, for working on it.
+      if (!available() && !(isWeekly && DEV && url.searchParams.has('again'))) {
+        if (isWeekly) return reply(409, { error: "You've had this week's game. Come back next week." });
+        const none = buybacksLeft(w).left === 0 ? "You've no buybacks left today." : null;
+        // Offered, and then dealt in before saying yes (at Hold'em, $5 is enough to be).
+        return reply(409, { error: buybackProblem(w) ?? none ?? 'Finish the round you’re in first. If you still need a buyback, there’s a button for it at the table.' });
+      }
+      if (isWeekly) w.weeklyAt = Date.now();
+      else {
+        noteBuyback(w);
+        tellBuybacksLeft(token);
+      }
       scheduleSave();
-      return reply(200, weeklies.begin(token, BUYBACK_BELOW));
+      return reply(200, games.begin(token, BUYBACK_BELOW));
     }
-    if (path === '/api/weekly/move') {
+    if (step === '/move') {
       void readJson(req)
         .then((body) => {
           const move = (body as { move?: unknown } | null)?.move;
-          const view = move && typeof move === 'object' ? weeklies.move(token, move as never) : null;
+          const view = move && typeof move === 'object' ? games.move(token, move as never) : null;
           reply(view ? 200 : 400, view ?? { error: "That move isn't one you can make." });
         })
         .catch((e) => failed(res, e));
       return;
     }
-    if (path === '/api/weekly/collect') {
-      const amount = weeklies.collect(token);
+    if (step === '/collect') {
+      const amount = games.collect(token);
       if (amount === null) return reply(400, { error: 'Nothing to collect yet.' });
-      creditWeekly(w, amount);
+      if (isWeekly) creditWeekly(w, amount);
+      else {
+        // At a table, it's paid there, as a buyback from its own button is (at Hold'em, as chips).
+        const at = [...rooms.values()].find((r) => (r.players.get(token)?.sockets ?? 0) > 0);
+        if (!at?.grantBuyback(token, amount)) creditBuyback(w, amount);
+      }
       // Anyone at a table with this player sees the new bankroll straight away.
       for (const r of rooms.values()) if (r.players.has(token)) broadcast(r);
       scheduleSave();
