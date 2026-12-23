@@ -32,9 +32,9 @@ describe('before the flop', () => {
   test('raise aces, fold seven-deuce, play a middling hand on the button', () => {
     assert.equal(advise(spot('AS AH')).move, 'raise');
     assert.equal(advise(spot('7S 2D')).move, 'fold');
-    assert.match(advise(spot('7S 2D')).why, /fold/);
+    assert.match(advise(spot('7S 2D')).why, /Fold/);
     assert.equal(advise(spot('7S 2D', '', { toCall: 0 })).move, 'check', 'free in the big blind: check');
-    assert.match(advise(spot('AS AH')).why, /top 1% starting hand/);
+    assert.match(advise(spot('AS AH')).why, /Top 1% starting hand/);
   });
 
   test('facing a raise: raise again with the best, call with strong, fold the rest', () => {
@@ -50,7 +50,7 @@ describe('after the flop', () => {
     const facing = { toCall: 20, currentBet: 20, minTo: 40, pot: 40, opponents: 1 };
     assert.equal(advise(spot('KS KH', 'KD 7C 2H', facing)).move, 'raise');
     assert.equal(advise(spot('3S 4D', 'KD QC 9H', facing)).move, 'fold');
-    assert.match(advise(spot('3S 4D', 'KD QC 9H', facing)).why, /You win about \d+% of the time against one player\. Calling costs \d+%/);
+    assert.match(advise(spot('3S 4D', 'KD QC 9H', facing)).why, /~\d+% to win against one player \(need \d+% to call\)/);
   });
 
   test('a flush draw at a good price: call', () => {

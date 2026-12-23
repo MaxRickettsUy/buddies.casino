@@ -41,7 +41,7 @@ function BlackjackRules({ onClose }: { onClose: () => void }) {
     <RulesModal title="How to play blackjack" onClose={onClose}>
       <section>
         <h3>The idea</h3>
-        <p>Beat the dealer’s hand without going over 21. Up to five players sit at the same table, each playing against the house from a six-deck shoe.</p>
+        <p>Beat the dealer's hand without going over 21. Up to five players sit at the same table, each playing against the house from a six-deck shoe.</p>
         <p>Number cards count their face value, face cards count 10, and aces count 1 or 11 — whichever helps your hand most.</p>
       </section>
 
@@ -192,7 +192,7 @@ function RouletteRules({ onClose }: { onClose: () => void }) {
     <RulesModal title="How to play roulette" onClose={onClose}>
       <section>
         <h3>The idea</h3>
-        <p>A single-zero European wheel with 37 pockets (0 through 36). Everyone at the table shares one wheel and one layout, with each player’s chips drawn in their own colour.</p>
+        <p>A single-zero European wheel with 37 pockets (0 through 36). Everyone at the table shares one wheel and one layout, with each player's chips drawn in their own color.</p>
       </section>
 
       <section>
@@ -250,7 +250,7 @@ function RouletteRules({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Pick a chip at the bottom, then tap any number, border, intersection, or outside box on the layout.</li>
           <li>Use the eraser to take chips off a spot, or Repeat / 2× / Clear to manage your whole layout quickly.</li>
-          <li>Press Spin when you’re done betting. With multiple players, the wheel spins once everyone is ready or the countdown finishes.</li>
+          <li>Press Spin when you're done betting. With multiple players, the wheel spins once everyone is ready or the countdown finishes.</li>
         </ul>
       </section>
 
@@ -259,7 +259,6 @@ function RouletteRules({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Bets start at ${ROULETTE_LIMITS.minSpot}, up to ${ROULETTE_LIMITS.maxSpin.toLocaleString('en-US')} total per spin.</li>
           <li>If the ball lands on 0 (green), all outside bets lose while bets covering 0 win.</li>
-          <li>Every spin is independent, whatever the recent numbers show.</li>
         </ul>
       </section>
     </RulesModal>
@@ -286,7 +285,7 @@ function BaccaratRules({ onClose }: { onClose: () => void }) {
 
       <section>
         <h3>Third-card rules</h3>
-        <p>Nobody makes decisions once the cards come out:</p>
+        <p>Third cards are drawn automatically:</p>
         <ul>
           <li><strong>Natural:</strong> If either hand starts with 8 or 9 on two cards, both hands stand immediately.</li>
           <li><strong>Player:</strong> Draws a third card on 0–5, and stands on 6–7.</li>
@@ -311,10 +310,9 @@ function BaccaratRules({ onClose }: { onClose: () => void }) {
       <section>
         <h3>Good to know</h3>
         <ul>
-          <li>No commission on Banker wins — instead, a Banker win with three cards totalling 7 pushes Banker bets (returns your stake).</li>
+          <li>No commission on Banker wins — instead, a Banker win with three cards totaling 7 pushes Banker bets (returns your stake).</li>
           <li>Maximum total wager is ${BACCARAT_LIMITS.maxRound.toLocaleString('en-US')} per round.</li>
           <li>Banker is the best bet on the table, followed by Player. Tie and Pairs carry much higher house edges.</li>
-          <li>Every round is independent, whatever the bead road shows.</li>
         </ul>
       </section>
     </RulesModal>
@@ -359,7 +357,7 @@ function ShoveltossRules({ onClose }: { onClose: () => void }) {
           <li>Odds per toss: 45% Out, 55% In, 1 in 25 Stick, and 1 in 200 Perfect stick.</li>
           <li>In and Out go up in $5 steps so every payout comes back in whole dollars.</li>
           <li>Maximum total wager is ${SHOVEL_LIMITS.maxToss.toLocaleString('en-US')} per toss.</li>
-          <li>In and Out have the best odds on the table. Every toss is independent.</li>
+          <li>In and Out have the best odds on the table.</li>
         </ul>
       </section>
     </RulesModal>

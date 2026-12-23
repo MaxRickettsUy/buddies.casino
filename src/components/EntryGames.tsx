@@ -210,8 +210,8 @@ export function EntryGames() {
         </h2>
         <p class="unlock-text">
           {kind === 'weekly'
-            ? `Once a week, whatever your bankroll: play for up to ${money(BUYBACK_MAX)}.`
-            : `Play a quick game for ${money(BUYBACK_BELOW)} to ${money(BUYBACK_MAX)} and get back to the tables.${left === 1 ? ' It’s your last buyback today.' : left < BUYBACKS_PER_DAY ? ` You have ${left} buybacks left today.` : ''}`}
+            ? `Free once a week, whatever your bankroll — win up to ${money(BUYBACK_MAX)}.`
+            : `Play a quick game for ${money(BUYBACK_BELOW)} to ${money(BUYBACK_MAX)} and get back to the tables.${left === 1 ? " It's your last buyback today." : left < BUYBACKS_PER_DAY ? ` You have ${left} buybacks left today.` : ''}`}
         </p>
         {error && <p class="field-hint entry-error">{error}</p>}
         <div class="unlock-actions">

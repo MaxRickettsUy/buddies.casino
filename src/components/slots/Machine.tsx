@@ -13,7 +13,7 @@ import './slots.css';
 const idle: Step = { grid: opening, mult: 1, hits: [], paid: 0 };
 const finalStep = (spin: Spin | null) => spin?.steps.at(-1) ?? idle;
 const title = (grand: boolean) => grand ? 'Le Grand Buffet' : 'Feeding Frenzy';
-const cheers = ['', 'Bon Appétit!', 'Très Sloppy!', 'Holy Hog!', 'Le Grand Sloppe'];
+const cheers = ['', 'Bon Appétit!', 'Très Sloppy!', 'Holy Hog!', 'Le Grand Sloppe!'];
 const tier = (x: number) => x >= MAX_WIN ? 4 : x >= 100 ? 3 : x >= 40 ? 2 : x >= 10 ? 1 : 0;
 
 export function SlotsRules({ onClose }: { onClose: () => void }) {
@@ -34,7 +34,7 @@ export function SlotsRules({ onClose }: { onClose: () => void }) {
         <div class="cp-rules-body">
           <section>
             <h3>The basics</h3>
-            <p>Choose a bet and spin. At least {MATCH} of the same ingredient anywhere pay once per type. The win display includes any returned stake.</p>
+            <p>Choose a bet and spin. Landing {MATCH} or more of the same ingredient anywhere on the board pays out. Displayed wins include your stake.</p>
             <div class="sl-pays">{FOODS.map(t => <span key={t}>{t} <b>{PAYS[t]}×</b></span>)}</div>
           </section>
           <section>
@@ -42,17 +42,17 @@ export function SlotsRules({ onClose }: { onClose: () => void }) {
             <p>Winning ingredients fall into the trough. Each refill adds 1× to the multiplier, up to 12×. A spin ends when no matches remain or after 20 boards.</p>
           </section>
           <section>
-            <h3>Chef’s Special</h3>
-            <p>Golden domes land on the first board only. A wild counts toward every ingredient. Each 2× doubles that board’s payout. Domes clear with a match.</p>
+            <h3>Chef's Special</h3>
+            <p>Golden domes appear on the first board only and reveal either a wild (counts toward every ingredient) or a 2× multiplier that doubles that board's payout. Domes clear once a match lands.</p>
           </section>
           <section>
             <h3>Feeding Frenzy</h3>
-            <p>Three domes on a paid spin give {FREE_SPINS} free spins at your bet. Your multiplier starts at 1× and carries over. Four or more unlock Le Grand Buffet starting at 5×. Free spins can’t retrigger.</p>
+            <p>Three domes on a paid spin give {FREE_SPINS} free spins at your bet. Your multiplier starts at 1× and carries over. Four or more unlock Le Grand Buffet starting at 5×. Free spins can't be retriggered during a bonus.</p>
           </section>
           <section>
             <h3>Progressive Jackpot</h3>
-            <p>Starts at {money(JACKPOT_SEED)} and grows by {JACKPOT_CONTRIB_CENTS}% of every paid spin at every Shoppe table. Any paid spin can win it, with higher bets giving proportionally better odds (1 in {JACKPOT_ODDS.toLocaleString()} per dollar bet), paid on top of the {MAX_WIN.toLocaleString()}× cap.</p>
-            <p>Maximum reel payout is {MAX_WIN.toLocaleString()}× your bet across the entire round, including free spins. Estimated long-run return is about 93.7% including the progressive jackpot (about 90.4% on the reels plus 3.3% from the jackpot).</p>
+            <p>Starts at {money(JACKPOT_SEED)} and grows by {JACKPOT_CONTRIB_CENTS}% of every paid spin across all Shoppe tables. Any paid spin can win it at random, and higher bets scale your odds proportionally (1 in {JACKPOT_ODDS.toLocaleString()} per dollar bet).</p>
+            <p>Reels pay up to {MAX_WIN.toLocaleString()}× your bet per round (free spins included), with any jackpot paid on top. Over the long run, the machine returns about 93.7% (90.4% from the reels and 3.3% from the jackpot).</p>
           </section>
         </div>
       </div>
@@ -186,7 +186,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
       draw(finalStep(result), 'idle', 0, undefined, !!bonus);
       const end = free && !bonus;
       const big = tier((end ? total : paid) / result.bet);
-      const message = result.jackpot ? 'JACKPOT!' : bonus && !free ? title(grand) : cheers[big] || (end ? 'Feast complete' : '');
+      const message = result.jackpot ? 'Jackpot!' : bonus && !free ? title(grand) : cheers[big] || (end ? 'Trough cleared!' : '');
       if (message) {
         setBanner(message);
         if (result.jackpot) {
@@ -263,14 +263,14 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
     if (bonus) setRunning(true);
     play(bet);
   };
-  const caption = error ? 'Artwork could not load. Reload to retry.' : !ready ? 'Setting the table…'
+  const caption = error ? 'Could not load the machine. Reload to try again.' : !ready ? 'Setting the table…'
     : !play ? 'Watching ' + player.name : pending ? 'Spinning…'
-    : active ? 'Tap the spin button to skip' : bonus ? title(bonus.grand) + ', ' + bonus.left + ' free spins left'
+    : active ? 'Press again to skip' : bonus ? `${title(bonus.grand)}, ${bonus.left} free ${bonus.left === 1 ? 'spin' : 'spins'} left`
     : !afford ? bank < BETS[0] ? 'Out of chips' : 'Lower your bet to spin'
-    : last ? 'Last round  ' + money(last.total - last.bet, { sign: true }) : 'Match 9 anywhere. 3 domes for free spins';
+    : last ? 'Last round ' + money(last.total - last.bet, { sign: true }) : 'Match 9 anywhere. 3 domes for free spins';
   const royal = night && (last?.grand ?? bonus?.grand);
   const backdrop = ribs && !modeled ? SHOCK : night ? FEAST : SCENE;
-  const jackpotHit = banner === 'JACKPOT!' && !!last?.jackpot;
+  const jackpotHit = banner === 'Jackpot!' && !!last?.jackpot;
   // Don't spoil a jackpot win by resetting the marquee before the reels settle.
   const shownPot = active && last?.jackpot ? last.jackpot : jackpot?.amount;
   const shownLast = active && last?.jackpot ? null : jackpot?.last ?? null;
@@ -283,7 +283,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
         {tools}
       </div>
       {shownPot !== undefined && (
-        <div class={'sl-jackpot' + (jackpotHit ? ' hit' : '')} title={shownLast ? `Last won by ${shownLast.name} (${money(shownLast.amount)})` : 'Shared across every slots lounge'}>
+        <div class={'sl-jackpot' + (jackpotHit ? ' hit' : '')} title={shownLast ? `Last won by ${shownLast.name} (${money(shownLast.amount)})` : 'Shared across every Le Shoppe De Sloppe table'}>
           <Trophy size={15} aria-hidden="true" />
           <span class="sl-jackpot-label">Jackpot</span>
           <strong class="sl-jackpot-amount">{money(shownPot)}</strong>
@@ -320,12 +320,12 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
               {active ? '»' : bonus ? count : ''}
             </button>
           </div>
-          {banner && <button class={'sl-banner' + (banner === 'Feast complete' ? ' sl-summary' : '') + (jackpotHit ? ' sl-jackpot-banner' : '')} onClick={() => setBanner('')}>
+          {banner && <button class={'sl-banner' + (banner === 'Trough cleared!' ? ' sl-summary' : '') + (jackpotHit ? ' sl-jackpot-banner' : '')} onClick={() => setBanner('')}>
             {Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--i': i, left: (i * 47 % 100) + '%' }}/>)}
             {(jackpotHit || win >= bet * 40) && <div class="sl-splats" aria-hidden="true">{Array.from({ length: 9 }, (_,i) =>
               <b key={i} style={{left: (i * 37 % 98) + '%', top: (i * 61 % 100) + '%', animationDelay: (i * 0.086) + 's'}} />)}</div>}
             <strong>{banner}</strong>
-            <span>{jackpotHit && last?.jackpot ? (bonus && !last.free ? `${money(last.jackpot)} and ${FREE_SPINS} free spins` : money(last.jackpot)) : bonus && !last?.free ? '10 free spins at ' + bonus.mult + '×' : money(win)}</span>
+            <span>{jackpotHit && last?.jackpot ? (bonus && !last.free ? `${money(last.jackpot)} and ${FREE_SPINS} free spins` : money(last.jackpot)) : bonus && !last?.free ? `${FREE_SPINS} free spins at ${bonus.mult}×` : money(win)}</span>
           </button>}
         </div>
       </div>

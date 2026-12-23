@@ -141,7 +141,7 @@ export function CrapsPlay({ table, conn }: { table: CrapsView; conn: Connection 
       ) : (
         <section class="dock cp-dock">
           <p class="dock-note">
-            {table.waiting.some((w) => w.id === conn.playerId) ? "The table's full. You'll sit down as soon as a seat frees." : "You've left your seat."}
+            {table.waiting.some((w) => w.id === conn.playerId) ? "The table's full. You'll sit down as soon as a seat opens up." : "You've left your seat."}
           </p>
         </section>
       )}
@@ -157,7 +157,7 @@ export function CrapsBank({ me, net }: { me: CrapsPlayerView; net?: number }) {
       <span class="topbar-label">Bankroll</span>
       <span class="topbar-value">
         {money(me.bank)}
-        {felt > 0 && <span class="topbar-felt"> + {money(felt)} down</span>}
+        {felt > 0 && <span class="topbar-felt"> + {money(felt)} on felt</span>}
       </span>
     </TopbarBank>
   );
@@ -171,14 +171,14 @@ export function CrapsSeatSettings({ me, send }: { me: CrapsPlayerView; send: Con
       <label class="listed">
         <span>
           Shoot
-          <span class="listed-note">{me.shoots ? 'You take the dice when they come round' : 'The dice pass you by'}</span>
+          <span class="listed-note">{me.shoots ? 'Take your turn shooting' : 'Skip your turn with the dice'}</span>
         </span>
         <input type="checkbox" role="switch" checked={me.shoots} onChange={(e) => send({ t: 'craps', move: { kind: 'shoot', on: e.currentTarget.checked } })} />
       </label>
       <label class="listed">
         <span>
           Dice across the felt
-          <span class="listed-note">{diceOnFelt ? 'The dice are thrown across the table and land on the layout' : 'The dice land in their own tray above the table'}</span>
+          <span class="listed-note">{diceOnFelt ? 'Roll dice onto the layout' : 'Roll dice in the top tray'}</span>
         </span>
         <input type="checkbox" role="switch" checked={diceOnFelt} onChange={(e) => setDiceOnFelt(e.currentTarget.checked)} />
       </label>

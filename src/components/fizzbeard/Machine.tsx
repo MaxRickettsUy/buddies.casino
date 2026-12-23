@@ -269,7 +269,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
       const soFar = total - paid;
       if (line) {
         setLit(new Set(wins.flatMap((w) => cellsOf(w, board))));
-        setNote(wins.length === 1 ? `${wins[0].ways === 1 ? '1 way' : `${wins[0].ways} ways`} to win on ${NAMES[wins[0].symbol]}` : `${wins.length} different wins`);
+        setNote(wins.length === 1 ? `${wins[0].ways === 1 ? '1 way' : `${wins[0].ways} ways`} on ${NAMES[wins[0].symbol]}` : `${wins.length} wins`);
         // A return smaller than the bet isn't dressed up as a win.
         if (line > bet || free) chime(Math.min(5, 1 + Math.floor(Math.log2(1 + line / bet))));
         const ms = Math.min(1300, 420 + 120 * Math.sqrt(line / bet));
@@ -284,7 +284,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
 
       if (over.includes('mini')) {
         setLit(new Set());
-        setNote('The mini’s running over!');
+        setNote("The mini's running over!");
         setSpilling('mini');
         fizzingOver();
         await wait(620);
@@ -309,7 +309,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
 
       if (over.includes('minor')) {
         setLit(new Set());
-        setNote('The minor’s running over!');
+        setNote("The minor's running over!");
         setSpilling('minor');
         fizzingOver();
         await wait(1000);
@@ -322,7 +322,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
 
       if (pot) {
         setLit(new Set());
-        setNote('There’s gold in the cellar!');
+        setNote("There's gold in the cellar!");
         setMood('alarm');
         overflowing();
         await wait(900);
@@ -336,7 +336,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
 
       if (over.includes('fizz')) {
         setLit(new Set());
-        setNote('It’s running over!');
+        setNote("It's running over!");
         setMood('alarm');
         overflowing();
         await wait(420);
@@ -422,7 +422,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
     : bonus ? `${bonus.left} free ${bonus.left === 1 ? 'spin' : 'spins'} left`
     : !afford ? (bank < BETS[0] ? 'Out of chips' : 'Lower your bet to spin')
     : last ? `Last round ${money(last.total - last.bet, { sign: true })}`
-    : 'Match three or more from the left. Fizz goes in its ball');
+    : 'Match 3+ from the left. Fizz fills the brewballs.');
   // Happy Hour drinks the ball down a spin at a time.
   const fit = !!hour?.fit;
   const fill = spilling === 'fizz' || flood === 'brew' ? 1 : hour && !fit ? 0.1 + 0.88 * Math.min(1, hour.left / FREE_SPINS) : fillOf(fizz.fizz);
@@ -440,7 +440,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
     <section class="fz-room" data-spinning={(active && !!play) || undefined} aria-label="Fizzbeard's Folly" style={brewOf(flavour)}>
       <div class="fz-tools">
         {jackpot && (
-          <div class={`fz-jackpot${banner?.gold || flood === 'gold' ? ' hit' : ''}`} title={lastWinner ? `Last won by ${lastWinner.name} (${money(lastWinner.amount)})` : 'Shared by every Fizzbeard’s Folly table'}>
+          <div class={`fz-jackpot${banner?.gold || flood === 'gold' ? ' hit' : ''}`} title={lastWinner ? `Last won by ${lastWinner.name} (${money(lastWinner.amount)})` : "Shared by every Fizzbeard's Folly table"}>
             <Trophy size={15} aria-hidden="true" />
             <span class="fz-jackpot-label">Jackpot</span>
             <strong>{money(won ?? jackpot.amount)}</strong>
@@ -466,7 +466,7 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
                 <span class="fz-sign-stat"><b key={swigs}>{1 + swigs}×</b> wins</span>
                 <span class="fz-sign-stat"><b>{hour.left}</b> left</span>
               </>
-            ) : <span class="fz-sign-name">Fizzbeard’s Folly</span>}
+            ) : <span class="fz-sign-name">Fizzbeard's Folly</span>}
           </div>
           <div class="fz-frame">
             <div class="fz-reels" ref={reels} role="img" aria-label={active ? 'Reels spinning' : grid.map((t) => (isFizz(t) && isSmall(t) ? `${t} fizz` : t)).join(', ')}>

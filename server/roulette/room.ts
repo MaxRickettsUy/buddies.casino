@@ -170,7 +170,7 @@ export class RouletteRoom extends Table<RoulettePlayer, RouletteNpc> {
   /** While a spin lands: go again with the same bets as soon as betting opens. */
   setSameBets(token: string, on: boolean) {
     const p = this.seated(token);
-    if (this.phase !== 'landed') throw new GameError('You can only choose that while the ball lands.');
+    if (this.phase !== 'landed') throw new GameError('You can only choose that after the ball lands.');
     if (on && !this.canRepeat(p)) throw new GameError("You can't cover the same bets again.");
     p.sameBets = on;
     this.emit();

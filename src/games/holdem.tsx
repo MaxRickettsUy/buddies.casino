@@ -100,7 +100,7 @@ export function HoldemPlay({ table, conn }: { table: HoldemView; conn: Connectio
  */
 export function HoldemBank({ me, net }: { me: HoldemPlayerView; net?: number }) {
   return (
-    <TopbarBank net={net} title="Chips at this table, of everything you have">
+    <TopbarBank net={net} title="Table stack / total bankroll">
       <span class="topbar-label">Chips</span>
       <span class="topbar-value">{money(me.stack + me.bet)}</span>
       {me.bank !== null && <span class="topbar-bank-total">of {money(me.bank)}</span>}
@@ -120,7 +120,7 @@ export function HoldemSeatSettings({ table, me, send }: { table: HoldemView; me:
           Your chips: {money(chips)}
           {me.bank !== null && ` of ${money(me.bank)}`}
           <span class="listed-note">
-            Blinds {stakesLabel(table.blinds)}. Bring up to {money(table.buyIn.max)} from your bankroll; it goes back when you leave.
+            Blinds {stakesLabel(table.blinds)}. Buy in up to {money(table.buyIn.max)} — unused chips return to your bankroll when you leave.
           </span>
         </span>
         <div class="stack-choices">
@@ -132,7 +132,7 @@ export function HoldemSeatSettings({ table, me, send }: { table: HoldemView; me:
       <label class="listed">
         <span>
           Sit out
-          <span class="listed-note">{me.sittingOut ? "You're dealt out until you come back" : 'Take a break: hands are dealt around you'}</span>
+          <span class="listed-note">{me.sittingOut ? 'Dealt out until you return' : "Skip hands until you're ready to play"}</span>
         </span>
         <input type="checkbox" role="switch" checked={me.sittingOut} onChange={(e) => send({ t: 'holdem', do: e.currentTarget.checked ? 'sit-out' : 'sit-in' })} />
       </label>

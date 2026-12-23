@@ -89,7 +89,7 @@ export function WelcomeScene({ onClose }: { onClose: () => void }) {
           <h2 id="welcome-title" class="unlock-title">
             Your {money(STARTING_BANKROLL)} bankroll
           </h2>
-          <p class="unlock-text">Don't blow it all at once… or do. Have fun!</p>
+          <p class="unlock-text">On the house. Good luck at the tables.</p>
           <div class="unlock-actions">
             <button type="button" class="btn primary" onClick={go} autoFocus>
               Let's play

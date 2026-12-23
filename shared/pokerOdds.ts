@@ -123,31 +123,30 @@ export function advise(seen: Seen, samples = 400, rnd = Math.random): Advice {
   const raise = seen.currentBet > 0 ? 'raise' : 'bet';
   if (seen.street === 'preflop') {
     const rank = startingRank(seen.hole);
-    const top = `a top ${pct(Math.max(rank, 0.01))} starting hand`;
+    const top = `Top ${pct(Math.max(rank, 0.01))} starting hand`;
     const pos = 0.75 + 0.5 * seen.position;
     const raised = seen.currentBet > seen.bigBlind;
     if (!raised) {
-      if (rank < 0.17 * pos && canRaise) return { move: raise, why: `${cap(top)}: raise.` };
-      if (rank < 0.22 * pos) return { move: free ? 'check' : 'call', why: `${cap(top)}: worth playing${free ? '' : ', not raising'}.` };
-      return { move: free ? 'check' : 'fold', why: `Only ${top.replace('a top', 'the top')}: ${free ? 'check and see a free flop' : 'fold it'}.` };
+      if (rank < 0.17 * pos && canRaise) return { move: raise, why: `${top}. Raise.` };
+      if (rank < 0.22 * pos)
+        return { move: free ? 'check' : 'call', why: `${top}. ${free ? 'Worth a free check.' : 'Worth a call, not a raise.'}` };
+      return { move: free ? 'check' : 'fold', why: `Weak starting hand. ${free ? 'Check for a free flop.' : 'Fold.'}` };
     }
     // Re-raise only the very best (queens or better, jacks, ace-king suited); call with the next tier.
-    if (rank < 0.02 && canRaise) return { move: raise, why: `${cap(top)}, strong enough to raise a raise.` };
-    if (rank < 0.1) return { move: 'call', why: `${cap(top)}: call the raise.` };
-    return { move: 'fold', why: `Facing a raise, ${top.replace('a top', 'the top')} isn't enough: fold.` };
+    if (rank < 0.02 && canRaise) return { move: raise, why: `${top}. Strong enough to re-raise.` };
+    if (rank < 0.1) return { move: 'call', why: `${top}. Call the raise.` };
+    return { move: 'fold', why: 'Not strong enough against a raise. Fold.' };
   }
   const e = equity(seen.hole, seen.board, Math.max(1, seen.opponents), samples, rnd);
   const against = `against ${seen.opponents === 1 ? 'one player' : `${seen.opponents} players`}`;
-  const chance = `You win about ${pct(e)} of the time ${against}`;
+  const chance = `~${pct(e)} to win ${against}`;
   if (free) {
-    if (e > 0.55 && canRaise) return { move: 'bet', size: e > 0.75 ? 'three-quarters' : 'half', why: `${chance}: bet ${e > 0.75 ? 'about ¾ of the pot' : 'about half the pot'}.` };
-    return { move: 'check', why: `${chance}: check.` };
+    if (e > 0.55 && canRaise)
+      return { move: 'bet', size: e > 0.75 ? 'three-quarters' : 'half', why: `${chance}. Bet about ${e > 0.75 ? '¾ pot' : 'half pot'}.` };
+    return { move: 'check', why: `${chance}. Check.` };
   }
   const price = seen.toCall / (seen.pot + seen.toCall);
-  const odds = `Calling costs ${pct(price)} of what you'd win`;
-  if (e > 0.72 && canRaise) return { move: 'raise', size: 'pot', why: `${chance}, well ahead: raise.` };
-  if (e >= price) return { move: seen.toCall >= seen.stack ? 'allin' : 'call', why: `${chance}. ${odds}: call.` };
-  return { move: 'fold', why: `${chance}. ${odds}: fold.` };
+  if (e > 0.72 && canRaise) return { move: 'raise', size: 'pot', why: `${chance}. Well ahead — raise.` };
+  if (e >= price) return { move: seen.toCall >= seen.stack ? 'allin' : 'call', why: `${chance} (need ${pct(price)} to call). Call.` };
+  return { move: 'fold', why: `${chance} (need ${pct(price)} to call). Fold.` };
 }
-
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

@@ -135,7 +135,7 @@ export function throwSummary(outcomes: readonly Outcome[]): string | null {
         case 'lose':
           return `${name} lost ${money(o.amount)}.`;
         case 'push':
-          return `${name} came back to you.`;
+          return `${name} returned.`;
         case 'stand':
           return `${name} stands on 12.`;
         case 'travel':
@@ -144,7 +144,7 @@ export function throwSummary(outcomes: readonly Outcome[]): string | null {
     });
   if (!lines.length) return null;
   const more = lines.length - MOST_LISTED;
-  return more > 0 ? `${lines.slice(0, MOST_LISTED).join(' ')} And ${more} more.` : lines.join(' ');
+  return more > 0 ? `${lines.slice(0, MOST_LISTED).join(' ')} (+${more} more)` : lines.join(' ');
 }
 
 /** What the tray says: who's shooting, no more bets, or the stickman's call for the last throw. */
@@ -162,8 +162,8 @@ function Call({ view, me, flick }: { view: CrapsView; me: string | null; flick: 
       </div>
     );
   }
-  if (flick) return <p class="cp-call quiet">Flick the dice up the felt, or press Roll.</p>;
-  if (!who) return <p class="cp-call quiet">Bet the Pass Line to take the dice.</p>;
+  if (flick) return <p class="cp-call quiet">Swipe the dice up, or press Roll.</p>;
+  if (!who) return <p class="cp-call quiet">Bet Pass Line or Don't Pass to shoot.</p>;
   return (
     <p class="cp-call quiet">
       {view.point ? `${who} the dice. ` : `${who} the dice for the come-out roll. `}

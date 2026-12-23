@@ -16,7 +16,7 @@ const c = (s: string): Card => {
 describe('judging', () => {
   test('Perfect Pairs: mixed, coloured and perfect, by colour and suit', () => {
     assert.deepEqual(judgePairs(c('8H'), c('8S')), { pays: 6, label: 'Mixed pair' });
-    assert.deepEqual(judgePairs(c('8H'), c('8D')), { pays: 12, label: 'Coloured pair' });
+    assert.deepEqual(judgePairs(c('8H'), c('8D')), { pays: 12, label: 'Colored pair' });
     assert.deepEqual(judgePairs(c('8C'), c('8C')), { pays: 25, label: 'Perfect pair' });
     assert.equal(judgePairs(c('KH'), c('QH')).pays, 0, 'two tens of different ranks are no pair');
   });
@@ -34,7 +34,7 @@ describe('judging', () => {
 
   test('Bust It: paid by the cards it took the dealer to bust; standing or a blackjack loses', () => {
     const hand = (...cs: string[]) => cs.map(c);
-    assert.deepEqual(judgeBust(hand('10S', '6H', 'KD')), { pays: 1, label: 'Dealer bust with 3 cards' });
+    assert.deepEqual(judgeBust(hand('10S', '6H', 'KD')), { pays: 1, label: 'Dealer busted with 3 cards' });
     assert.equal(judgeBust(hand('2S', '3H', '9D', 'KC')).pays, 2);
     assert.equal(judgeBust(hand('2S', '3H', '4D', '5C', 'KC')).pays, 9, '24 with five cards');
     assert.equal(judgeBust(hand('AS', '2H', '2D', '2C', '3S', '10H', '10D')).pays, 100, 'aces count as one once they must');

@@ -30,8 +30,8 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
         <div class="cp-rules-body">
           <section>
             <h3>The idea</h3>
-            <p>One player at a time throws two dice. That player is the shooter. Everyone at the table bets on the same throws, against the house.</p>
-            <p>The dice move round the table. When they reach you, you can throw or let them pass. You can turn off Shoot in the table menu.</p>
+            <p>Players take turns throwing two dice as the shooter, while everyone at the table bets against the house.</p>
+            <p>When the dice reach you, throw or let them pass (you can also turn off Shoot in the table menu).</p>
           </section>
 
           <section>
@@ -53,21 +53,21 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
               <li>If the point comes up before a 7, the Pass Line wins. The next throw is a new come-out roll, and the shooter keeps the dice.</li>
               <li>If a 7 comes up first, the Pass Line loses. This is called a seven-out. The dice go to the next player.</li>
             </ul>
-            <p>Any other number on the way doesn't decide the Pass Line, but it can win or lose your other bets.</p>
+            <p>Other numbers don't decide the Pass Line, though they can still settle your other bets.</p>
           </section>
 
           <section>
             <h3>The bets</h3>
             <dl class="cp-rules-bets">
               <dt>Pass Line</dt>
-              <dd>The main bet, explained above. Pays {pays('pass')}.</dd>
+              <dd>The main line bet. Pays {pays('pass')}.</dd>
 
               <dt>Don't Pass</dt>
               <dd>The opposite of the Pass Line. On the come-out roll it wins on 2 or 3, loses on 7 or 11, and 12 is a tie. After that it wins if a 7 comes before the point. Pays {pays('dont')}.</dd>
 
               <dt>Odds</dt>
               <dd>
-                <p>An extra bet behind your Pass Line or Don't Pass bet, once there is a point. It pays exactly what the chances are, so the house has no advantage on it. This makes it the best bet on the table.</p>
+                <p>An extra bet behind your Pass Line or Don't Pass bet once a point is set. Pays true odds with zero house edge.</p>
                 <table class="cp-rules-odds">
                   <thead>
                     <tr>
@@ -94,11 +94,10 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
                     ))}
                   </tbody>
                 </table>
-                <p class="cp-rules-small">"Up to 3x" means up to 3 times your Pass Line or Don't Pass bet.</p>
               </dd>
 
               <dt>Come and Don't Come</dt>
-              <dd>The same as Pass Line and Don't Pass, but you make them after the point is set. The next throw is their own come-out roll. If it's a point number, your bet moves into that number's box and plays from there. You can add odds to it in the strip below the number (or above it for Don't Come). Odds on a Come bet are off during a come-out roll. If that roll decides the bet, the odds come back to you.</dd>
+              <dd>Works like Pass Line and Don't Pass, placed after a point is set. The next roll is its come-out; any point number moves the bet to that box, where you can back it with odds. Come odds are off during a come-out roll and returned if that roll settles the bet.</dd>
 
               <dt>Place bets</dt>
               <dd>
@@ -110,22 +109,22 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
 
               <dt>Hardways</dt>
               <dd>
-                A number thrown as a pair, like 3 and 3 for a hard 6. You win if the pair comes before a 7 or before the same number thrown another way. Hard 6 or 8 pays {pays('hard6')}. Hard 4 or 10 pays {pays('hard4')}. Hardways are off during the come-out roll. On a phone, find them under More bets.
+                A number thrown as a pair, like 3 and 3 for a hard 6. You win if the pair comes before a 7 or before the same number thrown another way. Hard 6 or 8 pays {pays('hard6')}. Hard 4 or 10 pays {pays('hard4')}. Hardways are off during the come-out roll.
               </dd>
 
               <dt>One-roll bets</dt>
               <dd>
-                Bets on the next throw only. Any 7 pays {pays('any7')}. Any craps, meaning a 2, 3 or 12, pays {pays('anycraps')}. A bet on 2 alone, or on 12 alone, pays {pays('aces')}. A bet on 3 alone, or on 11 alone, pays {pays('yo')}. On a phone, find them under More bets.
+                Bets on the next throw only. Any 7 pays {pays('any7')}. Any craps (2, 3, or 12) pays {pays('anycraps')}. A 2 or 12 pays {pays('aces')}; a 3 or 11 pays {pays('yo')}.
               </dd>
 
               <dt>Horn</dt>
               <dd>
-                One bet split equally across 2, 3, 11 and 12, so it goes up in $4 steps. Only the part on the number thrown wins, and the other three parts lose. On the whole bet, a 2 or 12 pays 27 to 4, and a 3 or 11 pays 3 to 1. On a phone, find it under More bets.
+                Split evenly across 2, 3, 11, and 12 ($4 steps). Pays 27 to 4 on 2 or 12, and 3 to 1 on 3 or 11.
               </dd>
 
               <dt>C and E</dt>
               <dd>
-                One bet split in half: half on any craps (2, 3 or 12) and half on 11, so it goes up in $2 steps. On the whole bet, craps pays 3 to 1 and 11 pays 7 to 1. On a phone, find it under More bets.
+                Split evenly between Any Craps (2, 3, or 12) and 11 ($2 steps). Pays 3 to 1 on craps and 7 to 1 on 11.
               </dd>
             </dl>
           </section>
@@ -134,8 +133,9 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
             <h3>Placing chips</h3>
             <ul>
               <li>Pick a chip at the bottom of the screen, then tap a bet. Press and hold a bet to see what it pays.</li>
-              <li>Some bets only take certain amounts, so they always pay whole dollars. Place 6 and 8 go up in $6 steps, for example. A chip you tap is rounded to the next step.</li>
-              <li>Max odds puts the most odds you're allowed behind every bet that can take them.</li>
+              <li>Some bets require specific steps (like $6 steps on Place 6 and 8) so payouts come out in whole dollars; tapping a chip rounds up to the next valid step.</li>
+              <li>Max odds adds the maximum allowed odds behind all eligible bets.</li>
+              <li>On a phone, Hardways and one-roll bets live under More bets.</li>
               <li>To take a bet down, pick the eraser and tap the bet. A Pass Line bet can't come down once there is a point, and neither can a Come bet that has moved to a number.</li>
               <li>Bets leave your bankroll when you place them and come back when you take them down or win.</li>
             </ul>
@@ -144,11 +144,11 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
           <section>
             <h3>Throwing</h3>
             <ul>
-              <li>When it's your turn, press Roll. On a phone you can also flick the dice up the tray. On a computer you can press Space.</li>
+              <li>When it's your turn, press Roll. On a phone you can also swipe the dice up. On a computer you can press Space.</li>
               <li>You need a Pass Line or Don't Pass bet to throw a come-out roll.</li>
               <li>After each throw, Roll waits 3 seconds so everyone has time to bet.</li>
               <li>If you don't throw within 20 seconds, the dealer throws for you. If that happens twice in a row, the dice move on.</li>
-              <li>When a house player has the dice, press Ready once you're done betting and they'll throw straight away.</li>
+              <li>When a house player has the dice, press Ready once you're done betting and they'll throw right away.</li>
             </ul>
           </section>
 
@@ -156,8 +156,7 @@ export function CrapsRules({ onClose }: { onClose: () => void }) {
             <h3>Good to know</h3>
             <ul>
               <li>Pass Line or Don't Pass with full odds is the best value on the table. The one-roll bets are the worst.</li>
-              <li>A winning bet usually stays down for the next throw, and you're paid the winnings. Odds and Come bets are different: they come back to you with their winnings.</li>
-              <li>Every throw is independent. The dice don't remember what came before.</li>
+              <li>A winning bet usually stays down for the next throw, and you're paid the winnings. Odds and Come bets return to you with their winnings.</li>
               <li>
                 Most bets are ${LIMITS.main.min} to ${LIMITS.main.max.toLocaleString('en-US')}. Hardways and one-roll bets are ${LIMITS.prop.min} to ${LIMITS.prop.max} (a Horn at least $4, and C and E at least $2).
               </li>

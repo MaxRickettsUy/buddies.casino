@@ -221,7 +221,7 @@ describe('a spin', () => {
     await pass(TIMING.landed);
     assert.equal(room.phase, 'betting');
     assert.deepEqual(ana.bets, {}, 'bets come off the layout after a spin');
-    assert.throws(() => room.setSameBets('ana', true), /while the ball lands/);
+    assert.throws(() => room.setSameBets('ana', true), /after the ball lands/);
 
     // Next spin, turned on: the same chips go down, ready, and alone the wheel goes at once.
     room.setBets('ana', { red: 20, n7: 5 });

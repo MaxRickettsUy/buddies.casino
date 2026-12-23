@@ -71,7 +71,7 @@ export const OBJECTIVES: readonly Objective[] = [
   { id: 'bc-hands', tier: 'easy', game: 'baccarat', label: 'Play 15 hands of baccarat', target: 15, counts: 'baccarat.hand' },
   { id: 'bc-banker', tier: 'medium', game: 'baccarat', label: 'Win 3 Banker bets at baccarat', target: 3, counts: 'baccarat.banker' },
   { id: 'bc-tie', tier: 'hard', game: 'baccarat', label: 'Win a Tie bet at baccarat', target: 1, counts: 'baccarat.tie' },
-  { id: 'cr-hands', tier: 'easy', game: 'craps', label: "Bet through 2 shooters' hands at craps", target: 2, counts: 'craps.hand' },
+  { id: 'cr-hands', tier: 'easy', game: 'craps', label: "Play 2 shooters' hands at craps", target: 2, counts: 'craps.hand' },
   { id: 'cr-point', tier: 'medium', game: 'craps', label: 'Win a Pass Line bet on a point at craps', target: 1, counts: 'craps.passPoint' },
   { id: 'cr-hard', tier: 'hard', game: 'craps', label: 'Win a hardway bet at craps', target: 1, counts: 'craps.hardway' },
   { id: 'st-tosses', tier: 'easy', game: 'shoveltoss', label: 'Play 10 tosses of Shoveltoss', target: 10, counts: 'shoveltoss.toss' },

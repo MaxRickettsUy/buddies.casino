@@ -140,8 +140,8 @@ export function GlobalChat({ conn, onClose }: { conn: ChatConnection; onClose?: 
         {!messages.length && (
           <div class="chat-empty">
             <MessageCircle size={28} aria-hidden="true" />
-            <strong>Say hello to everyone</strong>
-            <span>Everyone in the lobby and at every table can read and reply here.</span>
+            <strong>No messages yet</strong>
+            <span>Shared across the lobby and every table.</span>
           </div>
         )}
         {rows}

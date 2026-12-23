@@ -55,7 +55,7 @@ export class FizzbeardRoom extends Table<Machine, never> {
       throw new GameError('That spin is already settled. Refresh to see the latest result.');
     if (!BETS.includes(bet) || (ball?.bonus && ball.bonus.bet !== bet)) throw new GameError('Choose a valid slot bet.');
     const cost = free ? 0 : bet;
-    if (w.bankroll < cost) throw new GameError('You don’t have enough for that bet.');
+    if (w.bankroll < cost) throw new GameError("You don't have enough for that bet.");
 
     const result = spin(bet, ball?.bonus ?? null, fizzIn(ball), this.roll);
     // Paid on top of the round, so it doesn't use up what the free spins it sets off can pay.

@@ -118,7 +118,7 @@ function InspectModal({
                   <button type="button" class="vault-buy-btn" disabled>
                     Buy for {money(item.price)}
                   </button>
-                  <p class="vault-msg">Sit down at a table once to open your wallet before buying.</p>
+                  <p class="vault-msg">Sit down at a table first to start your bankroll before buying.</p>
                 </>
               ) : !canAfford ? (
                 <>
@@ -126,7 +126,7 @@ function InspectModal({
                     Need {money(shortfall)} more in bankroll
                   </button>
                   <p class="vault-msg">
-                    Paid from your spendable bankroll ({money(bankroll)} available — money in play doesn't count).
+                    Paid from your off-table bankroll ({money(bankroll)} available; chips in play don't count).
                   </p>
                 </>
               ) : (
@@ -224,7 +224,7 @@ export default function VaultPage() {
           <div>
             <h1 class="vault-title">The Vault</h1>
             <p class="vault-lede">
-              Numbered collectibles for your winnings. Buying leaves your profit untouched, and any item sells back to the house for {SELL_BACK_PERCENT}% of its price.
+              Limited-run collectibles for your winnings. Any item can be sold back to the house for {SELL_BACK_PERCENT}%.
             </p>
           </div>
           {vault && vault.bankroll !== null && (

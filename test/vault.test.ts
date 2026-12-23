@@ -94,7 +94,7 @@ describe('buying and selling', () => {
 
   test('you cannot buy without a wallet, buy a duplicate, or sell an item you do not own', () => {
     const ws = makeWallets();
-    assert.throws(() => buyVaultItem(ws, 't-ghost', 'jersey'), /open your wallet/);
+    assert.throws(() => buyVaultItem(ws, 't-ghost', 'jersey'), /start your bankroll/);
     assert.throws(() => buyVaultItem(ws, 't-ghost', 'not-real'), /isn't in the Vault/);
 
     richPlayer(ws, 't-ana', 'Ana', 20000);

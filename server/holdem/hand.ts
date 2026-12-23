@@ -175,7 +175,7 @@ export class HoldemHand {
         }
         if (action.kind === 'bet' && this.currentBet > 0) throw new GameError('There is already a bet: raise instead.');
         if (action.kind === 'raise' && this.currentBet === 0) throw new GameError('There is no bet to raise: bet instead.');
-        if (opts.minTo === null) throw new GameError('The betting is not open to you again: call or fold.');
+        if (opts.minTo === null) throw new GameError("You can't re-raise here — call or fold.");
         const allIn = to === opts.maxTo;
         if (to < opts.minTo && !allIn) throw new GameError(`The least you can ${this.currentBet ? 'raise to' : 'bet'} is $${opts.minTo}.`);
         const raise = to - this.currentBet;

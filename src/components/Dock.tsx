@@ -479,7 +479,7 @@ export function Dock({
         note = inRound ? 'Cards are coming out.' : "You're sitting this round out. Place a bet when it ends.";
         break;
       case 'insurance':
-        note = 'Waiting for the others to decide on insurance.';
+        note = 'Waiting on the others to decide on insurance.';
         break;
       case 'playing':
         note = turnPlayer ? `${turnPlayer.name} is playing.` : 'The dealer is checking for blackjack.';

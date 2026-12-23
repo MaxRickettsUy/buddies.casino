@@ -109,7 +109,7 @@ export function RoulettePlay({ table, conn }: { table: RouletteView; conn: Conne
         <section class="dock rl-dock">
           <p class="dock-note">
             {table.waiting.some((w) => w.id === conn.playerId)
-              ? "The table's full for this spin. You'll sit down as soon as it lands."
+              ? "The table's full for this spin. You'll sit down as soon as it ends."
               : "You've left your seat."}
           </p>
         </section>

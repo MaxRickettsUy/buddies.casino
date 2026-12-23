@@ -168,7 +168,7 @@ export function HoldemDock({
     let note: string;
     let button: preact.ComponentChildren;
     if (!broke) {
-      note = "You're sitting out: hands are dealt around you.";
+      note = "You're sitting out.";
       button = (
         <button type="button" class="btn primary" onClick={() => onSeat('sit-in')}>
           Deal me back in
@@ -183,7 +183,7 @@ export function HoldemDock({
       );
     } else if (onLeave && bank < view.blinds.big) {
       // Not broke enough for a buyback, but short of this table's big blind: somewhere cheaper.
-      note = `Your ${money(bank)} is less than this table's ${money(view.blinds.big)} big blind.`;
+      note = `Your ${money(bank)} bankroll is below this table's ${money(view.blinds.big)} big blind.`;
       button = (
         <button type="button" class="btn primary" onClick={onLeave}>
           Find a cheaper table
@@ -229,7 +229,7 @@ export function HoldemDock({
     else if (waitingOn)
       note = (
         <>
-          Waiting for {waitingOn.name} <Countdown deadline={view.deadline} skew={skew} />
+          Waiting on {waitingOn.name} <Countdown deadline={view.deadline} skew={skew} />
         </>
       );
     else note = 'Dealing…';

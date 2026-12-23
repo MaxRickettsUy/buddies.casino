@@ -243,7 +243,7 @@ function ProfileDetails({
         </h3>
         {found.length > 0 && (
           <p class="profile-note collection-note">
-            Click a card back you've found to sit down at its table. Any back you've found can also be the look of a table you open.
+            Select any unlocked card back to visit its table, or use it when opening your own.
           </p>
         )}
         <ul class="collection-grid">
@@ -356,7 +356,7 @@ function AccountSection({ profile, setProfile }: { profile: Profile; setProfile:
             Log in as <strong>{name}</strong> with your password on any device.
           </>
         ) : (
-          'No password yet, so this account lives in this browser only. Set one to play on your other devices too.'
+          'No password set — this account is only saved in this browser. Add one to play on other devices.'
         )}
       </p>
       <div class="profile-dev-actions">
@@ -386,7 +386,7 @@ function AccountSection({ profile, setProfile }: { profile: Profile; setProfile:
           warning={
             profile.hasPassword
               ? undefined
-              : `Logging in replaces ${name} on this browser. It has no password, so it'll be gone for good, with its money, record and card backs.`
+              : `Logging in will permanently replace ${name} in this browser (including its bankroll, stats, and card backs), since it has no password.`
           }
         />
       )}

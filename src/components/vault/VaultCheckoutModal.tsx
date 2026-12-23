@@ -395,7 +395,7 @@ export function VaultSuccessModal({
 
           <div class="vco-body">
             <div class="vault-detail-maker">The Vault at buddies.casino</div>
-            <h2 class="vco-heading">It’s in the bag</h2>
+            <h2 class="vco-heading">It's in the bag</h2>
 
             <div class="vco-item-row">
               <div class="vco-item-thumb">

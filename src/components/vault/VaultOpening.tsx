@@ -66,9 +66,9 @@ export function VaultOpeningCard({ onClose }: { onClose: () => void }) {
           The Vault
         </h2>
         <p class="unlock-text">
-          Turn your winnings into rare, numbered watches, chains, gold coins and holo cards, from {money(Math.min(...prices))} to {money(Math.max(...prices))}. There are never more than {mostOfOne} of anything.
+          Spend your winnings on numbered watches, chains, gold coins, and holo cards — {money(Math.min(...prices))} to {money(Math.max(...prices))}, with at most {mostOfOne} of any piece.
         </p>
-        <p class="unlock-text vo-fine">Show yours off on your profile, or sell it back for {SELL_BACK_PERCENT}% of its price.</p>
+        <p class="unlock-text vo-fine">Show them off on your profile, or sell any piece back for {SELL_BACK_PERCENT}%.</p>
         <div class="unlock-actions">
           <button type="button" class="btn primary" onClick={onClose} autoFocus>
             Step inside

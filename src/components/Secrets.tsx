@@ -46,7 +46,7 @@ export function SecretsSteps({ onClose }: { onClose: () => void }) {
     {
       kicker: 'Secret tables',
       title: `${COUNT[LOOK_IDS.length] ?? LOOK_IDS.length} tables you won't find in the lobby`,
-      text: 'Each one has its own felt, printing and card back. To sit down at one, you need its four-letter table code.',
+      text: 'Each one has its own custom felt and card back. You just need its four-letter table code to get in.',
       art: (
         <div class="secrets-fan" aria-hidden="true">
           {[0, 1, 2].map((i) => (
@@ -60,7 +60,7 @@ export function SecretsSteps({ onClose }: { onClose: () => void }) {
     {
       kicker: 'Hints',
       title: 'Your profile has a hint for each one',
-      text: "It shows the first and last letters of every code you haven't found. Guess the two letters in the middle, then join with the code from the lobby.",
+      text: "You'll see the first and last letters of each code you haven't found. Fill in the middle two and enter it in the lobby.",
       art: (
         <ul class="secrets-hints" aria-hidden="true">
           {SECRET_HINTS.slice(0, 3).map((hint, i) => (
@@ -76,7 +76,7 @@ export function SecretsSteps({ onClose }: { onClose: () => void }) {
     {
       kicker: 'The reward',
       title: `${money(FIND_REWARD)} for each one you find`,
-      text: `The first time you sit down at a secret table, its card back joins your collection and ${money(FIND_REWARD)} goes in your bankroll.`,
+      text: `The first time you sit down at a secret table, you unlock its card back and get ${money(FIND_REWARD)} added to your bankroll.`,
       art: (
         <div class="secrets-reward" aria-hidden="true">
           <span class="unlock-rays" />

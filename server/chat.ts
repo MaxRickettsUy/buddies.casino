@@ -19,7 +19,7 @@ export class GlobalChat {
     // One line of plain text. Strip directional overrides and keep emoji sequences intact.
     const text = raw.replace(/[\u202a-\u202e\u2066-\u2069\u200b]/g, '').replace(/[\s\p{Cc}]+/gu, ' ').trim();
     if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(text)) throw new GameError('Write a message first.');
-    if (isOffensiveName(text)) throw new GameError('Please rephrase that message.');
+    if (isOffensiveName(text)) throw new GameError("That message isn't allowed here.");
     const message = { id: newId(), publicId: publicId(wallet.token), name: wallet.username, emoji: wallet.emoji ?? null, text, at: Date.now() };
     this.messages.push(message);
     if (this.messages.length > CHAT_HISTORY) this.messages.shift();

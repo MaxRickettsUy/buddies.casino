@@ -260,7 +260,7 @@ export class Room extends Table<Player, Npc> {
     if (p.stackLimit === null) throw new GameError("You're playing with your whole bankroll.");
     if (p.inRound) throw new GameError('Wait for this round to finish.');
     if (p.stack >= this.rules.minBet) throw new GameError('Reload once your stack runs below the minimum bet.');
-    if (p.wallet.bankroll < this.rules.minBet) throw new GameError('Your bankroll is too low to reload. Rebuy first.');
+    if (p.wallet.bankroll < this.rules.minBet) throw new GameError('Your bankroll is too low to reload. Get a buyback first.');
     p.stack = Math.min(p.stackLimit, p.wallet.bankroll);
     this.emit();
   }
@@ -515,7 +515,7 @@ export class Room extends Table<Player, Npc> {
 
   private decideInsurance(p: Player, take: boolean) {
     const cost = p.hands[0].bet / 2;
-    if (take && this.funds(p) < cost) throw new GameError(`Insurance costs $${fmt(cost)} and your bankroll is short.`);
+    if (take && this.funds(p) < cost) throw new GameError(`Not enough in your bankroll for $${fmt(cost)} insurance.`);
     p.insuranceDecided = true;
     p.insurance = take ? cost : 0;
     if (take) {

@@ -69,7 +69,7 @@ export function BlackjackStackSetting({ table, me, send }: { table: BlackjackVie
         <span class="listed-note">
           {me.stackLimit === null
             ? 'Playing with your whole bankroll'
-            : `Playing with ${money(me.stackLimit)} at a time; reload from your bankroll when it runs out`}
+            : `Capped at ${money(me.stackLimit)} at a time — reload from your bankroll when it runs out`}
         </span>
       </span>
       <div class="stack-choices" role="radiogroup" aria-label="Table stack">

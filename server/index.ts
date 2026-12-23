@@ -616,7 +616,7 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
         const problem =
           buybackProblem(w) ??
           (buybacksLeft(w).left === 0 ? `That's your ${BUYBACKS_PER_DAY} buybacks for today. You get ${BUYBACKS_PER_DAY} more tomorrow.` : null) ??
-          (playing() ? 'Finish the round you’re in first. If you still need a buyback, there’s a button for it at the table.' : null);
+          (playing() ? "Finish the round you're in first. If you still need a buyback, there's a button for it at the table." : null);
         if (problem) return reply(409, { error: problem });
       }
       if (isWeekly) w.weeklyAt = Date.now();
@@ -632,7 +632,7 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
         .then((body) => {
           const move = (body as { move?: unknown } | null)?.move;
           const view = move && typeof move === 'object' ? games.move(token, move as never) : null;
-          reply(view ? 200 : 400, view ?? { error: "That move isn't one you can make." });
+          reply(view ? 200 : 400, view ?? { error: "You can't make that move." });
         })
         .catch((e) => failed(res, e));
       return;
@@ -965,7 +965,7 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
         // You sit down as your username (server/accounts.ts), whatever name the browser sent. A
         // browser without one is asked for it first (src/components/SignUp.tsx).
         const name = wallets.has(msg.token) ? wallets.get(msg.token).username : undefined;
-        if (!name) return send({ t: 'error', message: 'Pick a username first: reload the page.', fatal: true });
+        if (!name) return send({ t: 'error', message: 'Pick a username first — reload the page.', fatal: true });
         if (msg.t === 'chat-join') {
           token = msg.token;
           socketToken.set(ws, token);
@@ -990,7 +990,7 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
             const found = wallets.has(msg.token) ? (wallets.get(msg.token).backs ?? []) : [];
             const code = codeOfLook(look);
             if (!isLookId(look) || !code || (!DEV && !found.includes(code)))
-              return send({ t: 'error', message: "You haven't found that card back yet: find its secret table first.", fatal: true });
+              return send({ t: 'error', message: 'Unlock that card back by finding its secret table first.', fatal: true });
           }
           if (!newTablesPerMinute.take(ip) || !newTablesPerHour.take(ip))
             return send({ t: 'error', message: "You've opened a lot of tables. Wait a bit before opening another.", fatal: true });

@@ -37,7 +37,7 @@ const DEAL_STEP = 260;
 /** A bead on the scoreboard: who won, with a dot for each hand that paired. */
 function BeadMark({ bead, latest }: { bead: Bead; latest?: boolean }) {
   return (
-    <span class={`bc-bead ${bead.winner}${latest ? ' latest' : ''}`} title={`${WINNER_NAMES[bead.winner]}${bead.natural ? ', a natural' : ''}`}>
+    <span class={`bc-bead ${bead.winner}${latest ? ' latest' : ''}`} title={`${WINNER_NAMES[bead.winner]}${bead.natural ? ' (natural)' : ''}`}>
       {WINNER_NAMES[bead.winner][0]}
       {bead.bankerPair && <i class="bc-dot banker" />}
       {bead.playerPair && <i class="bc-dot player" />}
@@ -57,7 +57,7 @@ function Scoreboard({ road }: { road: Bead[] }) {
     <div class="bc-score">
       <button type="button" class="bc-strip" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="This shoe's results: show the scoreboard" disabled={road.length === 0}>
         {road.length === 0 ? (
-          <span class="rl-recent-empty">A new shoe</span>
+          <span class="rl-recent-empty">No rounds yet</span>
         ) : (
           recent.map((b, i) => <BeadMark key={road.length - i} bead={b} latest={i === 0} />)
         )}
@@ -110,8 +110,12 @@ function Call({ view, mood }: { view: BaccaratView; mood: 'up' | 'down' | null }
   const o = view.outcome;
   let text: string;
   if (o) {
-    text = o.winner === 'tie' ? `Tie, ${o.playerTotal} each` : `${WINNER_NAMES[o.winner]} wins, ${Math.max(o.playerTotal, o.bankerTotal)} to ${Math.min(o.playerTotal, o.bankerTotal)}`;
-    if (o.bankerSeven) text += '. Banker bets push on a three-card 7';
+    text =
+      o.winner === 'tie'
+        ? `Tie, ${o.playerTotal} each`
+        : o.bankerSeven
+          ? `Banker ${Math.max(o.playerTotal, o.bankerTotal)} to ${Math.min(o.playerTotal, o.bankerTotal)} (3-card 7 — Banker pushes)`
+          : `${WINNER_NAMES[o.winner]} wins, ${Math.max(o.playerTotal, o.bankerTotal)} to ${Math.min(o.playerTotal, o.bankerTotal)}`;
   } else text = view.phase === 'betting' ? 'Place your bets' : 'No more bets';
   return (
     <p class="bc-call" aria-live="polite">
@@ -244,7 +248,7 @@ export function BaccaratTable({
               <span class="bc-spot-name">{b.label}</span>
               <span class="bc-spot-pays">
                 Pays {paysLabel(b)}
-                {b.id === 'banker' && <span class="bc-spot-note">, a three-card 7 pushes</span>}
+                {b.id === 'banker' && <span class="bc-spot-note"> · 3-card 7 pushes</span>}
               </span>
               <Chips id={b.id} seats={seats} />
             </button>

@@ -274,7 +274,7 @@ function changeProblem(id: string, was: number, now: number, point: Point | null
       return point && now > was ? "Don't Pass goes down before the come-out. Once there's a point, you can only take it down." : null;
     case 'come':
     case 'dontcome':
-      return point ? null : `${b.label} bets go down once there's a point. On a come-out, bet the ${b.kind === 'come' ? 'Pass Line' : "Don't Pass"}.`;
+      return point ? null : `${b.label} bets go down once there's a point. On a come-out, bet ${b.kind === 'come' ? 'the Pass Line' : "Don't Pass"}.`;
     case 'come-on':
       return 'A Come bet on its number stays until it wins or loses.';
     case 'dontcome-on':
@@ -292,10 +292,10 @@ function amountProblem(id: string, amount: number, bets: Bets, point: Point | nu
   const b = BETS.get(id)!;
   if (b.kind === 'odds' || b.kind === 'lay') {
     const most = maxOdds(bets, id, point);
-    if (most === 0) return `Put a bet on ${BETS.get(b.behind!)!.label} before its odds.`;
+    if (most === 0) return `Place a ${BETS.get(b.behind!)!.label} bet before adding odds.`;
     const step = oddsStep(id, point);
     if (amount % step) return `Odds on ${oddsNumber(b, point)} go in ${money(step)}s, so they pay whole dollars.`;
-    if (amount > most) return `The most odds there are ${money(most)}.`;
+    if (amount > most) return `Max odds here are ${money(most)}.`;
     return null;
   }
   if (amount < b.min) return `${b.label} is at least ${money(b.min)}.`;

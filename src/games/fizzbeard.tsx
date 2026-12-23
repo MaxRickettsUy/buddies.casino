@@ -23,7 +23,7 @@ export function FizzbeardPlay({ table, conn, onSpinning }: { table: FizzbeardVie
     [onSpinning],
   );
   useEffect(() => setPending(false), [me?.serial, conn.error, conn.status]);
-  if (!me) return <p class="dock-note">You’ve left your seat.</p>;
+  if (!me) return <p class="dock-note">You've left your seat.</p>;
   const player = table.players.find(p => p.id === watch) ?? me;
   const react = (emoji: string) => conn.send({ t: 'react', emoji });
   const play = (bet: number) => {

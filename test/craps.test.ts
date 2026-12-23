@@ -312,9 +312,9 @@ describe('steps, limits and what a bet can do once it is down', () => {
     assert.equal(maxOdds({ come9: 15 }, 'odds-come9', null), 60);
     assert.equal(maxOdds({}, 'odds-pass', 6), 0);
     assert.equal(betsProblem({ pass: 10 }, { pass: 10, 'odds-pass': 50 }, 6, 100), null);
-    assert.match(betsProblem({ pass: 10 }, { pass: 10, 'odds-pass': 55 }, 6, 100)!, /most odds there are \$50/);
+    assert.match(betsProblem({ pass: 10 }, { pass: 10, 'odds-pass': 55 }, 6, 100)!, /Max odds here are \$50/);
     assert.match(betsProblem({ pass: 10 }, { pass: 10, 'odds-pass': 7 }, 5, 100)!, /\$2s/);
-    assert.match(betsProblem({}, { 'odds-come5': 10 }, 4, 100)!, /Come on 5 before its odds/);
+    assert.match(betsProblem({}, { 'odds-come5': 10 }, 4, 100)!, /Come on 5 bet before adding odds/);
     assert.match(betsProblem({}, { pass: 10, 'odds-pass': 10 }, null, 100)!, /once there is a point/);
   });
 
@@ -353,7 +353,7 @@ describe('steps, limits and what a bet can do once it is down', () => {
     assert.equal(betsProblem({ pass: 10 }, { pass: 0 }, null, 100), null, 'before the come-out it can come down');
     assert.equal(betsProblem({ dont: 10 }, { dont: 5 }, 6, 100), null);
     assert.match(betsProblem({ dont: 10 }, { dont: 15 }, 6, 100)!, /only take it down/);
-    assert.match(betsProblem({ dont: 10, 'odds-dont': 60 }, { dont: 5, 'odds-dont': 60 }, 6, 100)!, /most odds there are \$30/);
+    assert.match(betsProblem({ dont: 10, 'odds-dont': 60 }, { dont: 5, 'odds-dont': 60 }, 6, 100)!, /Max odds here are \$30/);
     assert.match(betsProblem({}, { come: 10 }, null, 100)!, /once there's a point/);
     assert.match(betsProblem({ come6: 10 }, { come6: 0 }, 4, 100)!, /stays until it wins or loses/);
     assert.equal(betsProblem({ dontcome6: 10 }, { dontcome6: 0 }, 4, 100), null);

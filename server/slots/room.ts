@@ -49,7 +49,7 @@ export class SlotsRoom extends Table<Machine, never> {
       throw new GameError('That spin is already settled. Refresh to see the latest result.');
     if (!BETS.includes(bet) || (w.slotBonus && w.slotBonus.bet !== bet)) throw new GameError('Choose a valid slot bet.');
     const cost = free ? 0 : bet;
-    if (w.bankroll < cost) throw new GameError('You don’t have enough for that bet.');
+    if (w.bankroll < cost) throw new GameError("You don't have enough for that bet.");
     const result = spin(bet, w.slotBonus ?? null, this.draw);
     const wonJackpot = free ? 0 : this.jackpot.spin(bet, p.name);
     if (wonJackpot) {

@@ -89,7 +89,7 @@ export const GAMES: GameInfo[] = [
     path: '/fizzbeard',
     name: "Fizzbeard's Folly",
     tagline: 'Slots with a drunken wizard and a potion that runs over',
-    blurb: 'Fill the wizard’s potion with fizz. When it runs over, it’s Happy Hour.',
+    blurb: "Fill the wizard's potion with fizz. When it runs over, it's Happy Hour.",
     stakes: 'Spins from $5',
     exclusive: true,
   },
@@ -140,7 +140,7 @@ export const GAMES: GameInfo[] = [
     path: '/roulette',
     name: 'Roulette',
     tagline: 'The whole table bets on every spin',
-    blurb: 'One wheel, one layout, everyone’s chips in their own colour.',
+    blurb: "One wheel, one layout, everyone's chips in their own color.",
     stakes: 'Chips from $1',
   },
   {
@@ -163,7 +163,7 @@ function FizzbeardHow() {
         <li>Now and then Fizzbeard hiccups, and his wand turns 2 to 4 symbols wild.</li>
         <li>Every fizz goes in one of three balls, and each runs over into its own game: the mini pops bubbles with prizes in them, the minor gives you 3 free spins with a hiccup on each, and the big one gives you 8 free spins where every fizz raises your multiplier.</li>
       </ol>
-      <p class="room-how-note">How full a ball looks is for show: every fizz has the same chance of making its ball run over, however much is in there. Any paid spin can also win the progressive jackpot, which grows with every spin at every table. Up to six friends can play side by side.</p>
+      <p class="room-how-note">How full a ball looks is just for show — every fizz has the same odds of triggering a bonus. Any paid spin can also hit the shared progressive jackpot. Up to six friends can play side by side.</p>
     </section>
   );
 }
@@ -222,10 +222,10 @@ function RouletteHow() {
       <h2 class="open-title">How to play</h2>
       <ol>
         <li>Pick a chip (from $1) and tap any number, split, street, corner, dozen, column, or even-money box on the layout.</li>
-        <li>Press Spin when you're done betting. Everyone at the table shares one wheel and one layout in their own chip colour.</li>
+        <li>Press Spin when you're done betting. Everyone at the table shares one wheel and one layout in their own chip color.</li>
         <li>Straight-up numbers pay 35 to 1, splits 17 to 1, corners 8 to 1, dozens and columns 2 to 1, and even-money bets 1 to 1.</li>
       </ol>
-      <p class="room-how-note">Single-zero European wheel. Every spin is independent, whatever the recent numbers show.</p>
+      <p class="room-how-note">Single-zero European wheel.</p>
     </section>
   );
 }
@@ -241,7 +241,7 @@ function CrapsHow() {
         <li>If the point comes up again before a 7, you win. If a 7 comes first, you lose and the dice move on.</li>
         <li>Once there's a point, you can add odds behind your bet. They pay true odds, so the house has no edge on them.</li>
       </ol>
-      <p class="room-how-note">Pass Line with full odds is the best bet on the table. The one-roll bets are the worst. Every throw is independent.</p>
+      <p class="room-how-note">Pass Line with full odds is the best bet on the table. The one-roll bets are the worst.</p>
     </section>
   );
 }
@@ -254,11 +254,11 @@ function BaccaratHow() {
       <ol>
         <li>Put chips on Player or Banker, and on Tie or a Pair if you like. Then press Deal.</li>
         <li>The dealer deals two cards to each hand. Tens and faces count 0, aces 1, and a total over 9 keeps only its last digit, so 7 and 8 make 5.</li>
-        <li>An 8 or 9 on two cards is a natural and ends the round. Otherwise each hand may take a third card, by fixed rules. Nobody decides anything.</li>
-        <li>The hand closer to 9 wins. Player and Banker pay even money and push on a tie. A Banker win with three cards totalling 7 pushes Banker bets.</li>
+        <li>An 8 or 9 on two cards is a natural and ends the round. Otherwise, third cards are drawn automatically by fixed rules.</li>
+        <li>The hand closer to 9 wins. Player and Banker pay even money and push on a tie. A Banker win with three cards totaling 7 pushes Banker bets.</li>
         <li>Tie pays 8 to 1. Each Pair pays 11 to 1 when that hand's first two cards are the same rank.</li>
       </ol>
-      <p class="room-how-note">Banker is the best bet on the table, then Player. Tie and the Pairs are the worst. Every round is independent, whatever the scoreboard shows.</p>
+      <p class="room-how-note">Banker is the best bet on the table, then Player. Tie and the Pairs are the worst.</p>
     </section>
   );
 }
@@ -274,7 +274,7 @@ function ShovelHow() {
         <li>In pays 4 to 5 and Out pays 6 to 5. A stick counts as in, so In wins on a stick too.</li>
         <li>Stick pays 23 to 1. Perfect stick, standing dead upright, pays 191 to 1 and wins Stick and In as well.</li>
       </ol>
-      <p class="room-how-note">In and Out are the best bets on the table. Every toss is independent.</p>
+      <p class="room-how-note">In and Out are the best bets on the table.</p>
     </section>
   );
 }

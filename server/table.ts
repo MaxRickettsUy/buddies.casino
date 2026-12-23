@@ -200,7 +200,7 @@ export abstract class Table<P extends Seat, N extends HouseNpc = HouseNpc> {
         // Every seat is taken mid-hand. If an NPC holds one, they'll give it up when the hand ends
         // and this person sits down then.
         const npc = existing?.waitingForSeat ? undefined : this.seatedPlayers().find((q) => q.npc && !q.npc.departing);
-        if (!npc && !existing?.waitingForSeat) throw new GameError('This table is full. Every seat is taken.');
+        if (!npc && !existing?.waitingForSeat) throw new GameError('This table is full.');
         if (npc) npc.npc!.departing = true;
         return this.waitForSeat(token, name, existing);
       }

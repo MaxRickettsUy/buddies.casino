@@ -98,7 +98,7 @@ export function buyVaultItem(
   now = Date.now(),
 ): { item: OwnedVaultItem; bankroll: number } {
   if (!isVaultItemId(itemId)) throw new GameError("That item isn't in the Vault.");
-  if (!wallets.has(token)) throw new GameError('Sit down at a table once to open your wallet before buying from the Vault.');
+  if (!wallets.has(token)) throw new GameError('Sit down at a table first to start your bankroll before buying from the Vault.');
   const item = VAULT_BY_ID[itemId];
   const w = wallets.get(token);
   if (w.vault?.some((v) => v.id === item.id)) throw new GameError(`You already own ${item.name}.`);

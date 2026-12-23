@@ -27,10 +27,10 @@ export const SIDE_INFO: Record<SideBet, { name: string; short: string; wins: str
     name: 'Perfect Pairs',
     short: 'Pairs',
     wins: 'Your first two cards are a pair',
-    summary: 'Pair 6:1, same colour 12:1, same suit 25:1',
+    summary: 'Pair 6:1, same color 12:1, same suit 25:1',
     pays: [
       ['Mixed pair (red and black)', 6],
-      ['Coloured pair (same colour)', 12],
+      ['Colored pair (same color)', 12],
       ['Perfect pair (same suit)', 25],
     ],
   },
@@ -76,7 +76,7 @@ const value = (c: Card) => (c.rank === 'A' ? 11 : ['10', 'J', 'Q', 'K'].includes
 export function judgePairs(a: Card, b: Card): SideOutcome {
   if (a.rank !== b.rank) return { pays: 0, label: 'No pair' };
   if (a.suit === b.suit) return { pays: 25, label: 'Perfect pair' };
-  if (RED.has(a.suit) === RED.has(b.suit)) return { pays: 12, label: 'Coloured pair' };
+  if (RED.has(a.suit) === RED.has(b.suit)) return { pays: 12, label: 'Colored pair' };
   return { pays: 6, label: 'Mixed pair' };
 }
 
@@ -112,7 +112,7 @@ export function judgeBust(dealer: Card[]): SideOutcome {
   if (total <= 21) return { pays: 0, label: 'Dealer stood' };
   const n = dealer.length;
   const pays = n >= 8 ? 250 : ({ 3: 1, 4: 2, 5: 9, 6: 50, 7: 100 } as Record<number, number>)[n] ?? 1;
-  return { pays, label: `Dealer bust with ${n} cards` };
+  return { pays, label: `Dealer busted with ${n} cards` };
 }
 
 /** One side bet's result this round, as the table shows it. */

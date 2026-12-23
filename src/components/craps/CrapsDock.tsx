@@ -102,7 +102,7 @@ export function CrapsDock({
         disabled={settling}
         aria-pressed={me.ready}
         onClick={() => onMove({ kind: 'ready', ready: !me.ready })}
-        title={me.ready ? `${shooter.name} throws once everyone is ready. Tap again for more time to bet.` : `Done betting: ${shooter.name} throws once everyone is ready.`}
+        title={me.ready ? `${shooter.name} throws when everyone is ready (tap again to cancel).` : `Mark ready — ${shooter.name} throws when everyone is ready.`}
       >
         {me.ready && <Check size={16} aria-hidden="true" />}
         Ready
@@ -158,7 +158,7 @@ export function CrapsDock({
           class="btn ghost"
           disabled={!Object.keys(odds).length || betTotal(odds) - betTotal(Object.fromEntries(Object.keys(odds).map((id) => [id, bets[id] ?? 0]))) > me.bank}
           onClick={() => onChange(odds)}
-          title="Full odds behind every bet that can take them"
+          title="Add max odds to eligible bets"
         >
           Max odds
         </button>
@@ -167,7 +167,7 @@ export function CrapsDock({
           class="btn ghost"
           disabled={!canClear}
           onClick={() => onChange(Object.fromEntries(Object.keys(bets).filter((id) => canTakeDown(id, view.point)).map((id) => [id, 0])))}
-          title="Take down everything that can come down"
+          title="Clear all removable bets"
         >
           Clear
         </button>

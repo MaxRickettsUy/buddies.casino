@@ -93,7 +93,7 @@ describe('betting', () => {
     h.act('c', { kind: 'call' });
     assert.equal(h.toAct!.id, 'a');
     assert.equal(h.options('a')!.minTo, null, 'a can only call or fold');
-    assert.throws(() => h.act('a', { kind: 'raise', to: 30 }), /not open to you/);
+    assert.throws(() => h.act('a', { kind: 'raise', to: 30 }), /can't re-raise/);
     h.act('a', { kind: 'call' });
     assert.equal(h.step, 'deal');
   });

@@ -133,7 +133,7 @@ export function accountApi(method: string, path: string, query: URLSearchParams,
           if (bad) return reply(400, { error: bad });
         }
         const had = wallets.has(token) ? wallets.get(token).username : undefined;
-        if (had) return reply(409, { error: `This browser already has an account: ${had}.` });
+        if (had) return reply(409, { error: `This browser is already signed in as ${had}.` });
         if (!ctx.allow('signup', ctx.ip)) return reply(429, { error: TOO_MANY });
         const hashed = password === null ? null : await hashPassword(password as string);
         // Checked again: the name could have gone while the password was hashing.

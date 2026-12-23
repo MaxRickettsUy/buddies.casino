@@ -156,7 +156,7 @@ export function buybacksLeft(wallet: Wallet, now = Date.now()): { left: number; 
  */
 export function buybackProblem(wallet: Wallet): string | null {
   // Owning any Vault item means selling one back to raise money rather than taking a buyback.
-  if (wallet.vault?.length) return 'Sell a Vault item from your profile to raise money instead of taking a buyback.';
+  if (wallet.vault?.length) return 'Sell a Vault item from your profile before taking a buyback.';
   // Chips sitting on poker tables count, so they can't be parked there to claim a buyback.
   if (holdings(wallet) >= BUYBACK_BELOW) return `You can play for a buyback once your bankroll drops below $${BUYBACK_BELOW}.`;
   return null;

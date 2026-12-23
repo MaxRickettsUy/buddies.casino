@@ -34,7 +34,7 @@ export function BuybackPrompt({ onAsk, hold = false }: { onAsk: (offer: boolean)
   if (left === 0)
     return (
       <button type="button" class="btn ghost" disabled>
-        No buybacks left today: {BUYBACKS_PER_DAY} more tomorrow
+        No buybacks left today ({BUYBACKS_PER_DAY} more tomorrow)
       </button>
     );
   return (

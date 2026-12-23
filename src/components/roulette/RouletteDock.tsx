@@ -65,7 +65,7 @@ export function RouletteDock({
         {clock}
         <p class="dock-note rl-dock-note">
           <span>
-            {money(total)} down.{' '}
+            {money(total)} bet.{' '}
             {waiting.length ? (
               <>
                 Waiting on {nameList(waiting)}
@@ -141,7 +141,7 @@ export function RouletteDock({
             <Undo2 size={18} aria-hidden="true" />
           </button>
           {repeat ? (
-            <button type="button" class="btn ghost" disabled={!canRepeat} onClick={() => onBets(repeat)} title={`Last spin's ${money(betTotal(repeat))} again`}>
+            <button type="button" class="btn ghost" disabled={!canRepeat} onClick={() => onBets(repeat)} title={`Repeat last bet (${money(betTotal(repeat))})`}>
               <Repeat2 size={16} aria-hidden="true" /> Repeat
             </button>
           ) : (

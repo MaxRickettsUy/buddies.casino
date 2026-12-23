@@ -58,7 +58,7 @@ export function VaultShowcase({
           <a href="/vault" onClick={navClick('/vault', go)}>
             Visit The Vault
           </a>{' '}
-          to spend winnings on numbered pieces.
+          to browse numbered collectibles.
         </p>
       ) : (
         <ul class="showcase-grid">
