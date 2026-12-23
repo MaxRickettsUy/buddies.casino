@@ -248,7 +248,7 @@ export function BaccaratTable({
               <span class="bc-spot-name">{b.label}</span>
               <span class="bc-spot-pays">
                 Pays {paysLabel(b)}
-                {b.id === 'banker' && <span class="bc-spot-note"> · 3-card 7 pushes</span>}
+                {b.id === 'banker' && <span class="bc-spot-note">, 3-card 7 pushes</span>}
               </span>
               <Chips id={b.id} seats={seats} />
             </button>
