@@ -40,6 +40,8 @@ import { HoldemBank, HoldemPlay, HoldemSeatSettings } from './games/holdem.tsx';
 import { CrapsBank, CrapsPlay, CrapsSeatSettings } from './games/craps.tsx';
 import { ShoveltossBank, ShoveltossPlay } from './games/shoveltoss.tsx';
 import { BaccaratBank, BaccaratPlay } from './games/baccarat.tsx';
+import { FizzbeardBank, FizzbeardPlay } from './games/fizzbeard.tsx';
+import { FizzbeardPreview } from './components/fizzbeard/FizzbeardPreview.tsx';
 import { SlotsBank, SlotsPlay } from './games/slots.tsx';
 import { SlotsPreview } from './components/slots/SlotsPreview.tsx';
 import { BaccaratPreview } from './components/baccarat/BaccaratPreview.tsx';
@@ -273,6 +275,10 @@ function App() {
     const me = table.players.find(p => p.id === conn.playerId);
     play = <SlotsPlay table={table} conn={conn} onSpinning={setSlotSpinning} />;
     if (me) bank = <SlotsBank me={me} net={table.nets[me.id]} spinning={slotSpinning} />;
+  } else if (table.game === 'fizzbeard') {
+    const me = table.players.find((p) => p.id === conn.playerId);
+    play = <FizzbeardPlay table={table} conn={conn} onSpinning={setSlotSpinning} />;
+    if (me) bank = <FizzbeardBank me={me} net={table.nets[me.id]} spinning={slotSpinning} />;
   } else if (table.game === 'craps') {
     const me = table.players.find((p) => p.id === conn.playerId);
     play = <CrapsPlay table={table} conn={conn} />;
@@ -414,6 +420,8 @@ render(
     <ShoveltossPreview />
   ) : import.meta.env.DEV && path === '/slots-preview' ? (
     <SlotsPreview />
+  ) : import.meta.env.DEV && path === '/fizzbeard-preview' ? (
+    <FizzbeardPreview />
   ) : import.meta.env.DEV && path === '/baccarat-preview' ? (
     <BaccaratPreview />
   ) : VaultArt && path === '/vault-art' ? (
@@ -424,7 +432,7 @@ render(
     <App />
   )}
     {/* A first visit picks a username (or logs in) on any page but the development tools. */}
-    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|baccarat-preview|shoveltoss-art|vault-art)$/.test(path) && <FirstVisit />}
+    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|shoveltoss-art|vault-art)$/.test(path) && <FirstVisit />}
   </>,
   document.getElementById('app')!,
 );

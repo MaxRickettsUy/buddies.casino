@@ -15,11 +15,13 @@ import { PlayingCard } from './Card.tsx';
 import { IconPicker, NameIcon } from './Emoji.tsx';
 import { PageBar } from './PageBar.tsx';
 import { Die } from './craps/Dice.tsx';
+import { Cellar } from './fizzbeard/Cellar.tsx';
+import { Fizzbeard } from './fizzbeard/Fizzbeard.tsx';
 
 /*
  * The front of the casino, in three rooms:
  *   /          the entrance: a door for each game, and joining by code
- *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /slots
+ *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /slots, /fizzbeard
  *              a game's own room: its house rules, its open tables, and opening a new one
  *   /t/CODE    an invite: pick a name and sit down at that table
  */
@@ -81,6 +83,15 @@ interface GameInfo {
 /** The casino's games (docs/casino-plan.md, 1.6), our newest game first. */
 export const GAMES: GameInfo[] = [
   {
+    game: 'fizzbeard',
+    path: '/fizzbeard',
+    name: "Fizzbeard's Folly",
+    tagline: 'Slots with a drunken wizard and a potion that runs over',
+    blurb: 'Fill the wizard’s potion with fizz. When it runs over, it’s Happy Hour.',
+    stakes: 'Spins from $5',
+    exclusive: true,
+  },
+  {
     game: 'slots',
     path: '/slots',
     name: 'Le Shoppe De Sloppe',
@@ -139,6 +150,21 @@ export const GAMES: GameInfo[] = [
     stakes: 'Line bets from $5',
   },
 ];
+
+/** How to play Fizzbeard's Folly, in its room. */
+function FizzbeardHow() {
+  return (
+    <section class="room-how" aria-label="How to play">
+      <h2 class="open-title">How to play</h2>
+      <ol>
+        <li>Choose a bet from $5 to $50. Land a symbol on three or more reels in a row from the left, anywhere on them, to win.</li>
+        <li>Now and then Fizzbeard hiccups, and his wand turns 2 to 4 symbols wild.</li>
+        <li>Every fizz goes in his ball. When it runs over, you get 8 free spins, and each fizz in them raises your multiplier.</li>
+      </ol>
+      <p class="room-how-note">How full the ball looks is for show: every fizz has the same 1 in 100 chance of making it run over. Up to six friends can play side by side.</p>
+    </section>
+  );
+}
 
 /** How to play slots, in the slots room. */
 function SlotsHow() {
@@ -347,7 +373,7 @@ function whoIsPlaying(tables: TableListing[] | null, game: GameKind): string | n
 }
 
 /** A small scene of each game's table: the felt and a few cards, drawn for its door and its room. */
-const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots'>, Card[]> = {
+const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard'>, Card[]> = {
   blackjack: [
     { id: 'art-a', rank: 'A', suit: 'S' },
     { id: 'art-k', rank: 'K', suit: 'H' },
@@ -367,6 +393,18 @@ const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots
 };
 
 export function GameArt({ game }: { game: GameKind }) {
+  if (game === 'fizzbeard') {
+    return (
+      <div class="art art-fizzbeard" aria-hidden="true">
+        <div class="art-felt">
+          <div class="art-scene">
+            <Cellar />
+            <Fizzbeard fill={0.72} flavour={0} viewBox="30 0 590 590" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (game === 'slots') {
     return (
       <div class="art art-slots" aria-hidden="true">
@@ -988,14 +1026,15 @@ function GameRoom({
             <h2 class="open-title">Open your own</h2>
             <p class="room-open-copy">A fresh table with its own code. Anyone with the link can sit down.</p>
             {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
-            {info.game !== 'slots' && <LookPicker looks={looks} look={look} onPick={setLook} />}
+            {info.game !== 'slots' && info.game !== 'fizzbeard' && <LookPicker looks={looks} look={look} onPick={setLook} />}
             <button class="btn primary large" disabled={busy}>
-              {busy ? 'Finding your seat…' : info.game === 'slots' ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
+              {busy ? 'Finding your seat…' : info.game === 'slots' || info.game === 'fizzbeard' ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
             </button>
             <LobbyError error={error} />
           </form>
 
           {/* The game's rules, after the tables and Open your own: under the tables on a wide screen, last on a phone. */}
+          {info.game === 'fizzbeard' && <FizzbeardHow />}
           {info.game === 'slots' && <SlotsHow />}
           {info.game === 'blackjack' && <BlackjackHow />}
           {info.game === 'holdem' && <HoldemHow />}

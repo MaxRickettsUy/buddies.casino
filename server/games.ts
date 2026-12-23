@@ -7,6 +7,7 @@ import { RouletteRoom, type RouletteSnapshot } from './roulette/room.ts';
 import { ShoveltossRoom, type ShoveltossSnapshot } from './shoveltoss/room.ts';
 import { BaccaratRoom, type BaccaratSnapshot } from './baccarat/room.ts';
 import { SlotsRoom, type SlotsSnapshot } from './slots/room.ts';
+import { FizzbeardRoom, type FizzbeardSnapshot } from './fizzbeard/room.ts';
 import type { Jackpot } from './slots/jackpot.ts';
 import type { Wallets } from './wallets.ts';
 
@@ -17,14 +18,14 @@ import type { Wallets } from './wallets.ts';
  */
 
 /** A table of any game. */
-export type AnyTable = Room | HoldemRoom | RouletteRoom | CrapsRoom | ShoveltossRoom | BaccaratRoom | SlotsRoom;
+export type AnyTable = Room | HoldemRoom | RouletteRoom | CrapsRoom | ShoveltossRoom | BaccaratRoom | SlotsRoom | FizzbeardRoom;
 
 /**
  * A saved table of any game. One without a game is from before the casino: blackjack. `lastActive`
  * is when someone last sat down there, so an empty table's idle half hour carries on across a restart
  * rather than starting again; saves from before it was kept count from the restart.
  */
-export type TableSnapshot = (RoomSnapshot | HoldemSnapshot | RouletteSnapshot | CrapsSnapshot | ShoveltossSnapshot | BaccaratSnapshot | SlotsSnapshot) & { lastActive?: number };
+export type TableSnapshot = (RoomSnapshot | HoldemSnapshot | RouletteSnapshot | CrapsSnapshot | ShoveltossSnapshot | BaccaratSnapshot | SlotsSnapshot | FizzbeardSnapshot) & { lastActive?: number };
 
 /** A table as saved: its game's own snapshot, and when it was last in use. */
 export function saveTable(table: AnyTable): TableSnapshot {
@@ -32,9 +33,9 @@ export function saveTable(table: AnyTable): TableSnapshot {
 }
 
 /** The games a new table can be opened for. A game not listed here is refused, and its saved tables left out. */
-export const OPEN_GAMES: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'slots'];
+export const OPEN_GAMES: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'slots', 'fizzbeard'];
 
-export const GAME_NAMES: Record<GameKind, string> = { blackjack: 'Blackjack', holdem: "Texas Hold'em", roulette: 'Roulette', craps: 'Craps', shoveltoss: 'Shoveltoss', baccarat: 'Baccarat', slots: 'Le Shoppe De Sloppe' };
+export const GAME_NAMES: Record<GameKind, string> = { blackjack: 'Blackjack', holdem: "Texas Hold'em", roulette: 'Roulette', craps: 'Craps', shoveltoss: 'Shoveltoss', baccarat: 'Baccarat', slots: 'Le Shoppe De Sloppe', fizzbeard: "Fizzbeard's Folly" };
 
 /** A new table playing `game`, or a GameError if that game can't be played yet. */
 export function openTable(
@@ -63,6 +64,8 @@ export function openTable(
       return new ShoveltossRoom(code, onChange, wallets, { look: look ?? null });
     case 'slots':
       return new SlotsRoom(code, onChange, wallets, look, undefined, jackpot);
+    case 'fizzbeard':
+      return new FizzbeardRoom(code, onChange, wallets, look);
     case 'baccarat':
       return new BaccaratRoom(code, onChange, wallets, { look: look ?? null });
   }
@@ -85,7 +88,7 @@ export function parsePermanent(spec: string): { tables: Map<string, GameKind>; w
     if (!/^[A-Z]{4}$/.test(code) || extra.length) {
       warnings.push(`Ignoring permanent table "${entry}": codes are exactly four letters, optionally followed by :game`);
     } else if (!isGameKind(game)) {
-      warnings.push(`Ignoring permanent table "${entry}": "${game}" isn't a game (blackjack, holdem, roulette, craps, shoveltoss, baccarat or slots)`);
+      warnings.push(`Ignoring permanent table "${entry}": "${game}" isn't a game (blackjack, holdem, roulette, craps, shoveltoss, baccarat, slots or fizzbeard)`);
     } else if (!OPEN_GAMES.includes(game)) {
       warnings.push(`Ignoring permanent table "${entry}": ${GAME_NAMES[game]} isn't open yet`);
     } else if (tables.has(code) && tables.get(code) !== game) {
@@ -114,7 +117,9 @@ export function restoreTable(s: TableSnapshot, onChange: (table: AnyTable) => vo
               ? BaccaratRoom.restore(s, onChange, wallets)
               : s.game === 'slots'
                 ? SlotsRoom.restore(s, onChange, wallets, jackpot)
-                : Room.restore(s, onChange, wallets);
+                : s.game === 'fizzbeard'
+                  ? FizzbeardRoom.restore(s, onChange, wallets)
+                  : Room.restore(s, onChange, wallets);
   // Picks up its idle time where it left off (never in the future, whatever the clock did).
   if (typeof s.lastActive === 'number' && s.lastActive <= Date.now()) table.lastActive = s.lastActive;
   return table;

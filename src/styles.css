@@ -1019,6 +1019,21 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/slots/door.jpg') center 39% / cover no-repeat;
 }
 
+/* Fizzbeard's Folly: the machine's own drawing of him, cropped to his face and the top of the ball. */
+.art-fizzbeard .art-felt {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #2c3350;
+}
+
+.art-fizzbeard .fz-cellar,
+.art-fizzbeard .fz-cast {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 a.door:hover .art-scene {
   transform: scale(1.06);
 }

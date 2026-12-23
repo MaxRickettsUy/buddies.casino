@@ -1,3 +1,4 @@
+import type { FizzStats, HappyHour } from '../shared/fizzbeard.ts';
 import type { Bonus, SlotStats } from '../shared/slots.ts';
 import { type CrapsStats, type HoldemStats, type LeaderGame, type RouletteStats, type Leaderboard, type LeaderRow, type PlayerRecord, type PlayerStats, type Profile, type ShoveltossStats, type BaccaratStats, OLD_GRANT, STARTING_BANKROLL, moneyIn } from '../shared/types.ts';
 import { createHash } from 'node:crypto';
@@ -56,8 +57,10 @@ export interface Wallet {
    */
   onTables?: number;
   /** Each game's record beside blackjack's `stats`. Missing until a player plays that game. */
-  games?: { holdem?: HoldemStats; roulette?: RouletteStats; craps?: CrapsStats; shoveltoss?: ShoveltossStats; baccarat?: BaccaratStats; slots?: SlotStats };
+  games?: { holdem?: HoldemStats; roulette?: RouletteStats; craps?: CrapsStats; shoveltoss?: ShoveltossStats; baccarat?: BaccaratStats; slots?: SlotStats; fizzbeard?: FizzStats };
   slotBonus?: Bonus;
+  /** Their ball at Fizzbeard's Folly: the fizz caught since it last ran over, and any Happy Hour under way. */
+  brewball?: { fizz: number; bonus?: HappyHour };
   /**
    * When their weekly game's clock last started (server/weekly.ts): when they last played it, or
    * when the wallet opened, so a new player's first weekly game comes a week on (the welcome's
@@ -259,6 +262,7 @@ export class Wallets {
       delete w.buybacks;
       delete w.games;
       delete w.slotBonus;
+      delete w.brewball;
       delete w.vault;
       delete w.vaultLoss;
     }
@@ -333,6 +337,7 @@ const OTHER_GAMES = {
   craps: (w: Wallet) => w.games?.craps,
   shoveltoss: (w: Wallet) => w.games?.shoveltoss,
   slots: (w: Wallet) => w.games?.slots,
+  fizzbeard: (w: Wallet) => w.games?.fizzbeard,
   baccarat: (w: Wallet) => w.games?.baccarat,
 } as const;
 
@@ -342,6 +347,7 @@ const OTHER_GAME_KINDS = Object.keys(OTHER_GAMES) as (keyof typeof OTHER_GAMES)[
 function roundsOf(game: keyof typeof OTHER_GAMES, w: Wallet): number {
   if (game === 'holdem') return w.games?.holdem?.hands ?? 0;
   if (game === 'slots') return w.games?.slots?.spins ?? 0;
+  if (game === 'fizzbeard') return w.games?.fizzbeard?.spins ?? 0;
   if (game === 'roulette') return w.games?.roulette?.spins ?? 0;
   if (game === 'craps') return w.games?.craps?.hands ?? 0;
   if (game === 'baccarat') return w.games?.baccarat?.rounds ?? 0;
@@ -370,6 +376,7 @@ function record(w: Wallet): PlayerRecord {
     craps: w.games?.craps ?? null,
     shoveltoss: w.games?.shoveltoss ?? null,
     slots: w.games?.slots ?? null,
+    fizzbeard: w.games?.fizzbeard ?? null,
     baccarat: w.games?.baccarat ?? null,
     found: (w.backs ?? []).filter(isThemeCode).length,
     objectives: w.objectivesDone ?? 0,

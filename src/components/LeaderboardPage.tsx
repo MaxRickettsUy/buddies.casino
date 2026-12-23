@@ -11,7 +11,7 @@ import { BackToTable, PageBar } from './PageBar.tsx';
 
 /** What a view counts: hands at the card games and craps (a shooter's hand), spins at roulette, tosses at Shoveltoss, and rounds of baccarat or of any overall. */
 const unit = (game: LeaderGame): [string, string] =>
-  game === 'roulette' || game === 'slots' ? ['spin', 'spins'] : game === 'shoveltoss' ? ['toss', 'tosses'] : game === 'all' || game === 'baccarat' ? ['round', 'rounds'] : ['hand', 'hands'];
+  game === 'roulette' || game === 'slots' || game === 'fizzbeard' ? ['spin', 'spins'] : game === 'shoveltoss' ? ['toss', 'tosses'] : game === 'all' || game === 'baccarat' ? ['round', 'rounds'] : ['hand', 'hands'];
 
 function Row({ row, game }: { row: LeaderRow; game: LeaderGame }) {
   const go = useNavigate();
@@ -45,6 +45,7 @@ function Row({ row, game }: { row: LeaderRow; game: LeaderGame }) {
 /** /leaderboard: everyone's all-time standings, refreshed every half minute. */
 const VIEWS: { game: LeaderGame; label: string }[] = [
   { game: 'all', label: 'Overall' },
+  { game: 'fizzbeard', label: "Fizzbeard's Folly" },
   { game: 'slots', label: 'Le Shoppe De Sloppe' },
   { game: 'shoveltoss', label: 'Shoveltoss' },
   { game: 'blackjack', label: 'Blackjack' },

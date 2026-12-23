@@ -1,0 +1,119 @@
+import { randomInt } from 'node:crypto';
+import { BETS, FLAVOURS, type FizzSpin, type FizzbeardView } from '../../shared/fizzbeard.ts';
+import { noteObjectives } from '../objectives.ts';
+import { GameError, Table, type Seat } from '../table.ts';
+import type { Wallets } from '../wallets.ts';
+import { type Roll, spin } from './spin.ts';
+
+interface Machine extends Seat {
+  last: FizzSpin | null;
+  lastSerial: number;
+}
+
+export interface FizzbeardSnapshot {
+  game: 'fizzbeard';
+  code: string;
+  look: string | null;
+  public: boolean;
+  players: Pick<Machine, 'token' | 'id' | 'name' | 'seat' | 'last' | 'lastSerial'>[];
+}
+
+const seats = 6;
+
+/**
+ * Six machines side by side, each spun on its own. A spin settles whole before anything moves on
+ * screen. The ball and any Happy Hour are the wallet's, so both follow you to another table.
+ */
+export class FizzbeardRoom extends Table<Machine, never> {
+  readonly game = 'fizzbeard';
+
+  constructor(code: string, private readonly onChange: (room: FizzbeardRoom) => void, wallets: Wallets,
+    look: string | null = null, private readonly roll: Roll = (n) => randomInt(n)) {
+    super(code, wallets, { seats, npcs: false, npcBankroll: 0 }, look);
+  }
+
+  protected get betweenHands() { return true; }
+  protected newPlayer(seat: Seat): Machine { return { ...seat, last: null, lastSerial: 0 }; }
+  protected newNpc(): never { throw new Error('Only people play slots.'); }
+  protected vacate(p: Machine) { p.last = null; }
+  protected leaveMidHand() {}
+  protected changed() { this.onChange(this); }
+  stakedFor() { return 0; }
+
+  play(token: string, bet: number, serial: number, free: boolean) {
+    const p = this.seated(token);
+    const w = p.wallet;
+    const stats = w.games?.fizzbeard ?? { spins: 0, freeSpins: 0, bonuses: 0, won: 0, biggestWin: 0, net: 0 };
+    const ball = w.brewball ?? { fizz: 0 };
+    // A stale tap or a retry is refused. A free spin that arrives late must never cost a bet.
+    if (serial !== stats.spins + stats.freeSpins || free !== !!ball.bonus)
+      throw new GameError('That spin is already settled. Refresh to see the latest result.');
+    if (!BETS.includes(bet) || (ball.bonus && ball.bonus.bet !== bet)) throw new GameError('Choose a valid slot bet.');
+    const cost = free ? 0 : bet;
+    if (w.bankroll < cost) throw new GameError('You don’t have enough for that bet.');
+
+    const result = spin(bet, ball.bonus ?? null, ball.fizz, this.roll);
+    p.last = result;
+    p.lastSerial = serial + 1;
+    w.brewball = { fizz: result.overflow || free ? 0 : result.fizz, ...(result.bonus && { bonus: result.bonus }) };
+    w.bankroll += result.paid - cost;
+    w.games ??= {};
+    w.games.fizzbeard = stats;
+    stats.net += result.paid - cost;
+    if (free) stats.freeSpins++;
+    else stats.spins++;
+    if (result.overflow) stats.bonuses++;
+    const over = !result.bonus;
+    if (over) {
+      if (result.total > bet) stats.won++;
+      stats.biggestWin = Math.max(stats.biggestWin, result.total - bet);
+    }
+    // The daily objectives say "at slots", and this is one.
+    noteObjectives(w, [
+      ...(!free ? (['slots.spin'] as const) : []),
+      ...(result.overflow ? (['slots.bonus'] as const) : []),
+      ...(over && result.total > bet ? (['slots.ahead'] as const) : []),
+    ]);
+    w.lastSeen = Date.now();
+    w.stats.peak = Math.max(w.stats.peak, w.bankroll);
+    w.history.push(w.bankroll);
+    if (w.history.length > 80) w.history.splice(0, w.history.length - 80);
+    this.emit();
+  }
+
+  view(): FizzbeardView {
+    return {
+      game: this.game, code: this.code, seats, deadline: null, now: Date.now(), waiting: [],
+      public: this.isPublic, theme: this.dressedIn, secret: !!this.theme, nets: this.sessionNets(),
+      players: this.seatedPlayers().map((p) => {
+        const stats = p.wallet.games?.fizzbeard;
+        const serial = (stats?.spins ?? 0) + (stats?.freeSpins ?? 0);
+        const bonus = p.wallet.brewball?.bonus ?? null;
+        return {
+          id: p.id, name: p.name, emoji: p.wallet.emoji ?? null, seat: p.seat!, npc: false,
+          connected: p.sockets > 0, bank: p.wallet.bankroll, last: serial === p.lastSerial ? p.last : null,
+          serial, bonus, fizz: p.wallet.brewball?.fizz ?? 0,
+          // A Happy Hour drinks the flavour that ran over; the next is poured after it.
+          flavour: ((stats?.bonuses ?? 0) - (bonus ? 1 : 0)) % FLAVOURS.length,
+        };
+      }),
+    };
+  }
+
+  snapshot(): FizzbeardSnapshot {
+    return {
+      game: this.game, code: this.code, look: this.look, public: this.isPublic,
+      players: this.seatedPlayers().map(({ token, id, name, seat, last, lastSerial }) => ({ token, id, name, seat, last, lastSerial })),
+    };
+  }
+
+  static restore(saved: FizzbeardSnapshot, onChange: (room: FizzbeardRoom) => void, wallets: Wallets) {
+    const room = new FizzbeardRoom(saved.code, onChange, wallets, saved.look);
+    room.isPublic = saved.public && !room.theme;
+    for (const p of saved.players) {
+      room.players.set(p.token, { ...p, wallet: wallets.get(p.token), sockets: 0, inRound: false,
+        leaving: false, npc: null, waitingForSeat: false, awaySince: Date.now() });
+    }
+    return room;
+  }
+}

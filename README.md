@@ -25,6 +25,7 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 
 | Game | | Rules, bets and how a round goes |
 |---|---|---|
+| Fizzbeard's Folly | Five-reel slots with a drunken wizard, whose potion runs over into free spins | [docs/games/fizzbeard.md](docs/games/fizzbeard.md) |
 | Le Shoppe De Sloppe | Six-reel slots with cascading ingredients, free spins and a shared lounge | [docs/games/slots.md](docs/games/slots.md) |
 | Shoveltoss | A game of our own: bet on how a shovel lands in a pit of dirt | [docs/games/shoveltoss.md](docs/games/shoveltoss.md) |
 | Blackjack | Up to five against the dealer, with three side bets | [docs/games/blackjack.md](docs/games/blackjack.md) |

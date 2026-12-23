@@ -183,6 +183,7 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
     roulette: { spins: 40, won: 15, biggestWin: 175, net: -60 },
     craps: { hands: 18, won: 7, pointsMade: 3, longestHand: 14, biggestWin: 120, net: 45 },
     slots: { spins: 72, freeSpins: 10, bonuses: 1, won: 9, biggestWin: 125, net: 30 },
+    fizzbeard: { spins: 48, freeSpins: 9, bonuses: 1, won: 6, biggestWin: 210, net: -35 },
     shoveltoss: { tosses: 30, won: 16, sticks: 2, biggestWin: 110, net: 25 },
     baccarat: { rounds: 24, won: 11, naturals: 5, biggestWin: 90, net: -20 },
     // What's left of the profit once the other games' nets are taken out.
@@ -245,6 +246,7 @@ export function sampleObjectives(done = 1): ObjectivesView {
 }
 
 export const sampleListings: TableListing[] = [
+  { game: 'fizzbeard', code: 'BREW', people: [{ name: 'Otis', emoji: '🎩' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'slots', code: 'SLOP', people: [{ name: 'Edie', emoji: '🎲' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'shoveltoss', code: 'DIRT', people: [{ name: 'Rosa', emoji: null }], npcs: 2, open: 3, playing: true, private: false, theme: null },
   { game: 'blackjack', code: 'MEOW', people: [{ name: 'Jules', emoji: '🌵' }], npcs: 2, open: 3, playing: true, private: false, theme: 'cat' },

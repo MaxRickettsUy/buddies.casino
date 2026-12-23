@@ -7,6 +7,7 @@ import { BETS as SHOVEL_BETS, LIMITS as SHOVEL_LIMITS, paysLabel as shovelPays }
 import { SIDE_BETS, SIDE_INFO, SIDE_LIMITS } from '../../shared/sidebets.ts';
 import type { GameKind } from '../../shared/types.ts';
 import { CrapsRules } from './craps/CrapsRules.tsx';
+import { FizzbeardRules } from './fizzbeard/Rules.tsx';
 import { SlotsRules } from './slots/Machine.tsx';
 
 /**
@@ -380,6 +381,8 @@ export function GameRules({ game, onClose }: { game: GameKind; onClose: () => vo
       return <ShoveltossRules onClose={onClose} />;
     case 'craps':
       return <CrapsRules onClose={onClose} />;
+    case 'fizzbeard':
+      return <FizzbeardRules onClose={onClose} />;
     case 'slots':
       return <SlotsRules onClose={onClose} />;
   }
