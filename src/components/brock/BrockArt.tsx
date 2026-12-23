@@ -9,7 +9,7 @@ const REELS: Tile[][] = [['ruby', 'sunstone', 'emerald'], ['diamond', 'wild', 's
 
 /**
  * /brock-art: Brock and his reels, filling the window, for the lobby's still picture
- * (public/art/brock.jpg, at 960 by 480), and with `?alone`, only the mine, for the picture shown
+ * (public/art/brock.jpg, at 960 by 540), and with `?alone`, only the mine, for the picture shown
  * when a device can't do WebGL (public/art/brock-mine.jpg, at 1200 by 580). Development only.
  * Screenshot it once `window.artReady` is set, and save that as a JPEG. `?mood=`, `?progress=`,
  * `?open` and `?freeze=` (seconds into a swing) pose him.
@@ -37,7 +37,7 @@ export function BrockArt() {
     <div class="bb-room" style={{ position: 'fixed', inset: 0, padding: 0, overflow: 'hidden', containerType: 'inline-size' }}>
       <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
       {!alone && (
-        <div class="bb-frame" style={{ left: '49cqw', top: '2.5cqw', width: '49cqw', height: '45cqw' }}>
+        <div class="bb-frame" style={{ left: '49cqw', top: '2.5cqw', width: '49cqw', height: '51.25cqw' }}>
           <div class="bb-reels" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
             {REELS.map((reel, col) => (
               <div key={col} class="bb-reel">

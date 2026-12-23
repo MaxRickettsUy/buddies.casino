@@ -1059,17 +1059,19 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/shoveltoss.jpg') 50% 62% / cover no-repeat;
 }
 
-/* Show the whole machine, from the title to the spin button. Desktop doors
-   set the frame's height, while phone and menu doors set its width. */
-.door .art-slots .art-felt,
-.menu-game .art-slots .art-felt {
-  aspect-ratio: 16 / 9;
+/* The slots' pictures are all 16:9. Each frame is that shape too, so the whole machine shows, with
+   the same space on every side of it. */
+.slots-hall .door .art,
+.room-head :is(.art-slots, .art-fizzbeard, .art-brock) {
+  aspect-ratio: auto;
+  padding: 22px;
 }
 
-@media (min-width: 761px) {
-  .door .art-slots .art-felt {
-    width: auto;
-  }
+.slots-hall .door .art-felt,
+.room-head :is(.art-slots, .art-fizzbeard, .art-brock) .art-felt,
+.menu-game :is(.art-slots, .art-fizzbeard, .art-brock) .art-felt {
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .art-slots .art-scene {
@@ -1084,7 +1086,7 @@ a.door:hover .art-dice .cp-die:last-child {
 }
 
 .art-fizzbeard .art-scene {
-  background: url('/art/fizzbeard.jpg') 80% 30% / cover no-repeat;
+  background: url('/art/fizzbeard.jpg') center / cover no-repeat;
 }
 
 /* Brock Bottom: a still of the 3D mine beside its reels, made at /brock-art. */
@@ -1095,7 +1097,7 @@ a.door:hover .art-dice .cp-die:last-child {
 }
 
 .art-brock .art-scene {
-  background: url('/art/brock.jpg') 20% 40% / cover no-repeat;
+  background: url('/art/brock.jpg') center / cover no-repeat;
 }
 
 a.door:hover .art-brock .art-scene,
@@ -1159,14 +1161,9 @@ a.door:hover .art-slots .art-felt {
   }
   .slots-hall .door .art {
     flex: none;
+    padding: 18px;
     border-right: 0;
     border-bottom: 1px solid var(--hair);
-  }
-  .slots-hall .door .art-felt {
-    aspect-ratio: 2.1;
-  }
-  .slots-hall .door .art-slots .art-felt {
-    aspect-ratio: 16 / 9;
   }
   .slots-hall .door-name {
     --size: 26px;
