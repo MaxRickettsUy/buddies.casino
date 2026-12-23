@@ -1036,7 +1036,7 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/slots/door.jpg') center / cover no-repeat;
 }
 
-/* Fizzbeard's Folly: a still of the machine's 3D wizard, made at /fizzbeard-art. */
+/* Fizzbeard's Folly: a still of the 3D wizard beside his reels, made at /fizzbeard-art. */
 .art-fizzbeard .art-felt {
   border-radius: 14px;
   overflow: hidden;
@@ -1044,7 +1044,7 @@ a.door:hover .art-dice .cp-die:last-child {
 }
 
 .art-fizzbeard .art-scene {
-  background: url('/art/fizzbeard.jpg') 50% 30% / cover no-repeat;
+  background: url('/art/fizzbeard.jpg') 80% 30% / cover no-repeat;
 }
 
 a.door:hover .art-shoveltoss .art-scene,
