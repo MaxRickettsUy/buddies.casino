@@ -122,7 +122,7 @@ export async function createBrock({ gem, ice, wood, gold, steel }: { gem: THREE.
   torso.rotation.order = 'YXZ';
   const arms = SIDES.map((side) => {
     const upper = bone();
-    return { side, upper, delt: bone(), bicep: bone(upper, [0, 0.03, 0.25]), fore: bone(), fist: new THREE.Group(), cuff: new THREE.Group(), set: new THREE.Quaternion() };
+    return { side, upper, delt: bone(), bicep: bone(upper, [0, 0.03, 0.25]), fore: bone(), fist: new THREE.Group(), cuff: new THREE.Group(), set: new THREE.Quaternion(), from: new THREE.Vector3() };
   });
   const legs = ([[-1, [-0.36, 0, 0.2]], [1, [0.42, 0, -0.16]]] as const).map(([side, foot]) => ({ side, foot: V([...foot]), thigh: bone(), shin: bone() }));
 
@@ -329,9 +329,18 @@ export async function createBrock({ gem, ice, wood, gold, steel }: { gem: THREE.
       axe.position.set(p.x, p.y, p.z);
       axe.rotation.set(0, 0.1 * (1 - flex), p.a + shake * Math.sin(time * 70) * 0.03);
       along.set(1, 0, 0).applyQuaternion(axe.quaternion);
-      for (const { side, upper, delt, bicep, fore, fist, cuff, set } of arms) {
+      for (const { side, from } of arms) from.set(side * 0.46 * (1 + (pump - 1) * 0.4), 0.76 + (side > 0 ? p.free * 0.05 : 0), -0.03).applyMatrix4(torso.matrix);
+      // The pickaxe comes to his hands: wherever a pose puts it, it's brought to where both can hold it.
+      for (let i = 0; i < 12; i++) {
+        for (const { side, from } of arms) {
+          spot.copy(from).sub(axe.position).addScaledVector(along, side < 0 ? -p.grip : 0);
+          const over = spot.length() - (UPPER + FORE) * 0.985;
+          if (over > 0) axe.position.addScaledVector(spot.normalize(), over * (side < 0 ? 1 : 1 - p.free));
+        }
+      }
+      for (const { side, upper, delt, bicep, fore, fist, cuff, set, from } of arms) {
         const free = side > 0 ? p.free : 0;
-        S.set(side * 0.46 * (1 + (pump - 1) * 0.4), 0.76 + free * 0.05, -0.03).applyMatrix4(torso.matrix);
+        S.copy(from);
         // His near hand is higher up the handle. The far one lets go to flex.
         T.copy(axe.position).addScaledVector(along, side < 0 ? p.grip : 0);
         T.lerp(spot.set(S.x + 0.3, S.y + 0.42 + pumping * 0.03, S.z + 0.14), free);
