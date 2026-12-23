@@ -1,4 +1,4 @@
-import { Pencil, Sparkles, Trophy, UserRound } from 'lucide-preact';
+import { Pencil, Trophy, UserRound } from 'lucide-preact';
 import { TodayCard } from './Objectives.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Card, GameKind, TableListing } from '../../shared/types.ts';
@@ -11,6 +11,8 @@ import { navClick, useNavigate } from '../nav.ts';
 import { playerToken, saveNameAndIcon } from '../net.ts';
 import { playVaultDoor } from '../sound.ts';
 import { BackTile } from './Profile.tsx';
+import { BcBadge } from './BcBadge.tsx';
+import { JackpotMarquee } from './JackpotMarquee.tsx';
 import { PlayingCard } from './Card.tsx';
 import { IconPicker, NameIcon } from './Emoji.tsx';
 import { PageBar } from './PageBar.tsx';
@@ -737,25 +739,14 @@ function Entrance({
             <a key={g.game} class="door" href={g.path} onClick={navClick(g.path, go)}>
               <GameArt game={g.game} />
               <span class="door-text">
-                <span class="door-name" style={{ '--chars': g.name.length }}>
+                {/* The badge takes up about two and a half letters. */}
+                <span class="door-name" style={{ '--chars': g.name.length + (g.exclusive ? 2.5 : 0) }}>
                   {g.name}
-                  {g.exclusive && (
-                    <span class="door-exclusive">
-                      <Sparkles size={12} aria-hidden="true" />
-                      Buddies Exclusive
-                    </span>
-                  )}
+                  {g.exclusive && <BcBadge />}
                 </span>
+                {hasJackpot(g.game) && <JackpotMarquee game={g.game} amount={jackpots?.[g.game].amount ?? null} />}
                 {/* What it costs, then who's playing on a line of its own (held open until the tables load, so the door doesn't grow). */}
-                <span class="door-meta">
-                  {g.stakes}
-                  {jackpots && hasJackpot(g.game) ? (
-                    <>
-                      {', '}
-                      <span class="door-jackpot">jackpot {money(jackpots[g.game].amount)}</span>
-                    </>
-                  ) : null}
-                </span>
+                <span class="door-meta">{g.stakes}</span>
                 <span class={`door-meta door-playing${!tables ? '' : tables.some((t) => gameOf(t) === g.game && t.people.length > 0) ? ' live' : ' idle'}`}>
                   {tables ? whoIsPlaying(tables, g.game) : '\u00a0'}
                 </span>
@@ -907,14 +898,10 @@ function GameRoom({
           <div class="room-intro">
             <h1 class="wordmark">{info.name}</h1>
             <p class="lede">{info.blurb}</p>
-            {jackpot && (
-              <div class="room-jackpot" aria-label={`Progressive jackpot ${money(jackpot.amount)}`}>
-                <span class="room-jackpot-main">
-                  <Trophy size={16} aria-hidden="true" />
-                  <span class="room-jackpot-label">Progressive Jackpot</span>
-                  <strong class="room-jackpot-amount">{money(jackpot.amount)}</strong>
-                </span>
-                {jackpot.last && (
+            {hasJackpot(info.game) && (
+              <div class="room-jackpot">
+                <JackpotMarquee game={info.game} amount={jackpot?.amount ?? null} label="Progressive Jackpot" />
+                {jackpot?.last && (
                   <span class="room-jackpot-last">
                     Last won by {jackpot.last.name} ({money(jackpot.last.amount)})
                   </span>
