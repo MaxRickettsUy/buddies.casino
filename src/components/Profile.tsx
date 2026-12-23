@@ -1,7 +1,8 @@
 import { Pencil } from 'lucide-preact';
 import { useEffect, useState } from 'preact/hooks';
 import { LOOKS, LOOK_IDS, SECRET_HINTS, hintOf, isLookId, lookBack } from '../../shared/looks.ts';
-import type { PlayerRecord, Profile } from '../../shared/types.ts';
+import { type PlayerRecord, type Profile, STARTING_BANKROLL } from '../../shared/types.ts';
+import { TEST_TOOLS } from '../flags.ts';
 import { money } from '../format.ts';
 import { navClick, useNavigate } from '../nav.ts';
 import { accountCall, logOut, playerToken, saveNameAndIcon, savedEmoji, savedName, setAccount } from '../net.ts';
@@ -198,14 +199,6 @@ function ProfileDetails({
     setLocal({ name, emoji });
     if (p) setProfile(p);
   };
-  const reset = async (what: 'collection' | 'everything' | 'broke' | 'rich') => {
-    if (what === 'everything' && !window.confirm('Reset your bankroll, stats and collection?')) return;
-    const res = await fetch(`/api/dev/reset?what=${what}`, { method: 'POST', headers: { 'x-player-token': playerToken() } });
-    if (res.ok) {
-      setProfile((await res.json()) as Profile);
-      window.dispatchEvent(new Event(BANKROLL_CHANGED));
-    }
-  };
   // The tables you've found, by name, each with its code; then a hint for each one you haven't
   // (only their hints are known here: the browser is never sent a code you haven't found).
   const found = (profile?.backs ?? []).filter((b): b is { look: (typeof LOOK_IDS)[number]; code: string } => isLookId(b.look));
@@ -281,31 +274,62 @@ function ProfileDetails({
         </ul>
       </section>
 
-      {/* Development only: start over to see the secret-table rewards again. */}
-      {import.meta.env.DEV && profile && (
-        <section class="profile-dev">
-          <h3 class="collection-title">Developer</h3>
-          <div class="profile-dev-actions">
-            <button type="button" class="btn ghost small" onClick={() => reset('collection')}>
-              Reset collection
-            </button>
-            <button type="button" class="btn ghost small" onClick={() => reset('everything')}>
-              Reset everything
-            </button>
-            <button type="button" class="btn ghost small" onClick={() => reset('broke')}>
-              Go broke
-            </button>
-            <button type="button" class="btn ghost small" onClick={() => reset('rich')}>
-              Add $150,000
-            </button>
-          </div>
-          <p class="profile-note">
-            Collection: forget the secret tables you've found. Everything: also start your bankroll, stats and Vault over. Go broke: drop
-            to $5, to try the buyback games. Add $150,000: fund your wallet to test the Vault.
-          </p>
-        </section>
-      )}
+      {TEST_TOOLS && profile && <TestTools setProfile={setProfile} />}
     </div>
+  );
+}
+
+/**
+ * For testing, in development and on staging (TEST_TOOLS, docs/server.md): set your balance, or
+ * start your collection, stats and everything else over.
+ */
+function TestTools({ setProfile }: { setProfile: (p: Profile) => void }) {
+  const [amount, setAmount] = useState(String(STARTING_BANKROLL));
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const reset = async (what: 'collection' | 'everything' | 'balance' | 'broke' | 'rich', to?: string) => {
+    if (what === 'everything' && !window.confirm('Reset your bankroll, stats and collection?')) return;
+    try {
+      const res = await fetch(`/api/dev/reset?what=${what}${to ? `&amount=${encodeURIComponent(to)}` : ''}`, { method: 'POST', headers: { 'x-player-token': playerToken() } });
+      const body = (await res.json()) as Profile & { error?: string };
+      if (!res.ok) return setNote({ text: body.error ?? "That didn't work. Try again.", bad: true });
+      setProfile(body);
+      setNote({ text: what === 'collection' ? 'Your collection is reset.' : `Your balance is ${money(body.bankroll)}.` });
+      window.dispatchEvent(new Event(BANKROLL_CHANGED));
+    } catch {
+      setNote({ text: "Couldn't reach the server. Try again.", bad: true });
+    }
+  };
+  return (
+    <section class="profile-dev">
+      <h3 class="collection-title">Test tools</h3>
+      <form class="field profile-dev-balance" onSubmit={(e) => { e.preventDefault(); void reset('balance', amount); }}>
+        <label for="test-balance">Balance</label>
+        <div class="profile-dev-actions">
+          <input id="test-balance" type="number" inputMode="numeric" min={0} step={1} required value={amount} onInput={(e) => setAmount(e.currentTarget.value)} />
+          <button type="submit" class="btn ghost small">Set balance</button>
+        </div>
+      </form>
+      <div class="profile-dev-actions">
+        <button type="button" class="btn ghost small" onClick={() => reset('balance')}>
+          Reset to {money(STARTING_BANKROLL)}
+        </button>
+        <button type="button" class="btn ghost small" onClick={() => reset('broke')}>
+          Go broke
+        </button>
+        <button type="button" class="btn ghost small" onClick={() => reset('rich')}>
+          Add $150,000
+        </button>
+        <button type="button" class="btn ghost small" onClick={() => reset('collection')}>
+          Reset collection
+        </button>
+        <button type="button" class="btn ghost small" onClick={() => reset('everything')}>
+          Reset everything
+        </button>
+      </div>
+      <p class={`profile-note${note?.bad ? ' signup-error' : ''}`} role="status">
+        {note?.text ?? "Changing your balance leaves your profit and stats alone. Go broke drops you to $5, to try the buyback games. Reset everything starts your bankroll, stats, secret tables and Vault over."}
+      </p>
+    </section>
   );
 }
 

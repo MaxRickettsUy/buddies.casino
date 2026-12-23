@@ -21,6 +21,14 @@ To keep a standing table with a code of your choosing, set `PERMANENT_TABLES` to
 
 The Vault stays shut in production until `VAULT_ENABLED=true` is set; see [vault.md](vault.md#opening-it-in-production).
 
+## Test tools on staging
+
+Set `TEST_TOOLS=true` on the staging service (Railway → the staging environment → the service → Variables) and deploy the change. Everyone's profile there then has a **Test tools** section for their own account: set the balance to any amount, reset it to the starting $500, go broke, add $150,000, or start the collection or everything over. No more deploys are needed after that. Remove the variable, or set it to `false`, to take them away.
+
+Changing a balance this way counts as money put in or taken out, so profit and the leaderboard don't move. Reset everything does start profit and stats over.
+
+They hand out free money, so they never work where Railway's environment or branch is named `production`, even with the variable set: the section is hidden and `/api/dev/reset` answers 404. In development they're on; `TEST_TOOLS=false pnpm dev` shows the game without them. To start everyone over instead, use `RESET_SAVE` (above).
+
 ## Deploys
 
 Railway deploys the `production` branch, and only a release moves it: publishing a GitHub release runs `.github/workflows/deploy-on-release.yml`, which points `production` at the release's commit. Pushes to `main` don't deploy, and pre-releases don't either. To roll back, run that workflow by hand (Actions → Deploy on release → Run workflow) with an older release's tag.

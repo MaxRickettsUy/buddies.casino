@@ -4,7 +4,7 @@ import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
-import { type ClientMessage, type ServerMessage, isGameKind, isLeaderGame } from '../shared/types.ts';
+import { type ClientMessage, type ServerMessage, STARTING_BANKROLL, isGameKind, isLeaderGame } from '../shared/types.ts';
 import { isIcon, isReaction } from '../shared/emoji.ts';
 import { FIND_REWARD, isLookId } from '../shared/looks.ts';
 import { THEME_CODES, codeOfLook, lookOf } from './secrets.ts';
@@ -12,7 +12,7 @@ import { BUYBACK_BELOW, BUYBACK_NAMES, BUYBACKS_PER_DAY } from '../shared/buybac
 import { Buybacks, buybacksLeft, noteBuyback } from './buyback.ts';
 import { creditWeekly, weeklyAvailable } from './weekly.ts';
 import { objectivesView, whenObjectiveDone } from './objectives.ts';
-import { vaultEnabled, withFlags } from './flags.ts';
+import { testTools, vaultEnabled, withFlags } from './flags.ts';
 import { buyVaultItem, sellVaultItem, vaultView } from './vault.ts';
 import { validTimeZone } from './npc.ts';
 import { giveGifts } from './gifts.ts';
@@ -35,6 +35,10 @@ const PORT = Number(process.env.PORT ?? 3100);
 const HOST = process.env.HOST ?? '0.0.0.0';
 const DEV = process.env.NODE_ENV !== 'production';
 const VAULT_ENABLED = vaultEnabled();
+const TEST_TOOLS = testTools();
+/** The most the test tools set a bankroll to: plenty for the whole Vault. */
+const MAX_TEST_BALANCE = 10_000_000;
+const PAGE_FLAGS = { vault: VAULT_ENABLED, testTools: TEST_TOOLS };
 // Saved tables live in DATA_DIR if set, else on the Railway volume when one is attached (Railway
 // sets RAILWAY_VOLUME_MOUNT_PATH), else in data/ next to the code.
 const DATA_DIR = process.env.DATA_DIR ?? process.env.RAILWAY_VOLUME_MOUNT_PATH ?? path.join(root, 'data');
@@ -491,9 +495,10 @@ function readJson(req: http.IncomingMessage, limit = 1024): Promise<unknown> {
  * free (server/accounts.ts), and the old one is released.
  * And the account endpoints under /api/account (server/accounts.ts): checking a username, signing
  * up, logging in and setting a password.
- * And in development only, POST /api/dev/reset?what=collection|everything|broke, to start your
- * collection (or bankroll and stats too) over, or go broke to try the buyback games, while
- * testing; production answers 404.
+ * And for testing, POST /api/dev/reset?what=collection|everything|balance|broke|rich, to start your
+ * collection (or bankroll and stats too) over, or change only your bankroll: to &amount= (the
+ * starting bankroll if left out), down to $5 for the buyback games, or up $150,000 for the Vault.
+ * Only where the test tools are on (server/flags.ts); otherwise, as in production, it answers 404.
  */
 function api(req: http.IncomingMessage, res: http.ServerResponse) {
   const reply = (status: number, body: unknown) => {
@@ -504,9 +509,17 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
   const path = url.pathname;
   const header = req.headers['x-player-token'];
   const token = typeof header === 'string' && header.length >= 16 && header.length <= 64 ? header : null;
-  if (DEV && req.method === 'POST' && path === '/api/dev/reset') {
+  if (TEST_TOOLS && req.method === 'POST' && path === '/api/dev/reset') {
     const what = url.searchParams.get('what');
-    if (!token || !wallets.reset(token, what === 'everything', what === 'broke', what === 'rich')) return reply(404, { error: 'No profile to reset.' });
+    if (!token || !wallets.has(token)) return reply(404, { error: 'No profile to reset.' });
+    if (what === 'collection' || what === 'everything') wallets.reset(token, what === 'everything');
+    else if (what === 'broke') wallets.setBankroll(token, 5); // under any table minimum
+    else if (what === 'rich') wallets.setBankroll(token, wallets.get(token).bankroll + 150_000); // enough for any one item in the Vault
+    else if (what === 'balance') {
+      const amount = Number(url.searchParams.get('amount') || STARTING_BANKROLL);
+      if (!Number.isInteger(amount) || amount < 0 || amount > MAX_TEST_BALANCE) return reply(400, { error: `Choose a whole number of dollars from 0 to ${MAX_TEST_BALANCE.toLocaleString('en-US')}.` });
+      wallets.setBankroll(token, amount);
+    } else return reply(400, { error: 'Reset what?' });
     // Anyone at a table with this player sees the new bankroll straight away.
     for (const r of rooms.values()) if (r.players.has(token)) broadcast(r);
     scheduleSave();
@@ -667,7 +680,7 @@ if (DEV) {
     root,
     appType: 'spa',
     server: { middlewareMode: true, hmr: { server } },
-    plugins: [{ name: 'flags', transformIndexHtml: (html) => withFlags(html, VAULT_ENABLED) }],
+    plugins: [{ name: 'flags', transformIndexHtml: (html) => withFlags(html, PAGE_FLAGS) }],
   });
   handler = (req, res) => vite.middlewares(req, res);
 } else {
@@ -718,7 +731,7 @@ if (DEV) {
       'content-type': types[ext] ?? 'application/octet-stream',
       'cache-control': cache,
     });
-    if (ext === '.html') return res.end(withFlags(readFileSync(file, 'utf8'), VAULT_ENABLED));
+    if (ext === '.html') return res.end(withFlags(readFileSync(file, 'utf8'), PAGE_FLAGS));
     createReadStream(file)
       .on('error', (e) => failed(res, e))
       .pipe(res);

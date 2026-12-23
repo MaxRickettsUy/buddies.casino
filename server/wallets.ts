@@ -235,25 +235,21 @@ export class Wallets {
   }
 
   /**
-   * Development only (see /api/dev/reset): forget the card backs you've collected, or with
-   * `everything`, also start your bankroll, history and stats over, or with `broke`, drop your
-   * bankroll to $5, or with `rich`, add $150,000 for testing the Vault. False if there's no wallet.
+   * Test tools only (see /api/dev/reset): makes your bankroll `amount`. The difference counts as
+   * money put in (or taken out), so your profit, and blackjack's share of it, stay as you played them.
    */
-  reset(token: string, everything: boolean, broke = false, rich = false) {
+  setBankroll(token: string, amount: number) {
     const w = this.map.get(token);
-    if (!w) return false;
-    if (rich) {
-      // Enough for any one item in the Vault; a few clicks buy the lot.
-      w.bankroll += 150_000;
-      w.history.push(w.bankroll);
-      return true;
-    }
-    if (broke) {
-      // Down to $5, under any table minimum, to try the buyback games.
-      w.bankroll = 5;
-      w.history.push(5);
-      return true;
-    }
+    if (w) creditGift(w, amount - w.bankroll);
+  }
+
+  /**
+   * Test tools only (see /api/dev/reset): forget the card backs you've collected, or with
+   * `everything`, also start your bankroll, history and stats over.
+   */
+  reset(token: string, everything: boolean) {
+    const w = this.map.get(token);
+    if (!w) return;
     w.backs = [];
     if (everything) {
       w.bankroll = this.start;
@@ -266,7 +262,6 @@ export class Wallets {
       delete w.vault;
       delete w.vaultLoss;
     }
-    return true;
   }
 
   /**

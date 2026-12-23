@@ -4679,6 +4679,19 @@ a.door:hover .art-holdem .card {
   border-top: 1px dashed rgb(255 255 255 / 0.2);
 }
 
+.profile-dev-balance {
+  margin-bottom: 10px;
+}
+
+.profile-dev-balance .profile-dev-actions {
+  align-items: center;
+}
+
+.profile-dev-balance input {
+  width: 9em;
+  flex: none;
+}
+
 .profile-dev-actions {
   display: flex;
   flex-wrap: wrap;

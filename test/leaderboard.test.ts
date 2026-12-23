@@ -113,3 +113,15 @@ test("anyone's profile, by public ID: their record, but not their money or which
   di.name = 'Di';
   assert.equal(ws.player(ws.profile('t-di')!.id)?.name, 'Di');
 });
+
+test('setting a bankroll with the test tools leaves profit, and every game\'s share of it, alone', () => {
+  const ws = wallets();
+  const standings = () => (['all', 'blackjack', 'holdem'] as const).map((g) => ws.leaderboard(null, 10, g).top.map((r) => [r.name, r.profit]));
+  const before = standings();
+  ws.setBankroll('t-ana', 500);
+  ws.setBankroll('t-cy', 150_000);
+  assert.equal(ws.get('t-ana').bankroll, 500);
+  assert.equal(ws.get('t-cy').bankroll, 150_000);
+  assert.equal(ws.get('t-ana').history.at(-1), 500);
+  assert.deepEqual(standings(), before);
+});
