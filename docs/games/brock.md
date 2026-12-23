@@ -1,6 +1,6 @@
 # Brock Bottom
 
-Open **Brock Bottom** in the lobby at `/brock`. Brock is a miner with enormous arms, digging towards a wall of diamonds. In the tunnel under his, a much smaller miner is walking home one swing short of them. Up to six people spin side by side, each on their own machine, and can watch each other's. The seats are for people only.
+Open **Brock Bottom** in the lobby at `/brock`. Brock is a miner with enormous arms, digging towards a wall of diamonds. Up to six people spin side by side, each on their own machine, and can watch each other's. The seats are for people only.
 
 ## A round
 
@@ -8,10 +8,10 @@ Choose $5, $10, $15, $25 or $50 and press **Dig**. Five reels stop on three symb
 
 | Symbol | 3 reels | 4 reels | 5 reels |
 | --- | ---: | ---: | ---: |
-| Hard hat | 1.4× | 4.6× | 14× |
-| Dumbbell | 0.8× | 2.4× | 7× |
-| Protein shake | 0.6× | 1.4× | 3.6× |
-| Lantern | 0.4× | 1× | 2.4× |
+| Sunstone | 1.4× | 4.6× | 14× |
+| Opal | 0.8× | 2.4× | 7× |
+| Tourmaline | 0.6× | 1.4× | 3.6× |
+| Topaz | 0.4× | 1× | 2.4× |
 | Ruby | 0.2× | 0.6× | 1.2× |
 | Sapphire | 0.2× | 0.6× | 1× |
 | Emerald, amethyst | 0.2× | 0.4× | 0.6× |
@@ -42,7 +42,7 @@ Brock Bottom has a pot of its own, separate from the other slots' and shared by 
 
 ## The tunnel is a real count
 
-Unlike the balls at [Fizzbeard's Folly](fizzbeard.md), which are pictures, the tunnel is exactly what it looks like: the number over it is the picks still needed, and nothing else moves it. That makes a spin worth more the nearer he is, which is why it's kept by bet. The rules and the game's room both say how it works.
+Unlike the balls at [Fizzbeard's Folly](fizzbeard.md), which are pictures, the tunnel is exactly what it looks like. The rock gets thinner by a foot for each pick, the line under the machine says how many feet are left, and nothing else moves it. That makes a spin worth more the nearer he is, which is why it's kept by bet. The rules and the game's room both say how it works.
 
 A win smaller than the bet is counted up but not celebrated, and **Auto ×10** stops by itself when a Rush starts or the chips run out.
 
@@ -52,6 +52,6 @@ The server settles a spin whole (`server/brock/spin.ts`) before anything moves, 
 
 `node test/brock-simulation.ts` plays seeded rounds across half the computer's cores. Over 12 million rounds the return was 94.07% (±0.13 percentage points): 50.5% from the reels, 40.3% from the Diamond Rush and 3.33% from the jackpot, whose share is worked out rather than sampled. A win of some size lands on 33.6% of paid spins, and 13.9% of rounds come out ahead. A Rush starts about once in 62 spins, more often by tunnel (1 in 91) than by three diamonds (1 in 197), and pays 25× on average. One Rush in 100 is a Motherlode. The best round paid 466×, so the cap was never reached. The jackpot's pot is saved as `brockJackpot`. These are estimates: run the simulation again after changing a weight, a pay or a chance.
 
-In development, `/brock-preview` runs the same spins with pretend chips and a choice of what lands (`?want=through`, `lucky`, `suspense`, `smash`, `picks`, `big`, `motherlode` or `jackpot`, and `?dug=` for feet already dug). All the art is made in code. The mine and both miners are one three.js scene, `brockScene.ts`, with the one who gives up in `quitter.ts`, built from the shapes Fizzbeard uses (`src/components/fizzbeard/sculpt.ts`) and painted by `textures.ts`. `Mine.tsx` fetches it the first time a machine is shown, and shows a still (`public/art/brock-mine.jpg`) if the device can't do WebGL. With reduced motion on, he only changes pose. The symbols are drawn in `Symbols.tsx`, and the rest is in `brock.css`.
+In development, `/brock-preview` runs the same spins with pretend chips and a choice of what lands (`?want=through`, `lucky`, `suspense`, `smash`, `picks`, `big`, `motherlode` or `jackpot`, and `?dug=` for feet already dug). All the art is made in code. The mine is a three.js scene, `brockScene.ts`, painted by `textures.ts`. Brock is in `miner.ts`: his bones, hair, hat and pickaxe, and how he moves, with some of the shapes Fizzbeard uses (`src/components/fizzbeard/sculpt.ts`). His body, clothes, boots and gloves are modelled in `mould.ts` as lumps of clay that blend into each other (`clay.ts`), then skinned over his bones so he bends without a join. That's most of a second's work, so a web worker does it (`mould.worker.ts`), once for each visit. `Mine.tsx` fetches it the first time a machine is shown, and shows a still (`public/art/brock-mine.jpg`) if the device can't do WebGL. With reduced motion on, he only changes pose. The symbols are drawn in `Symbols.tsx`, and the rest is in `brock.css`.
 
 `/brock-art` (development only) shows him beside three reels, for the lobby's picture (`public/art/brock.jpg`, 960 by 480), and `/brock-art?alone` the mine by itself, for the still (1200 by 580). `?mood=`, `?progress=`, `?open` and `?freeze=` pose him.

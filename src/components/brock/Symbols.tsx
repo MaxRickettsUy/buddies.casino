@@ -1,12 +1,12 @@
 import type { PaySymbol, Tile } from '../../../shared/brock.ts';
 
 /*
- * The symbols: cut gems in flat, bright facets, and what Brock keeps in his locker. Each fills a
+ * The symbols: gems, each with a colour and a cut of its own, in flat, bright facets. Each fills a
  * 100 × 100 box. No ids inside, so any number of them can share a page.
  */
 
 /** Each symbol in words, more than one of it. */
-export const NAMES: Record<PaySymbol, string> = { emerald: 'emeralds', amethyst: 'amethysts', sapphire: 'sapphires', ruby: 'rubies', lantern: 'lanterns', shaker: 'protein shakes', dumbbell: 'dumbbells', helmet: 'hard hats' };
+export const NAMES: Record<PaySymbol, string> = { emerald: 'emeralds', amethyst: 'amethysts', sapphire: 'sapphires', ruby: 'rubies', topaz: 'topazes', tourmaline: 'tourmalines', opal: 'opals', sunstone: 'sunstones' };
 
 const INK = '#240a4a';
 const line = { stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
@@ -69,56 +69,53 @@ const Ruby = () => (
   </>
 );
 
-const Lantern = () => (
+const Topaz = () => (
   <>
-    <path d="M30 30 Q30 5 50 5 Q70 5 70 30" fill="none" {...line} stroke-width="10" />
-    <path d="M30 30 Q30 5 50 5 Q70 5 70 30" fill="none" stroke="#ffd23f" stroke-width="3.5" />
-    <path d="M27 30 H73 L79 78 H21Z" fill="#fff27a" {...line} />
-    <path d="M50 38 Q68 56 60 68 Q56 76 50 76 Q44 76 40 68 Q32 56 50 38Z" fill="#ff8a1f" />
-    <path d="M50 52 Q59 62 55 70 Q50 76 45 70 Q41 62 50 52Z" fill="#fffbe0" />
-    <path d="M36 32 L32 76 M64 32 L68 76" stroke={INK} stroke-width="4" />
-    <path d="M24 20 H76 L80 33 H20Z" fill="#ff5a36" {...line} />
-    <path d="M17 76 H83 V88 Q83 94 77 94 H23 Q17 94 17 88Z" fill="#ff5a36" {...line} />
-    <path d="M29 26 H50 M25 83 H48" stroke="#ffb59f" stroke-width="4" stroke-linecap="round" />
+    <Cut
+      rim={[[39, 10], [61, 10], [93, 70], [82, 89], [18, 89], [7, 70]]}
+      table={[[45, 36], [55, 36], [70, 64], [66, 71], [34, 71], [30, 64]]}
+      shades={['#ffd9a0', '#ff8a12', '#d95700', '#c04a00', '#ff9d2e', '#ffbe63']} face="#ff9f1f" />
+    <Glint x={36} y={31} />
   </>
 );
-const Shaker = () => (
-  <g transform="rotate(8 50 50)">
-    <path d="M24 32 H76 L70 88 Q69 95 62 95 H38 Q31 95 30 88Z" fill="#ff5fc4" {...line} />
-    <path d="M26 47 H74 L70 88 Q69 93 62 93 H50 V47Z" fill="#d92f9d" opacity="0.6" />
-    <path d="M20 20 H80 V34 H20Z" fill="#fff" {...line} />
-    <path d="M36 6 H58 V20 H36Z" fill="#33d6ff" {...line} />
-    <path d="M62 10 Q76 6 78 20" fill="none" {...line} />
-    {/* A flexed arm: it's that sort of milkshake. */}
-    <path d="M36 80 Q34 66 40 56 L49 55 Q52 60 47 64 Q58 60 64 68 Q67 78 57 81 Q46 84 36 80Z" fill="#fff" stroke={INK} stroke-width="3" stroke-linejoin="round" />
-    <path d="M30 52 L33 74" stroke="#ffc4ea" stroke-width="5" stroke-linecap="round" />
-  </g>
-);
-const Dumbbell = () => (
-  <g transform="rotate(-24 50 50)">
-    <path d="M30 43 H70 V57 H30Z" fill="#e8f0ff" {...line} />
-    <path d="M36 44 V56 M43 44 V56 M50 44 V56 M57 44 V56 M64 44 V56" stroke="#8ba0cf" stroke-width="3" />
-    {[[14, '#ffb400', '#ffdf6b'], [72, '#ff8a00', '#ffb84a']].map(([x, c, hi]) => (
-      <g key={x}>
-        <rect x={x} y="19" width="15" height="62" rx="6" fill={c as string} {...line} />
-        <path d={`M${Number(x) + 5} 27 V56`} stroke={hi as string} stroke-width="4.5" stroke-linecap="round" />
-      </g>
-    ))}
-    {[[2, 0], [87, 1]].map(([x]) => <rect key={x} x={x} y="30" width="11" height="40" rx="5" fill="#ff4d3d" {...line} />)}
-  </g>
-);
-const Helmet = () => (
+const Tourmaline = () => (
   <>
-    <path d="M12 66 Q10 16 50 14 Q90 16 88 66Z" fill="#ffd400" {...line} />
-    <path d="M62 16 Q88 24 88 66 H70 Q74 34 62 16Z" fill="#f09a00" />
-    <path d="M42 13 Q50 9 58 13 L61 64 H39Z" fill="#ffe96b" {...line} stroke-width="3.5" />
-    <path d="M4 66 Q50 54 96 66 Q99 78 90 80 Q50 68 10 80 Q1 78 4 66Z" fill="#ffc000" {...line} />
-    <circle cx="50" cy="44" r="15" fill="#e8f0ff" {...line} />
-    <circle cx="50" cy="44" r="9" fill="#7df0ff" />
-    <path d="M45 41 Q47 37 51 37" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" />
-    <path d="M20 54 Q20 34 32 26" stroke="#fff6b8" stroke-width="5.5" fill="none" stroke-linecap="round" />
+    <Cut
+      rim={[[50, 3], [66, 24], [82, 50], [80, 74], [64, 92], [36, 92], [20, 74], [18, 50], [34, 24]]}
+      table={[[50, 31], [57, 42], [65, 54], [64, 66], [57, 74], [43, 74], [36, 66], [35, 54], [43, 42]]}
+      shades={['#ff7fd0', '#f53cb0', '#d91a94', '#b30d78', '#c91488', '#ea2fa5', '#ff70c8', '#ffb8e6', '#ffa1dc']} face="#ff58c0" />
+    <Glint x={33} y={38} />
   </>
 );
+/** White, with every other colour in it. */
+const Opal = () => (
+  <>
+    <Cut rim={ring(10, 46, 18, 0.86)} table={ring(10, 27, 18, 0.86)} shades={['#9d8bff', '#6fd8ff', '#5ff0c0', '#c8f77a', '#ffe27a', '#ffb08a', '#ff9fd8', '#ffd0f0', '#fff', '#c9b8ff']} face="#e4f3ff" />
+    <polygon points="28,44 42,30 50,50 36,62" fill="#a8ecff" /><polygon points="42,30 63,31 50,50" fill="#ffc4ec" /><polygon points="63,31 75,48 50,50" fill="#fff0a6" />
+    <polygon points="75,48 64,68 50,50" fill="#a5f7d2" /><polygon points="64,68 43,71 50,50" fill="#cdb6ff" /><polygon points="43,71 36,62 50,50" fill="#ffd2b8" />
+    <polygon points="28,44 42,30 47,42 35,55" fill="#fff" opacity="0.7" />
+    <Glint x={29} y={27} />
+  </>
+);
+/** The best of them: a gold star, cut to a point each way. */
+const Sunstone = () => {
+  const [tips, dips] = [ring(8, 48, -90), ring(8, 34, -67.5)];
+  const [lit, dark] = [['#fff7b8', '#ffe45c', '#ffb300', '#f08a00', '#e07800', '#f59300', '#ffd02e', '#fff0a0'], ['#ffd83a', '#ffb800', '#e88200', '#c96400', '#c96400', '#ffa600', '#ffe873', '#ffe04a']];
+  return (
+    <>
+      <polygon points={points(tips.flatMap((p, i) => [p, dips[i]]))} fill="#ffb300" {...line} stroke-width="8" />
+      {tips.map((p, i) => (
+        <g key={i}>
+          <polygon points={points([p, dips[i], [50, 50]])} fill={lit[i]} />
+          <polygon points={points([p, dips[(i + 7) % 8], [50, 50]])} fill={dark[i]} />
+        </g>
+      ))}
+      <polygon points={points(ring(8, 21, -67.5))} fill="#fff3a0" stroke="#ff9d00" stroke-width="2" stroke-linejoin="round" />
+      <polygon points={points([...ring(8, 21, -67.5).slice(4), [50, 50]])} fill="#fff" opacity="0.75" />
+      <Glint x={29} y={24} r={13} />
+    </>
+  );
+};
 const Wild = () => (
   <>
     <path d="M62 24 Q66 8 80 12" fill="none" {...line} stroke-width="8" />
@@ -135,17 +132,17 @@ const Wild = () => (
   </>
 );
 const Pick = () => (
-  <>
-    <circle cx="50" cy="50" r="46" fill="#ff9d00" {...line} />
-    <circle cx="50" cy="50" r="38" fill="#ffe14a" />
-    <path d="M22 88 L66 34" stroke={INK} stroke-width="16" stroke-linecap="round" />
-    <path d="M22 88 L66 34" stroke="#c9752f" stroke-width="8" stroke-linecap="round" />
-    <path d="M26 80 L60 38" stroke="#f0a860" stroke-width="2.5" stroke-linecap="round" />
-    <path d="M22 18 Q62 8 84 34 Q97 52 88 86 Q80 58 66 44 Q52 28 22 18Z" fill="#e9f3ff" {...line} />
-    <path d="M84 34 Q97 52 88 86 Q80 58 66 44Z" fill="#9fb6dd" />
-    <path d="M58 40 L70 28 L80 38 L68 50Z" fill="#ffb400" {...line} stroke-width="3.5" />
-    <Glint x={34} y={18} r={13} />
-  </>
+  <g transform="rotate(42 50 50) translate(0 1)">
+    <rect x="42.5" y="20" width="15" height="79" rx="6.5" fill="#c4702c" {...line} />
+    <path d="M47.5 36 V76" stroke="#f0a860" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M45 82 H55 M45 89 H55" stroke="#7a3a12" stroke-width="3.5" />
+    <path d="M0 45 Q14 5 50 3 Q86 5 100 45 Q80 27 50 26 Q20 27 0 45Z" fill="#dbe8fb" {...line} />
+    <path d="M9 34 Q24 21 50 20 Q76 21 91 34 Q96 38 97 41 Q79 26.5 50 25 Q21 26.5 3 41 Q5 37 9 34Z" fill="#8fa8d6" />
+    <path d="M67 8.5 Q80 12 88 25" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
+    <rect x="37" y="-1" width="26" height="33" rx="5" fill="#ffb400" {...line} />
+    <path d="M43 5.5 V24" stroke="#fff0a0" stroke-width="4" stroke-linecap="round" />
+    <Glint x={24} y={17} r={11} />
+  </g>
 );
 
 /** A diamond's colours by what's in it: rarer ones aren't blue. */
@@ -160,13 +157,20 @@ const ICE = [
 ] as const;
 const Diamond = ({ prize, gem }: { prize?: string; gem: number }) => {
   const [a, b, c, d] = ICE[tierOf(gem)];
+  // What it's worth is on a plate as wide as it needs.
+  const plate = 20 + (prize?.length ?? 0) * 13;
   return (
     <>
       <path d="M24 10 H76 L97 38 L50 95 L3 38Z" fill={c} {...line} stroke-width="9" />
       <path d="M24 10 L3 38 H28Z" fill={b} /><path d="M24 10 H50 L28 38Z" fill={a} /><path d="M50 10 L72 38 H28Z" fill={b} /><path d="M50 10 H76 L72 38Z" fill={a} /><path d="M76 10 L97 38 H72Z" fill={c} />
       <path d="M3 38 H28 L50 95Z" fill={c} /><path d="M28 38 H72 L50 95Z" fill={a} opacity="0.85" /><path d="M72 38 H97 L50 95Z" fill={d} />
       <Glint x={27} y={18} r={13} />
-      {prize && <text x="50" y="63" text-anchor="middle" class="bb-prize" style={{ fontSize: prize.length > 5 ? '24px' : prize.length > 4 ? '29px' : '35px' }}>{prize}</text>}
+      {prize && (
+        <>
+          <rect x={50 - plate / 2} y="40" width={plate} height="33" rx="9" fill="#fff" {...line} />
+          <text x="50" y="66" text-anchor="middle" fill={INK} class="bb-prize" font-size={prize.length > 5 ? 23 : 27}>{prize}</text>
+        </>
+      )}
     </>
   );
 };
@@ -178,7 +182,7 @@ const Rock = () => (
   </>
 );
 
-const DRAWN: Record<Exclude<Tile, 'diamond'>, () => preact.JSX.Element> = { emerald: Emerald, amethyst: Amethyst, sapphire: Sapphire, ruby: Ruby, lantern: Lantern, shaker: Shaker, dumbbell: Dumbbell, helmet: Helmet, wild: Wild, pick: Pick, rock: Rock };
+const DRAWN: Record<Exclude<Tile, 'diamond'>, () => preact.JSX.Element> = { emerald: Emerald, amethyst: Amethyst, sapphire: Sapphire, ruby: Ruby, topaz: Topaz, tourmaline: Tourmaline, opal: Opal, sunstone: Sunstone, wild: Wild, pick: Pick, rock: Rock };
 
 /** A symbol; for a diamond, `prize` is what's written on it, and `gem` what's in it in bets, which picks its colour. */
 export function Symbol({ tile, prize, gem = 1 }: { tile: Tile; prize?: string; gem?: number }) {

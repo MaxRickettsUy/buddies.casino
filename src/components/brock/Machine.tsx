@@ -21,7 +21,7 @@ interface Board { grid: Tile[]; gems: number[] }
 const NO_GEMS: number[] = Array(CELLS).fill(0);
 /** What a machine nobody has spun shows. It pays nothing, like any other board that shows no win. */
 const OPENING: Board = {
-  grid: ['ruby', 'helmet', 'sapphire', 'dumbbell', 'emerald', 'lantern', 'emerald', 'wild', 'amethyst', 'helmet', 'shaker', 'diamond', 'pick', 'lantern', 'ruby'],
+  grid: ['ruby', 'sunstone', 'sapphire', 'opal', 'emerald', 'topaz', 'emerald', 'wild', 'amethyst', 'sunstone', 'tourmaline', 'diamond', 'pick', 'topaz', 'ruby'],
   gems: NO_GEMS.map((_, i) => (i === 11 ? 5 : 0)),
 };
 const CHEERS = ['', 'Gains!', 'Absolute unit!', 'Shredded!', 'Unbreakable!'];
@@ -33,7 +33,7 @@ const STOP_MS = 560;
 const STAGGER_MS = 140;
 /** How much longer each reel turns once one more diamond would start a Rush. */
 const SUSPENSE_MS = 780;
-/** From the start of a swing to the pickaxe landing (HIT_MS in brockScene.ts, which isn't loaded yet). */
+/** From the start of a swing to the pickaxe landing (HIT_MS in miner.ts, which isn't loaded yet). */
 const HIT_MS = 250;
 
 const rushBoard = (gems: number[]): Board => ({ grid: gems.map((g): Tile => (g ? 'diamond' : 'rock')), gems });
@@ -510,12 +510,6 @@ export function Machine({ player, jackpot, play, onSpinning, pending, tools, cor
       <div class="bb-fit">
         <div ref={cabinet} class={`bb-cabinet${rush ? ' bb-rush' : ''}`}>
           <Mine locate={locate} progress={open ? 1 : Math.min(1, dug / TUNNEL)} mood={mood === 'idle' && open ? 'rush' : mood} hits={hits} smashes={smashes} open={open} />
-          {!rush && (
-            <div class={`bb-tunnel${togo <= 5 ? ' close' : ''}`} role="progressbar" aria-label="Tunnel dug" aria-valuemin={0} aria-valuemax={TUNNEL} aria-valuenow={dug}>
-              <i style={{ width: `${(dug / TUNNEL) * 100}%` }} />
-              <span><b key={togo}>{togo}</b> ft to the diamonds</span>
-            </div>
-          )}
           <div class="bb-sign">
             {rush ? (
               <>

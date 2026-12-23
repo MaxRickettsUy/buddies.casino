@@ -12,7 +12,7 @@ export const COLS = 5;
 export const ROWS = 3;
 export const CELLS = COLS * ROWS;
 
-export const SYMBOLS = ['emerald', 'amethyst', 'sapphire', 'ruby', 'lantern', 'shaker', 'dumbbell', 'helmet'] as const;
+export const SYMBOLS = ['emerald', 'amethyst', 'sapphire', 'ruby', 'topaz', 'tourmaline', 'opal', 'sunstone'] as const;
 export type PaySymbol = (typeof SYMBOLS)[number];
 
 /**
@@ -28,10 +28,10 @@ export const PAYS: Record<PaySymbol, readonly [number, number, number]> = {
   amethyst: [1, 2, 3],
   sapphire: [1, 3, 5],
   ruby: [1, 3, 6],
-  lantern: [2, 5, 12],
-  shaker: [3, 7, 18],
-  dumbbell: [4, 12, 35],
-  helmet: [7, 23, 70],
+  topaz: [2, 5, 12],
+  tourmaline: [3, 7, 18],
+  opal: [4, 12, 35],
+  sunstone: [7, 23, 70],
 };
 
 /** One paid spin in this many, Brock smashes a whole reel wild (the second, third or fourth). */

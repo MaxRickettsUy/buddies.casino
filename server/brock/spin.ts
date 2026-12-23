@@ -7,13 +7,13 @@ import {
 export type Roll = (n: number) => number;
 
 /** How often each symbol lands in a cell on a paid spin, out of 1,000. Every cell is drawn on its own. */
-export const WEIGHTS: Record<Exclude<Tile, 'rock'>, number> = { emerald: 155, amethyst: 155, sapphire: 140, ruby: 140, lantern: 112, shaker: 97, dumbbell: 82, helmet: 56, wild: 17, pick: 22, diamond: 24 };
+export const WEIGHTS: Record<Exclude<Tile, 'rock'>, number> = { emerald: 155, amethyst: 155, sapphire: 140, ruby: 140, topaz: 112, tourmaline: 97, opal: 82, sunstone: 56, wild: 17, pick: 22, diamond: 24 };
 const TOTAL = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
 
-/** The symbol for a draw from 0 to 999. A wild on the first reel lands as a helmet instead. */
+/** The symbol for a draw from 0 to 999. A wild on the first reel lands as a sunstone instead. */
 export function symbol(n: number, col: number): Tile {
   for (const [t, w] of Object.entries(WEIGHTS) as [Tile, number][]) {
-    if (n < w) return t === 'wild' && col === 0 ? 'helmet' : t;
+    if (n < w) return t === 'wild' && col === 0 ? 'sunstone' : t;
     n -= w;
   }
   throw new Error('A draw is from 0 to 999.');

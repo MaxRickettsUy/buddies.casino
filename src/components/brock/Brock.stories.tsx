@@ -34,7 +34,7 @@ export const DiamondRushPhone: Story = { globals: phone, render: () => <Stage st
 export const Art: Story = {
   render: () => (
     <div class="bb-room" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: '12px', padding: '16px' }}>
-      {(['emerald', 'amethyst', 'sapphire', 'ruby', 'lantern', 'shaker', 'dumbbell', 'helmet', 'wild', 'pick', 'rock'] as Tile[]).map((t) => <div key={t} style={{ width: '120px' }}><Symbol tile={t} /></div>)}
+      {(['emerald', 'amethyst', 'sapphire', 'ruby', 'topaz', 'tourmaline', 'opal', 'sunstone', 'wild', 'pick', 'rock'] as Tile[]).map((t) => <div key={t} style={{ width: '120px' }}><Symbol tile={t} /></div>)}
       {[1, 2, 5, 10, 25, 100].map((gem) => <div key={gem} style={{ width: '120px' }}><Symbol tile="diamond" gem={gem} prize={`$${gem * 5}`} /></div>)}
     </div>
   ),

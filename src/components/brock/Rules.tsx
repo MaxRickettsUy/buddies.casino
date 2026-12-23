@@ -25,7 +25,7 @@ export function BrockRules({ onClose }: { onClose: () => void }) {
         <div class="cp-rules-body">
           <section>
             <h3>The basics</h3>
-            <p>Land the same symbol on three, four or five reels in a row from the left, in any position. Every combination of positions is a way, and each way pays. Two hard hats on the first reel and one on each of the next two make two ways.</p>
+            <p>Land the same symbol on three, four or five reels in a row from the left, in any position. Every combination of positions is a way, and each way pays. Two sunstones on the first reel and one on each of the next two make two ways.</p>
             <table class="bb-pays">
               <thead><tr><th scope="col">Pays per way</th><th scope="col">3 reels</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
               <tbody>

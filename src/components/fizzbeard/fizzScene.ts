@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { FLAVOURS } from '../../../shared/fizzbeard.ts';
 import type { Mood } from './Fizzbeard.tsx';
-import { type P3, bend, fuse, groove, lathe, on, star, sweep, weave } from './sculpt.ts';
+import { type P3, bend, fuse, groove, iris, lathe, on, star, sweep, weave } from './sculpt.ts';
 import { createBall } from './ball.ts';
 
 /**
@@ -190,7 +190,7 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
   for (const side of [-1, 1]) ellipsoid(nose, noseSkin, [side * 0.088, -0.035, -0.01], [0.06, 0.052, 0.062]);
 
   // Eyes, with lids that close over them
-  const white = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: iris(), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 });
+  const white = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: iris(['#f0c14b', '#5fae7e', '#2b7a78', '#123c46'], true), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 });
   const lidSkin = new THREE.MeshPhysicalMaterial({ color: '#d98a63', roughness: 0.5, side: THREE.DoubleSide, sheen: 0.4, sheenColor: new THREE.Color('#ff7a55') });
   const eyes = [-1, 1].map((side) => {
     const socket = new THREE.Group();
@@ -576,46 +576,6 @@ export function createCastScene(canvas: HTMLCanvasElement, options: CastOptions 
       renderer.dispose();
     },
   };
-}
-
-/** An eyeball's skin: hazel, a little bloodshot. The sphere's +z is a quarter of the way along. */
-function iris() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#fbf6ee';
-  g.fillRect(0, 0, 1024, 512);
-  const x = 256;
-  const y = 256;
-  g.strokeStyle = 'rgba(214,70,60,.38)';
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.4;
-    g.lineWidth = 1 + (i % 3) * 0.6;
-    g.beginPath();
-    g.moveTo(x + Math.cos(a) * 190, y + Math.sin(a) * 190);
-    g.quadraticCurveTo(x + Math.cos(a + 0.12) * 150, y + Math.sin(a + 0.12) * 150, x + Math.cos(a - 0.03) * (104 + (i % 4) * 9), y + Math.sin(a - 0.03) * (104 + (i % 4) * 9));
-    g.stroke();
-  }
-  const ring = g.createRadialGradient(x, y, 18, x, y, 78);
-  ring.addColorStop(0, '#f0c14b');
-  ring.addColorStop(0.45, '#5fae7e');
-  ring.addColorStop(0.82, '#2b7a78');
-  ring.addColorStop(1, '#123c46');
-  g.fillStyle = ring;
-  g.beginPath(); g.arc(x, y, 78, 0, 7); g.fill();
-  for (let i = 0; i < 70; i++) {
-    const a = (i / 70) * Math.PI * 2;
-    g.strokeStyle = i % 2 ? 'rgba(255,240,170,.35)' : 'rgba(10,50,60,.3)';
-    g.lineWidth = 2;
-    g.beginPath(); g.moveTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.lineTo(x + Math.cos(a) * 72, y + Math.sin(a) * 72); g.stroke();
-  }
-  g.fillStyle = '#120a14';
-  g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
 }
 
 /** The paper tag's print, written again for each flavour. */

@@ -12,7 +12,7 @@ import { openTable, restoreTable, saveTable } from '../server/games.ts';
 import { Wallets } from '../server/wallets.ts';
 
 /** A losing board: no symbol on the first reel is on the second. */
-const MISS: Tile[] = ['emerald', 'amethyst', 'ruby', 'helmet', 'emerald', 'ruby', 'sapphire', 'lantern', 'emerald', 'shaker', 'lantern', 'shaker', 'dumbbell', 'ruby', 'amethyst'];
+const MISS: Tile[] = ['emerald', 'amethyst', 'ruby', 'sunstone', 'emerald', 'ruby', 'sapphire', 'topaz', 'emerald', 'tourmaline', 'topaz', 'tourmaline', 'opal', 'ruby', 'amethyst'];
 /** `tiles` put into a losing board, by cell. */
 const board = (tiles: Record<number, Tile>) => MISS.map((t, i) => tiles[i] ?? t);
 
@@ -64,7 +64,7 @@ test('the weights and the prizes fill 1,000 draws, and a wild never lands on the
   for (let col = 0; col < COLS; col++) {
     const drawn = Array.from({ length: 1000 }, (_, n) => symbol(n, col));
     for (const [t, w] of Object.entries(WEIGHTS))
-      assert.equal(drawn.filter((d) => d === t).length, col ? w : t === 'wild' ? 0 : t === 'helmet' ? w + WEIGHTS.wild : w);
+      assert.equal(drawn.filter((d) => d === t).length, col ? w : t === 'wild' ? 0 : t === 'sunstone' ? w + WEIGHTS.wild : w);
   }
   assert.throws(() => symbol(1000, 1));
   const inside = Array.from({ length: 1000 }, (_, n) => prize(n));
@@ -79,11 +79,11 @@ test('every pay is whole dollars at every bet', () => {
 test('a symbol pays once for its longest run, times its ways, with wilds standing in', () => {
   assert.deepEqual(winsOn(MISS), []);
   const grid = board({ 1: 'emerald', 6: 'wild', 2: 'emerald' });
-  // Emeralds run the whole way, two ways through the second reel, and the wild joins the lanterns either side of it.
+  // Emeralds run the whole way, two ways through the second reel, and the wild joins the topazes either side of it.
   const wins = winsOn(grid);
   assert.deepEqual(wins, [
     { symbol: 'emerald', reels: 5, ways: 2, fifths: 2 * PAYS.emerald[2] },
-    { symbol: 'lantern', reels: 3, ways: 1, fifths: PAYS.lantern[0] },
+    { symbol: 'topaz', reels: 3, ways: 1, fifths: PAYS.topaz[0] },
   ]);
   assert.deepEqual(cellsOf(wins[0], grid), [0, 1, 2, 4, 6, 8]);
   // Picks and diamonds are never part of a win.

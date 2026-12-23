@@ -28,9 +28,10 @@ export function Mine({ locate, ...state }: Props) {
     const surface = canvas.current!;
     surface.addEventListener('webglcontextlost', lost);
     import('./brockScene.ts')
-      .then(({ createMineScene }) => {
+      .then(async ({ createMineScene }) => {
         if (!alive) return;
-        const s = createMineScene(surface, { still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+        const s = await createMineScene(surface, { still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+        if (!alive) return s.dispose();
         scene.current = s;
         s.setState(latest.current);
         const fit = () => s.resize(surface.clientWidth, surface.clientHeight);

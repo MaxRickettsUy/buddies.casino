@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-/** The few ways the shapes of Fizzbeard (fizzScene.ts) and Brock (../brock/brockScene.ts) are made: sweeping, turning on a lathe, and sticking things on. */
+/** The few ways the shapes of Fizzbeard (fizzScene.ts) and Brock (../brock/miner.ts) are made: sweeping, turning on a lathe, and sticking things on. */
 
 export type P3 = [number, number, number];
 
@@ -139,6 +139,46 @@ export function weave() {
   g.putImageData(image, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** An eyeball's skin: the iris's four colours from the middle out, and bloodshot or not. The sphere's +z is a quarter of the way along. */
+export function iris(rings: readonly [string, string, string, string], bloodshot = false) {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#fbf6ee';
+  g.fillRect(0, 0, 1024, 512);
+  const x = 256;
+  const y = 256;
+  g.strokeStyle = 'rgba(214,70,60,.38)';
+  for (let i = 0; bloodshot && i < 26; i++) {
+    const a = i * 2.4;
+    g.lineWidth = 1 + (i % 3) * 0.6;
+    g.beginPath();
+    g.moveTo(x + Math.cos(a) * 190, y + Math.sin(a) * 190);
+    g.quadraticCurveTo(x + Math.cos(a + 0.12) * 150, y + Math.sin(a + 0.12) * 150, x + Math.cos(a - 0.03) * (104 + (i % 4) * 9), y + Math.sin(a - 0.03) * (104 + (i % 4) * 9));
+    g.stroke();
+  }
+  const ring = g.createRadialGradient(x, y, 18, x, y, 78);
+  ring.addColorStop(0, rings[0]);
+  ring.addColorStop(0.45, rings[1]);
+  ring.addColorStop(0.82, rings[2]);
+  ring.addColorStop(1, rings[3]);
+  g.fillStyle = ring;
+  g.beginPath(); g.arc(x, y, 78, 0, 7); g.fill();
+  for (let i = 0; i < 70; i++) {
+    const a = (i / 70) * Math.PI * 2;
+    g.strokeStyle = i % 2 ? 'rgba(255,240,170,.35)' : 'rgba(10,50,60,.3)';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.lineTo(x + Math.cos(a) * 72, y + Math.sin(a) * 72); g.stroke();
+  }
+  g.fillStyle = '#120a14';
+  g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }

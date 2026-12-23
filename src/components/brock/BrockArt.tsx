@@ -5,7 +5,7 @@ import { Symbol } from './Symbols.tsx';
 import './brock.css';
 
 /** The picture's reels, left to right: three, so they still read at the size of a door. */
-const REELS: Tile[][] = [['ruby', 'helmet', 'emerald'], ['diamond', 'wild', 'sapphire'], ['amethyst', 'helmet', 'dumbbell']];
+const REELS: Tile[][] = [['ruby', 'sunstone', 'emerald'], ['diamond', 'wild', 'sapphire'], ['amethyst', 'sunstone', 'opal']];
 
 /**
  * /brock-art: Brock and his reels, filling the window, for the lobby's still picture
@@ -23,7 +23,8 @@ export function BrockArt() {
     void import('./brockScene.ts').then(async ({ createMineScene }) => {
       await document.fonts.load('italic 800 80px "Bodoni Moda Variable"');
       if (!canvas.current) return;
-      const s = createMineScene(canvas.current, { still: true, freeze: q.has('freeze') ? Number(q.get('freeze')) : undefined });
+      const s = await createMineScene(canvas.current, { still: true, freeze: q.has('freeze') ? Number(q.get('freeze')) : undefined });
+      if (!canvas.current) return s.dispose();
       s.setState({ progress: Number(q.get('progress') ?? 0.75), mood: (q.get('mood') ?? 'idle') as Mood, hits: 0, smashes: 0, open: q.has('open') });
       s.resize(canvas.current.clientWidth, canvas.current.clientHeight);
       dispose = s.dispose;
