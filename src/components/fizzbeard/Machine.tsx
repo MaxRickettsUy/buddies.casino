@@ -9,7 +9,8 @@ import { useSlotMusic } from '../../settings.ts';
 import { playChip, playPayout, slotRoll, useMuted } from '../../sound.ts';
 import { chime, glug, hiccup, overflowing, reelStop, swig, useJig } from './audio.ts';
 import { Cellar } from './Cellar.tsx';
-import { Fizzbeard, type Mood, brewOf } from './Fizzbeard.tsx';
+import { Cast, type Locate } from './Cast.tsx';
+import { type Mood, brewOf } from './Fizzbeard.tsx';
 import { FizzbeardRules } from './Rules.tsx';
 import { NAMES, Symbol } from './Symbols.tsx';
 import './fizzbeard.css';
@@ -74,6 +75,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
   const [banner, setBanner] = useState<Banner | null>(null);
   const cabinet = useRef<HTMLDivElement>(null);
   const reels = useRef<HTMLDivElement>(null);
+  const locate = useRef<Locate | null>(null);
   const seen = useRef(serial);
   const skip = useRef<(() => void) | null>(null);
 
@@ -175,7 +177,10 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
       const box = cabinet.current!.getBoundingClientRect();
       return { x: rect.left - box.left + rect.width * fx, y: rect.top - box.top + rect.height * fy };
     };
-    const onCast = (x: number, y: number) => place(cabinet.current!.querySelector('.fz-cast')!.getBoundingClientRect(), x / 620, y / 760);
+    const onCast = (what: 'neck' | 'wand') => {
+      const at = locate.current?.(what) ?? { x: 0, y: 0 };
+      return place(new DOMRect(at.x, at.y), 0, 0);
+    };
     const onCell = (i: number) => place(reels.current!.getBoundingClientRect(), ((i % COLS) + 0.5) / COLS, (Math.floor(i / COLS) + 0.5) / ROWS);
 
     async function perform() {
@@ -189,7 +194,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
         setNote('Hic! A spell gets loose');
         hiccup();
         await wait(330);
-        const wand = onCast(583, 370);
+        const wand = onCast('wand');
         for (const [i, cell] of result.hexed.entries()) {
           later(i * 90, () => fly('fz-bolt', wand, onCell(cell), 380));
           later(i * 90 + 380, () => {
@@ -206,7 +211,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
       for (const [n, cell] of drops.entries()) {
         later(n * 230, () => {
           setCaught((c) => new Set(c).add(cell));
-          fly('fz-drop', onCell(cell), onCast(285, 298), 460);
+          fly('fz-drop', onCell(cell), onCast('neck'), 460);
         });
         later(n * 230 + 460, () => {
           setSplash((s) => s + 1);
@@ -350,7 +355,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, sho
         <div ref={cabinet} class={`fz-cabinet${hour ? ' fz-happy' : ''}${spilling ? ' fz-quake' : ''}`} style={{ '--tipsy': tipsy }}>
           <div class="fz-scene">
             <Cellar />
-            <Fizzbeard fill={fill} flavour={flavour} mood={mood} tipsy={tipsy} spilling={spilling} splash={splash} />
+            <Cast locate={locate} fill={fill} flavour={flavour} mood={mood} tipsy={tipsy} spilling={spilling} splash={splash} />
           </div>
           <div class="fz-sign">
             {hour ? (

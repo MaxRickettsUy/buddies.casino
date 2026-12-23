@@ -15,8 +15,6 @@ import { PlayingCard } from './Card.tsx';
 import { IconPicker, NameIcon } from './Emoji.tsx';
 import { PageBar } from './PageBar.tsx';
 import { Die } from './craps/Dice.tsx';
-import { Cellar } from './fizzbeard/Cellar.tsx';
-import { Fizzbeard } from './fizzbeard/Fizzbeard.tsx';
 
 /*
  * The front of the casino, in three rooms:
@@ -397,10 +395,7 @@ export function GameArt({ game }: { game: GameKind }) {
     return (
       <div class="art art-fizzbeard" aria-hidden="true">
         <div class="art-felt">
-          <div class="art-scene">
-            <Cellar />
-            <Fizzbeard fill={0.72} flavour={0} viewBox="30 0 590 590" />
-          </div>
+          <div class="art-scene" />
         </div>
       </div>
     );

@@ -42,6 +42,7 @@ import { ShoveltossBank, ShoveltossPlay } from './games/shoveltoss.tsx';
 import { BaccaratBank, BaccaratPlay } from './games/baccarat.tsx';
 import { FizzbeardBank, FizzbeardPlay } from './games/fizzbeard.tsx';
 import { FizzbeardPreview } from './components/fizzbeard/FizzbeardPreview.tsx';
+import { FizzbeardArt } from './components/fizzbeard/FizzbeardArt.tsx';
 import { SlotsBank, SlotsPlay } from './games/slots.tsx';
 import { SlotsPreview } from './components/slots/SlotsPreview.tsx';
 import { BaccaratPreview } from './components/baccarat/BaccaratPreview.tsx';
@@ -422,6 +423,8 @@ render(
     <SlotsPreview />
   ) : import.meta.env.DEV && path === '/fizzbeard-preview' ? (
     <FizzbeardPreview />
+  ) : import.meta.env.DEV && path === '/fizzbeard-art' ? (
+    <FizzbeardArt />
   ) : import.meta.env.DEV && path === '/baccarat-preview' ? (
     <BaccaratPreview />
   ) : VaultArt && path === '/vault-art' ? (
@@ -432,7 +435,7 @@ render(
     <App />
   )}
     {/* A first visit picks a username (or logs in) on any page but the development tools. */}
-    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|shoveltoss-art|vault-art)$/.test(path) && <FirstVisit />}
+    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|shoveltoss-art|fizzbeard-art|vault-art)$/.test(path) && <FirstVisit />}
   </>,
   document.getElementById('app')!,
 );

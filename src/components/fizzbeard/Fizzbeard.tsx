@@ -2,6 +2,8 @@ import { useId } from 'preact/hooks';
 import { FLAVOURS } from '../../../shared/fizzbeard.ts';
 
 /**
+ * The flat stand-in for the 3D cast (Cast.tsx), for devices without WebGL.
+ *
  * Fizzbeard with his arms round the Brewball, drinking from it through a silly straw. Everything
  * that moves is a class on a group (fizzbeard.css): his mood for a moment, and how tipsy he is.
  */
@@ -50,14 +52,13 @@ interface Props {
   spilling?: boolean;
   /** Counts up with each drop caught, to set the surface rocking. */
   splash?: number;
-  viewBox?: string;
 }
 
-export function Fizzbeard({ fill, flavour, mood = 'idle', tipsy = 0, spilling, splash = 0, viewBox = '0 0 620 760' }: Props) {
+export function Fizzbeard({ fill, flavour, mood = 'idle', tipsy = 0, spilling, splash = 0 }: Props) {
   const id = useId();
   const tag = lines(FLAVOURS[flavour % FLAVOURS.length].name);
   return (
-    <svg class={`fz-cast fz-mood-${mood}${spilling ? ' fz-spilling' : ''}`} viewBox={viewBox} aria-hidden="true" style={{ ...brewOf(flavour), '--tipsy': tipsy }}>
+    <svg class={`fz-cast fz-mood-${mood}${spilling ? ' fz-spilling' : ''}`} viewBox="0 0 620 760" aria-hidden="true" style={{ ...brewOf(flavour), '--tipsy': tipsy }}>
       <defs>
         <clipPath id={`${id}ball`}><circle cx="285" cy="530" r="190" /></clipPath>
         <linearGradient id={`${id}brew`} x1="0" y1="0" x2="0" y2="1">
