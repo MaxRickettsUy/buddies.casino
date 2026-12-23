@@ -64,6 +64,7 @@ function useScrolled(header: number) {
  */
 export function PageBar({
   home,
+  back,
   title,
   go,
   profile = true,
@@ -72,6 +73,8 @@ export function PageBar({
 }: {
   /** The way home: a Home button (a game's room), the wordmark (the leaderboard and profiles), or nothing (the home page itself). */
   home: 'button' | 'wordmark' | null;
+  /** The page this one is off, if that isn't home: it takes the Home button's place. */
+  back?: { path: string; name: string };
   /** The page's name, for once its header has scrolled away. */
   title?: string;
   /** In-app navigation, where the page has it; a plain link otherwise. */
@@ -91,7 +94,12 @@ export function PageBar({
   return (
     <div class={`page-bar${moved ? ' moved' : ''}${narrow ? ' narrow' : ''}`}>
       <div class="page-bar-in">
-        {home === 'button' && (
+        {back ? (
+          <a class="btn ghost small page-bar-btn" href={back.path} onClick={navClick(back.path, navigate)} aria-label={`Back to ${back.name}`} title={`Back to ${back.name}`}>
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span class="page-bar-label">{back.name}</span>
+          </a>
+        ) : home === 'button' && (
           <a class="btn ghost small page-bar-btn" href="/" onClick={navClick('/', navigate)} aria-label="Home" title="Home">
             <House size={15} aria-hidden="true" />
             <span class="page-bar-label">Home</span>

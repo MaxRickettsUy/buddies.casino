@@ -1,6 +1,6 @@
 # Fizzbeard's Folly
 
-Open **Fizzbeard's Folly** in the lobby at `/fizzbeard`. Fizzbeard is a wizard with his arms round the Brewball, a big round bottle of potion that he drinks through a straw. Up to six people spin side by side, each on their own machine, and can watch each other's. The seats are for people only.
+Open **Fizzbeard's Folly** from the slots' page (`/slots`), or go straight to `/fizzbeard`. Fizzbeard is a wizard with his arms round the Brewball, a big round bottle of potion that he drinks through a straw. Up to six people spin side by side, each on their own machine, and can watch each other's. The seats are for people only.
 
 ## A round
 

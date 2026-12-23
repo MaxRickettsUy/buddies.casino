@@ -1113,6 +1113,111 @@ a.door:hover .art-slots .art-felt {
   }
 }
 
+/* The slots' door: every machine side by side, cut on the slant, and what's behind it alongside. */
+.art-machines .art-felt {
+  display: flex;
+  place-items: stretch;
+  gap: 5px;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(var(--brass-hi), var(--brass-lo));
+}
+
+.art-machine {
+  --slant: 22px;
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  margin-right: calc(var(--slant) * -1);
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+
+.art-machine:first-child {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+
+.art-machine:last-child {
+  margin-right: 0;
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.art-machine .art-scene {
+  transition: transform 0.35s var(--ease-out);
+}
+
+.art-machine.art-brock .art-scene {
+  background-position: 14% 50%;
+}
+
+.art-machine.art-fizzbeard .art-scene {
+  background-position: 22% 50%;
+}
+
+.art-machine.art-slots .art-scene {
+  background-position: 0 50%;
+}
+
+a.door:hover .art-machine .art-scene {
+  transform: scale(1.06);
+}
+
+.door-slots {
+  margin-bottom: clamp(12px, 2vw, 20px);
+}
+
+.door-slots .door-name {
+  --size: 34px;
+}
+
+@media (min-width: 761px) {
+  .door-slots {
+    flex-direction: row;
+  }
+  .door-slots .art {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+    border-right: 1px solid var(--hair);
+    border-bottom: 0;
+  }
+  .door-slots .art-felt {
+    height: 100%;
+  }
+  .door-slots .door-text {
+    flex: 0 0 34%;
+    box-sizing: border-box;
+    justify-content: center;
+    padding: 20px 22px;
+  }
+}
+
+/* There's room on a phone for these two to be a picture over the words. */
+@media (max-width: 760px) {
+  .door.door-slots,
+  .slots-hall .door {
+    flex-direction: column;
+  }
+  .door.door-slots .art,
+  .slots-hall .door .art {
+    flex: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .door.door-slots .art-felt,
+  .slots-hall .door .art-felt {
+    aspect-ratio: 2.1;
+  }
+  .slots-hall .door .art-slots .art-felt {
+    aspect-ratio: 16 / 9;
+  }
+  .slots-hall .door-name {
+    --size: 26px;
+  }
+  .art-machine {
+    --slant: 14px;
+  }
+}
+
 /* Roulette: a wheel on its felt. */
 .art-roulette .art-felt {
   border-radius: 14px;

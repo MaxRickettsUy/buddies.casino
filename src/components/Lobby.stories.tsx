@@ -48,7 +48,7 @@ const meta: Meta<Args> = {
   },
   args: { path: '/', tables: 'some', returning: true, error: '' },
   argTypes: {
-    path: { control: 'inline-radio', options: ['/', '/brock', '/fizzbeard', '/slots', '/shoveltoss', '/blackjack', '/poker', '/baccarat', '/roulette', '/craps'] },
+    path: { control: 'inline-radio', options: ['/', '/brock', '/fizzbeard', '/shoppe', '/slots', '/shoveltoss', '/blackjack', '/poker', '/baccarat', '/roulette', '/craps'] },
     tables: { control: 'inline-radio', options: ['some', 'none'] },
     returning: { control: 'boolean', description: 'Someone with a bankroll and a name, or a first visit' },
   },
@@ -63,7 +63,9 @@ export const EntranceOnAPhone: Story = { globals: { viewport: { value: 'phone', 
 export const RoomOnAPhone: Story = { args: { path: '/poker' }, globals: { viewport: { value: 'phone', isRotated: false } } };
 export const BrockRoom: Story = { args: { path: '/brock' } };
 export const FizzbeardRoom: Story = { args: { path: '/fizzbeard' } };
-export const SlotsRoom: Story = { args: { path: '/slots' } };
+export const ShoppeRoom: Story = { args: { path: '/shoppe' } };
+export const Slots: Story = { args: { path: '/slots' } };
+export const SlotsOnAPhone: Story = { args: { path: '/slots' }, globals: { viewport: { value: 'phone', isRotated: false } } };
 export const ShoveltossRoom: Story = { args: { path: '/shoveltoss' } };
 export const BlackjackRoom: Story = { args: { path: '/blackjack' } };
 export const PokerRoom: Story = { args: { path: '/poker' } };

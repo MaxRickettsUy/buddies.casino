@@ -20,9 +20,10 @@ import { Die } from './craps/Dice.tsx';
 import { VaultDoor } from './vault/VaultDoor.tsx';
 
 /*
- * The front of the casino, in three rooms:
- *   /          the entrance: a door for each game, and joining by code
- *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /slots, /fizzbeard, /brock
+ * The front of the casino, in four rooms:
+ *   /          the entrance: a door for each table game and one for the slots, and joining by code
+ *   /slots     the slots' own page: a door for each machine
+ *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock
  *              a game's own room: its house rules, its open tables, and opening a new one
  *   /t/CODE    an invite: pick a name and sit down at that table
  */
@@ -47,8 +48,8 @@ function useOpenTables(enabled: boolean) {
   return tables;
 }
 
-/** Which games have a progressive jackpot: the slots, each with its own. */
-const hasJackpot = (game: GameKind): game is keyof JackpotViews => game === 'slots' || game === 'fizzbeard' || game === 'brock';
+/** The slots, which have a page of their own, and a progressive jackpot each. */
+const isSlot = (game: GameKind): game is keyof JackpotViews => game === 'slots' || game === 'fizzbeard' || game === 'brock';
 
 /** The slots' casino-wide progressive jackpots, refreshed alongside open tables. */
 function useJackpots(enabled: boolean) {
@@ -106,7 +107,7 @@ export const GAMES: GameInfo[] = [
   },
   {
     game: 'slots',
-    path: '/slots',
+    path: '/shoppe',
     name: 'Le Shoppe De Sloppe',
     tagline: 'Slots with cascading ingredients and a midnight feast',
     blurb: 'Spin your own reels, fill the trough and watch friends play their bonuses.',
@@ -305,7 +306,11 @@ function ShovelHow() {
   );
 }
 
-/** Which room an address is: the entrance (`null`), or a game's. Anything unknown is the entrance. */
+/** The slots' page. */
+const SLOTS_PATH = '/slots';
+const SLOTS = GAMES.filter((g) => isSlot(g.game));
+
+/** Which room an address is: a game's, or `null` for the entrance and the slots' page. Anything unknown is the entrance. */
 export const gameAt = (path: string): GameKind | null => GAMES.find((g) => g.path === path.replace(/\/$/, ''))?.game ?? null;
 
 /** A game's room, to return to when you leave one of its tables. */
@@ -391,10 +396,10 @@ function StakesPicker({ stakes, onPick }: { stakes: string; onPick: (id: string)
 /** Tables listed before the lobby knew games are blackjack. */
 const gameOf = (t: TableListing) => t.game ?? 'blackjack';
 
-/** "3 playing at 2 tables", for a game's door and its room. */
-function whoIsPlaying(tables: TableListing[] | null, game: GameKind): string | null {
+/** "3 playing at 2 tables", for a door and its room: one game's, or all the slots'. */
+function whoIsPlaying(tables: TableListing[] | null, ...games: GameKind[]): string | null {
   if (!tables) return null;
-  const listed = tables.filter((t) => gameOf(t) === game);
+  const listed = tables.filter((t) => games.includes(gameOf(t)));
   const people = listed.reduce((n, t) => n + t.people.length, 0);
   if (people === 0) return 'Nobody playing yet';
   return `${people} playing at ${listed.length} ${listed.length === 1 ? 'table' : 'tables'}`;
@@ -671,6 +676,78 @@ function LobbyError({ error }: { error: string | null }) {
   );
 }
 
+/** Who's playing, on a door. It's held open until the tables load, so the door doesn't grow. */
+function DoorPlaying({ tables, games }: { tables: TableListing[] | null; games: GameKind[] }) {
+  const live = tables?.some((t) => games.includes(gameOf(t)) && t.people.length > 0);
+  return <span class={`door-meta door-playing${!tables ? '' : live ? ' live' : ' idle'}`}>{whoIsPlaying(tables, ...games) ?? '\u00a0'}</span>;
+}
+
+/** The way into a game's room. A slot's has its jackpot on it. */
+function GameDoor({ info, tables, jackpots, go }: { info: GameInfo; tables: TableListing[] | null; jackpots?: JackpotViews | null; go: (path: string) => void }) {
+  return (
+    <a class="door" href={info.path} onClick={navClick(info.path, go)}>
+      <GameArt game={info.game} />
+      <span class="door-text">
+        {/* The badge takes up about two and a half letters. */}
+        <span class="door-name" style={{ '--chars': info.name.length + (info.exclusive ? 2.5 : 0) }}>
+          {info.name}
+          {info.exclusive && <BcBadge />}
+        </span>
+        {isSlot(info.game) && <JackpotMarquee game={info.game} amount={jackpots?.[info.game].amount ?? null} />}
+        <span class="door-meta">{info.stakes}</span>
+        <DoorPlaying tables={tables} games={[info.game]} />
+      </span>
+    </a>
+  );
+}
+
+/** The way to the slots: a door as wide as the floor, with all the machines on it and the biggest of their jackpots. */
+function SlotsDoor({ tables, jackpots, go }: { tables: TableListing[] | null; jackpots: JackpotViews | null; go: (path: string) => void }) {
+  return (
+    <a class="door door-slots" href={SLOTS_PATH} onClick={navClick(SLOTS_PATH, go)}>
+      <div class="art art-machines" aria-hidden="true">
+        <div class="art-felt">
+          {SLOTS.map((g) => (
+            <div key={g.game} class={`art-machine art-${g.game}`}>
+              <div class="art-scene" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <span class="door-text">
+        <span class="door-name" style={{ '--chars': 7.5 }}>
+          Slots
+          <BcBadge />
+        </span>
+        <JackpotMarquee game="slots" amount={jackpots && Math.max(...Object.values(jackpots).map((j) => j.amount))} label="Biggest jackpot" />
+        <span class="door-meta">{SLOTS.length} machines, spins from $1</span>
+        <DoorPlaying tables={tables} games={SLOTS.map((g) => g.game)} />
+      </span>
+    </a>
+  );
+}
+
+/** The slots' page: a door for each machine. */
+function SlotsHall({ tables, jackpots, go }: { tables: TableListing[] | null; jackpots: JackpotViews | null; go: (path: string) => void }) {
+  return (
+    <>
+      <PageBar home="button" title="Slots" go={go} />
+      <main class="floor slots-hall">
+        <header class="floor-head">
+          <h1 class="wordmark">Slots</h1>
+          <p class="lede">Every machine has a jackpot of its own.</p>
+        </header>
+        <nav class="doors" aria-label="Slots">
+          {SLOTS.map((g) => (
+            <GameDoor key={g.game} info={g} tables={tables} jackpots={jackpots} go={go} />
+          ))}
+        </nav>
+        <LobbyLinks profile={false} />
+      </main>
+    </>
+  );
+}
+
 /** The way in: a door for each game, and a code for a table you've been told about. */
 function Entrance({
   tables,
@@ -734,25 +811,13 @@ function Entrance({
 
         <TodayCard />
 
-        <nav class="doors" aria-label="Games">
-          {GAMES.map((g) => (
-            <a key={g.game} class="door" href={g.path} onClick={navClick(g.path, go)}>
-              <GameArt game={g.game} />
-              <span class="door-text">
-                {/* The badge takes up about two and a half letters. */}
-                <span class="door-name" style={{ '--chars': g.name.length + (g.exclusive ? 2.5 : 0) }}>
-                  {g.name}
-                  {g.exclusive && <BcBadge />}
-                </span>
-                {hasJackpot(g.game) && <JackpotMarquee game={g.game} amount={jackpots?.[g.game].amount ?? null} />}
-                {/* What it costs, then who's playing on a line of its own (held open until the tables load, so the door doesn't grow). */}
-                <span class="door-meta">{g.stakes}</span>
-                <span class={`door-meta door-playing${!tables ? '' : tables.some((t) => gameOf(t) === g.game && t.people.length > 0) ? ' live' : ' idle'}`}>
-                  {tables ? whoIsPlaying(tables, g.game) : '\u00a0'}
-                </span>
-              </span>
-            </a>
-          ))}
+        <nav aria-label="Games">
+          <SlotsDoor tables={tables} jackpots={jackpots} go={go} />
+          <div class="doors">
+            {GAMES.filter((g) => !isSlot(g.game)).map((g) => (
+              <GameDoor key={g.game} info={g} tables={tables} go={go} />
+            ))}
+          </div>
         </nav>
 
         <form
@@ -891,14 +956,14 @@ function GameRoom({
 
   return (
     <>
-      <PageBar home="button" title={info.name} go={go} />
+      <PageBar home="button" back={isSlot(info.game) ? { path: SLOTS_PATH, name: 'Slots' } : undefined} title={info.name} go={go} />
       <main class={`room-page room-${info.game}`}>
         <header class="room-head">
           <GameArt game={info.game} />
           <div class="room-intro">
             <h1 class="wordmark">{info.name}</h1>
             <p class="lede">{info.blurb}</p>
-            {hasJackpot(info.game) && (
+            {isSlot(info.game) && (
               <div class="room-jackpot">
                 <JackpotMarquee game={info.game} amount={jackpot?.amount ?? null} label="Progressive Jackpot" />
                 {jackpot?.last && (
@@ -955,9 +1020,9 @@ function GameRoom({
             <h2 class="open-title">Open your own</h2>
             <p class="room-open-copy">A fresh table with its own code. Anyone with the link can sit down.</p>
             {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
-            {!hasJackpot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
+            {!isSlot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
             <button class="btn primary large" disabled={busy}>
-              {busy ? 'Finding your seat…' : hasJackpot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
+              {busy ? 'Finding your seat…' : isSlot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
             </button>
             <LobbyError error={error} />
           </form>
@@ -1078,13 +1143,14 @@ export function Lobby({
   const [name, setName] = useState(initialName);
   const game = code ? null : gameAt(path);
   const info = game && GAMES.find((g) => g.game === game)!;
+  const hall = !code && path.replace(/\/$/, '') === SLOTS_PATH;
   // The list is for people arriving at the front door; an invite link goes straight to its table.
   const tables = useOpenTables(!code);
-  const jackpots = useJackpots(!code && (!info || hasJackpot(info.game)));
+  const jackpots = useJackpots(!code && (!info || isSlot(info.game)));
 
   useEffect(() => {
-    document.title = info ? `${info.name} | buddies.casino` : 'buddies.casino';
-  }, [info]);
+    document.title = info ? `${info.name} | buddies.casino` : hall ? 'Slots | buddies.casino' : 'buddies.casino';
+  }, [info, hall]);
 
   const page = code ? (
     <Invite code={code} name={name} emoji={emoji} busy={busy} error={error} go={go} onJoin={onJoin} />
@@ -1093,7 +1159,7 @@ export function Lobby({
       key={info.game}
       info={info}
       tables={tables}
-      jackpot={jackpots && hasJackpot(info.game) ? jackpots[info.game] : null}
+      jackpot={jackpots && isSlot(info.game) ? jackpots[info.game] : null}
       name={name}
       onName={setName}
       emoji={emoji}
@@ -1103,6 +1169,8 @@ export function Lobby({
       go={go}
       onJoin={onJoin}
     />
+  ) : hall ? (
+    <SlotsHall tables={tables} jackpots={jackpots} go={go} />
   ) : (
     <Entrance
       tables={tables}

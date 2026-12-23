@@ -1,6 +1,6 @@
 # Brock Bottom
 
-Open **Brock Bottom** in the lobby at `/brock`. Brock is a miner with enormous arms, digging towards a wall of diamonds. Up to six people spin side by side, each on their own machine, and can watch each other's. The seats are for people only.
+Open **Brock Bottom** from the slots' page (`/slots`), or go straight to `/brock`. Brock is a miner with enormous arms, digging towards a wall of diamonds. Up to six people spin side by side, each on their own machine, and can watch each other's. The seats are for people only.
 
 ## A round
 
