@@ -104,7 +104,7 @@ export function PageBar({
         )}
         {title && (
           <span class={`page-bar-title${past ? ' on' : ''}`} aria-hidden={!past}>
-            {title}
+            <span class="page-bar-title-text">{title}</span>
           </span>
         )}
         <span class="page-bar-gap" />
