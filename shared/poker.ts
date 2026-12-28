@@ -130,6 +130,68 @@ export function bestHand(cards: Card[]): HandRank {
   return { score: b.score, category: CATEGORIES[b.category], cards: orderCards(b.five, b.category, b.order), name: nameOf(b.category, b.order) };
 }
 
+/** The top of a run of five in a set of ranks (bit 14 the ace), or 0. */
+function straightIn(ranks: number): number {
+  const bits = ranks & (1 << 14) ? ranks | 2 : ranks;
+  for (let hi = 14; hi >= 5; hi--) if (((bits >> (hi - 4)) & 31) === 31) return hi;
+  return 0;
+}
+
+/**
+ * The score `bestHand` gives, for five to seven cards, read straight off the ranks and suits
+ * rather than by trying every five: for going through a lot of hands (shared/ultimate.ts).
+ */
+export function scoreHand(cards: readonly Card[]): number {
+  const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const suits = { S: 0, H: 0, D: 0, C: 0 };
+  const held = { S: 0, H: 0, D: 0, C: 0 };
+  let ranks = 0;
+  let flush: keyof typeof suits | null = null;
+  for (const c of cards) {
+    const v = RANK_VALUE[c.rank];
+    counts[v]++;
+    ranks |= 1 << v;
+    held[c.suit] |= 1 << v;
+    if (++suits[c.suit] === 5) flush = c.suit;
+  }
+  const pack = (category: number, order: number[]) => {
+    let score = category;
+    for (let i = 0; i < 5; i++) score = score * 15 + (order[i] ?? 0);
+    return score;
+  };
+  /** The highest `n` ranks in a set, leaving out `but`. */
+  const top = (set: number, n: number, ...but: number[]) => {
+    const out: number[] = [];
+    for (let v = 14; v >= 2 && out.length < n; v--) if (set & (1 << v) && !but.includes(v)) out.push(v);
+    return out;
+  };
+  if (flush) {
+    const hi = straightIn(held[flush]);
+    if (hi) return pack(8, [hi]);
+  }
+  let [four, three, pair, second] = [0, 0, 0, 0];
+  for (let v = 14; v >= 2; v--) {
+    if (counts[v] === 4) four ||= v;
+    else if (counts[v] === 3 && !three) three = v;
+    else if (counts[v] >= 2) {
+      if (!pair) pair = v;
+      else second ||= v;
+    }
+  }
+  if (four) return pack(7, [four, ...top(ranks, 1, four)]);
+  if (three && pair) return pack(6, [three, pair]);
+  if (flush) return pack(5, top(held[flush], 5));
+  const hi = straightIn(ranks);
+  if (hi) return pack(4, [hi]);
+  if (three) return pack(3, [three, ...top(ranks, 2, three)]);
+  if (second) return pack(2, [pair, second, ...top(ranks, 1, pair, second)]);
+  if (pair) return pack(1, [pair, ...top(ranks, 3, pair)]);
+  return pack(0, top(ranks, 5));
+}
+
+/** The category a score is for. */
+export const categoryOf = (score: number): Category => CATEGORIES[Math.floor(score / 15 ** 5)];
+
 /** Just the score of five cards, for counting hands quickly (tests). */
 export const score5 = (cards: Card[]) => rank5(cards).score;
 export const category5 = (cards: Card[]) => CATEGORIES[rank5(cards).category];

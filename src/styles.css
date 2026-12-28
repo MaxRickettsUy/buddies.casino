@@ -10421,6 +10421,520 @@ button.c-ring {
 }
 
 
+/* ─── Ultimate Poker ─────────────────────────────────────────────────────
+   Everyone else along the top; then the felt: the dealer's two cards, the five in the middle, and
+   yours over your four circles. On a wide screen the two paytables stand either side of it. */
+
+.ul-table-area {
+  container: ul / inline-size;
+}
+
+/* Cards are as big as the felt has height for: three rows of them, less the circles, pills and gaps. */
+.ul-felt > * {
+  --ul-cw: clamp(32px, min(13.4vw, (100cqh - 232px) / 4.2), 74px);
+}
+
+/* The others: small cards beside a name, their bets, and what they've done. */
+.ul-seats {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-height: 58px;
+  margin: 0;
+  padding: 8px 12px 2px;
+  list-style: none;
+}
+
+.ul-seat {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.25);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+  transition: opacity 0.3s, box-shadow 0.2s;
+}
+
+.ul-seat.thinking {
+  box-shadow: inset 0 0 0 1px var(--seat);
+}
+
+.ul-seat.away {
+  opacity: 0.55;
+}
+
+.ul-seat.folded .ul-seat-cards {
+  opacity: 0.35;
+}
+
+.ul-seat-cards {
+  --cw: 27px;
+  position: relative;
+  flex: none;
+  width: calc(var(--cw) * 1.62);
+  height: calc(var(--cw) * 1.405);
+}
+
+.ul-seat-cards:empty {
+  display: none;
+}
+
+.ul-seat-cards .card {
+  left: calc(var(--i) * var(--cw) * 0.62);
+  top: 0;
+}
+
+/* At this size only the corner reads: a big rank over its suit. */
+.ul-seat-cards .idx-bottom,
+.ul-seat-cards .pips,
+.ul-seat-cards .court,
+.ul-seat-cards .ace {
+  display: none;
+}
+
+.ul-seat-cards .idx-top {
+  width: 15px;
+  left: 1px;
+  top: 4px;
+  gap: 2px;
+}
+
+.ul-seat-cards .idx-rank {
+  font-size: 15px;
+}
+
+.ul-seat-cards .idx-suit {
+  width: 10px;
+  height: 10px;
+}
+
+.ul-seat-text {
+  display: grid;
+  min-width: 62px;
+}
+
+.ul-seat-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+}
+
+.ul-seat-name .rl-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  box-shadow: none;
+}
+
+.ul-name {
+  display: inline-flex;
+  align-items: center;
+  max-width: 9ch;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ul-did {
+  font-weight: 700;
+  color: var(--brass-hi);
+  white-space: nowrap;
+}
+
+.ul-did.thinking {
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.ul-did.up {
+  color: var(--up);
+}
+
+.ul-did.down {
+  color: var(--down);
+}
+
+.ul-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  padding: 10px 16px 12px;
+}
+
+.ul-felt {
+  position: relative;
+  flex: 0 1 620px;
+  container-type: size;
+  min-width: 0;
+  height: 100%;
+  max-height: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 6px;
+  padding: 12px 10px 14px;
+  border-radius: 18px 18px 60px 60px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 38%, rgb(255 255 255 / 0.07), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--felt) 70%, transparent) 0 0),
+    var(--felt-texture) 0 0 / 110px,
+    var(--felt);
+  background-blend-mode: normal, normal, soft-light, normal;
+  box-shadow:
+    0 0 0 5px var(--rail),
+    0 0 0 6px var(--brass-lo),
+    0 16px 30px -12px rgb(0 0 0 / 0.8);
+}
+
+/* The deck the cards come from, at the dealer's left. */
+.ul-deck {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: 28px;
+  height: 39px;
+  border-radius: 3px;
+  background: var(--back) var(--back-img, url('/backs/default.jpg')) center / cover;
+  box-shadow: 0 0 0 1px var(--ivory), 2px 2px 0 1px var(--ivory-lo), 4px 4px 0 1px var(--ivory), 0 10px 14px -4px rgb(0 0 0 / 0.7);
+}
+
+.ul-deck > span {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1px;
+  height: 1px;
+}
+
+.ul-dealer,
+.ul-mine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ul-cards {
+  --cw: var(--ul-cw);
+  display: flex;
+  gap: 6px;
+}
+
+.ul-dealer .ul-cards {
+  --cw: calc(var(--ul-cw) * 0.86);
+}
+
+.ul-mine .ul-cards {
+  --cw: calc(var(--ul-cw) * 1.12);
+}
+
+.ul-slot {
+  position: relative;
+  flex: none;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.405);
+  border-radius: calc(var(--cw) * 0.08);
+}
+
+.ul-slot.empty {
+  border: 1.5px dashed rgb(201 164 92 / 0.28);
+}
+
+/* Once it's over, the winning five light up and the rest step back. */
+.ul-slot.lit .card-face {
+  box-shadow: 0 0 0 2px var(--brass-hi), 0 0 22px -2px rgb(230 204 144 / 0.7);
+}
+
+.ul-slot.unlit {
+  opacity: 0.45;
+  transition: opacity 0.4s;
+}
+
+.ul-mine.folded .ul-cards {
+  opacity: 0.4;
+}
+
+.ul-pill {
+  height: 24px;
+  font-size: 13px;
+}
+
+.ul-pill.empty {
+  visibility: hidden;
+}
+
+.ul-call {
+  min-height: 1.3em;
+  font-size: clamp(17px, 4.4vw, 25px);
+  line-height: 1.3;
+}
+
+.ul-call .bc-call-word {
+  font-size: inherit;
+}
+
+/* Your four circles. The Blind matches the Ante, so the two are joined. */
+.ul-circles {
+  --ring: 58px;
+  display: flex;
+  gap: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ul-circle {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: var(--ring);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ivory);
+  cursor: pointer;
+}
+
+.ul-circle:disabled {
+  color: var(--ivory);
+  cursor: default;
+}
+
+.ul-circle.blind::before {
+  content: '=';
+  position: absolute;
+  left: -14px;
+  top: 0;
+  width: 14px;
+  line-height: calc(var(--ring) - 2px);
+  font-weight: 700;
+  color: rgb(245 237 220 / 0.6);
+}
+
+.ul-ring {
+  display: grid;
+  place-items: center;
+  width: var(--ring);
+  height: var(--ring);
+  border: 1.5px solid rgb(245 237 220 / 0.75);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.1);
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.12s;
+}
+
+.ul-circle.trips .ul-ring {
+  border-style: dashed;
+  border-color: var(--brass-hi);
+}
+
+.ul-circle:not(:disabled):active .ul-ring {
+  transform: scale(0.96);
+}
+
+.ul-circle-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.ul-circle-foot {
+  min-height: 15px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 15px;
+  white-space: nowrap;
+  color: rgb(245 237 220 / 0.8);
+}
+
+.ul-circle.won .ul-ring {
+  border-color: var(--brass-hi);
+  border-style: solid;
+  box-shadow: 0 0 0 2px var(--brass-hi), 0 0 26px rgb(230 204 144 / 0.35);
+}
+
+.ul-circle.won .ul-circle-foot {
+  color: var(--up);
+}
+
+.ul-circle.lost .ul-circle-foot {
+  color: var(--down);
+}
+
+.ul-circle.lost .stack {
+  opacity: 0.25;
+  transition: opacity 0.4s;
+}
+
+.ul-corners {
+  align-items: flex-end;
+  bottom: 14px;
+}
+
+/* In a stack at the felt's foot, the pop-ups open up and inward, over the circles. */
+.ul-corners .chat-fab {
+  left: auto;
+}
+
+/* The paytables, printed either side of the felt where there's room. */
+.ul-pays {
+  display: none;
+  flex: 0 0 176px;
+  color: var(--muted);
+}
+
+.ul-pays h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--brass-hi);
+}
+
+.ul-pays p {
+  margin: 2px 0 8px;
+  font-size: 12.5px;
+}
+
+.ul-pays dl {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ul-pays dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.ul-pays dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.ul-pays .hit,
+.ul-pays .hit dd {
+  color: var(--brass-hi);
+}
+
+/* The dock: what a raise costs, on its button. */
+.ul-moves .btn {
+  flex: 1;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.ul-cost {
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.ul-advice {
+  min-height: 44px;
+  text-align: center;
+}
+
+@container ul (min-width: 1040px) {
+  .ul-pays {
+    display: block;
+  }
+}
+
+/* On a phone everyone fits across, each in a column: cards, name, bet and what they did. */
+@container ul (max-width: 700px) {
+  .ul-seats {
+    gap: 4px;
+    padding: 6px 8px 0;
+  }
+  .ul-seat {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    min-width: 0;
+    max-width: 104px;
+    height: auto;
+    padding: 5px 3px;
+    font-size: 11.5px;
+  }
+  .ul-seat-text {
+    min-width: 0;
+    max-width: 100%;
+    justify-items: center;
+  }
+  .ul-seat-name {
+    max-width: 100%;
+  }
+  .ul-name {
+    text-overflow: ellipsis;
+  }
+  .ul-circles {
+    --ring: 54px;
+    gap: 11px;
+  }
+  .ul-circle.blind::before {
+    left: -12.5px;
+  }
+}
+
+@media (max-height: 740px) {
+  .ul-circles {
+    --ring: 46px;
+  }
+  .ul-felt > * {
+    --ul-cw: clamp(32px, min(13.4vw, (100cqh - 212px) / 4.2), 74px);
+  }
+  .ul-felt {
+    gap: 4px;
+    padding-block: 10px;
+  }
+  .ul-board {
+    padding-block: 8px 9px;
+  }
+  .ul-seat-bet {
+    display: none;
+  }
+}
+
+/* The door: the dealer's two cards face down, over your two. */
+.art-ultimate .art-felt {
+  border-radius: 14px 14px 44px 44px;
+}
+
+.art-ultimate .art-cards {
+  --cw: 30px;
+}
+
+.art-ultimate .art-cards .card {
+  transform: translate(calc((var(--i) - 0.5) * (var(--cw) + 4px)), calc(var(--cw) * -0.74)) scale(0.86);
+}
+
+.art-ultimate .art-cards .card:nth-child(n + 3) {
+  transform: translate(calc((var(--i) - 2.5) * (var(--cw) + 4px)), calc(var(--cw) * 0.7));
+}
+
+a.door:hover .art-ultimate .card:nth-child(n + 3) {
+  transform: translate(calc((var(--i) - 2.5) * (var(--cw) + 9px)), calc(var(--cw) * 0.6));
+}
+
+@media (max-width: 760px) {
+  .door .art-ultimate .art-cards {
+    --cw: 20px;
+  }
+}
+
 /* A new version is out: over any page, under the top bar, until you reload (src/build.tsx). */
 .update-bar {
   position: fixed;

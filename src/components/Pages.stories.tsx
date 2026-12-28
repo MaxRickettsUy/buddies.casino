@@ -98,6 +98,7 @@ export const Profile: StoryObj<{ newcomer: boolean }> = {
             brock: null,
             shoveltoss: null,
             baccarat: null,
+            ultimate: null,
           })
         : sampleProfile(),
     }),

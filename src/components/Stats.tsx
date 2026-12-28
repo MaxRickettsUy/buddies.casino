@@ -35,8 +35,8 @@ function Game({ name, net, four, children }: { name: string; net: number; four?:
  * game they've played, with what they're up or down at it.
  */
 export function RecordStats({ record }: { record: PlayerRecord }) {
-  const { stats, holdem, roulette, craps, shoveltoss, baccarat, slots, fizzbeard, brock } = record;
-  const rounds = stats.hands + (slots?.spins ?? 0) + (fizzbeard?.spins ?? 0) + (brock?.spins ?? 0) + (holdem?.hands ?? 0) + (roulette?.spins ?? 0) + (craps?.hands ?? 0) + (shoveltoss?.tosses ?? 0) + (baccarat?.rounds ?? 0);
+  const { stats, holdem, roulette, craps, shoveltoss, baccarat, ultimate, slots, fizzbeard, brock } = record;
+  const rounds = stats.hands + (slots?.spins ?? 0) + (fizzbeard?.spins ?? 0) + (brock?.spins ?? 0) + (holdem?.hands ?? 0) + (roulette?.spins ?? 0) + (craps?.hands ?? 0) + (shoveltoss?.tosses ?? 0) + (baccarat?.rounds ?? 0) + (ultimate?.hands ?? 0);
   if (rounds === 0) return <p class="profile-note">No rounds played yet.</p>;
   return (
     <section class="stats" aria-label="Stats">
@@ -90,6 +90,13 @@ export function RecordStats({ record }: { record: PlayerRecord }) {
             <Stat value={holdem.hands} label="Hands" />
             <Stat value={holdem.won} label="Pots won" />
             <Stat value={money(holdem.biggestPot)} label="Biggest pot" />
+          </Game>
+        )}
+        {ultimate && ultimate.hands > 0 && (
+          <Game name="Ultimate Poker" net={ultimate.net}>
+            <Stat value={ultimate.hands} label="Hands" />
+            <Stat value={pct(ultimate.won, ultimate.hands)} label="Won" />
+            <Stat value={money(ultimate.biggestWin)} label="Best hand" />
           </Game>
         )}
         {baccarat && baccarat.rounds > 0 && (

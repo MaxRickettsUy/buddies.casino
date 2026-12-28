@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PlayerView, BlackjackView } from '../shared/types.ts';
 import type { CrapsView } from '../shared/craps.ts';
 import { type Bets, type RouletteView, betTotal } from '../shared/roulette.ts';
+import { DEAL_STEP, type UltimateView } from '../shared/ultimate.ts';
 import { sideTotal } from '../shared/sidebets.ts';
 
 /**
@@ -671,6 +672,35 @@ export function useBaccaratSounds(
       else if (mine?.lastNet && mine.lastNet < 0) setTimeout(playChipsClear, 1_100);
     }
   }, [table.round, table.phase, table.hands.player.length, table.hands.banker.length, table.hands.player.filter((c) => !c.hidden).length, table.hands.banker.filter((c) => !c.hidden).length]);
+}
+
+// ─── Ultimate Poker ──────────────────────────────────────────────────────
+
+/**
+ * Ultimate Poker's sounds: a swish for each card of the deal, the turn-over as the board, the
+ * dealer or your friends' cards are shown, chips as anyone raises, and your winnings or losses.
+ */
+export function useUltimateSounds(table: UltimateView, me: string | null) {
+  const prev = useRef<{ hand: number; phase: string; up: number; play: number } | null>(null);
+  const shared = [...table.board, ...table.dealer].filter((c) => !('hidden' in c)).length;
+  const play = table.players.reduce((n, p) => n + p.play, 0);
+  useEffect(() => {
+    const now = { hand: table.hand, phase: table.phase, up: shared + (table.phase === 'showdown' ? 1 : 0), play };
+    const was = prev.current;
+    prev.current = now;
+    // Nothing for the first view you see: that's what was already on the table.
+    if (!was) return;
+    if (now.phase === 'dealing' && was.phase !== 'dealing') {
+      const dealt = table.players.reduce((n, p) => n + p.cards.length, 0) + table.dealer.length + table.board.length;
+      for (let i = 0; i < dealt; i++) playDeal((i * DEAL_STEP) / 1000);
+    } else if (now.hand === was.hand && now.phase !== 'result' && now.up > was.up) playFlip();
+    if (now.hand === was.hand && now.play > was.play) playChip();
+    if (now.phase === 'result' && was.phase !== 'result') {
+      const net = table.players.find((p) => p.id === me)?.lastNet ?? 0;
+      if (net > 0) playPayout(false, 0.4);
+      else if (net < 0) setTimeout(playChipsClear, 900);
+    }
+  }, [table.hand, table.phase, shared, play]);
 }
 
 /** Slots voices share the table's volume, mute switch and user-gesture audio unlock. */

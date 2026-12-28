@@ -2,7 +2,7 @@
 
 ![buddies.casino: an ace and a king on a green felt table](public/social.jpg)
 
-Multiplayer casino games in the browser: blackjack, Texas Hold'em, baccarat, roulette, craps, three slot machines and Shoveltoss, a game of our own. One person opens a table and shares the four-letter code or invite link. Friends sit down, and each plays from their own running bankroll, shared across every game.
+Multiplayer casino games in the browser: blackjack, Texas Hold'em, Ultimate Poker, baccarat, roulette, craps, three slot machines and Shoveltoss, a game of our own. One person opens a table and shares the four-letter code or invite link. Friends sit down, and each plays from their own running bankroll, shared across every game.
 
 ## Run it
 
@@ -33,6 +33,7 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 | Shoveltoss | A game of our own: bet on how a shovel lands in a pit of dirt | [docs/games/shoveltoss.md](docs/games/shoveltoss.md) |
 | Blackjack | Up to five against the dealer, with three side bets | [docs/games/blackjack.md](docs/games/blackjack.md) |
 | Texas Hold'em | No-limit poker for up to six | [docs/games/holdem.md](docs/games/holdem.md) |
+| Ultimate Poker | Hold'em against the dealer, with one raise a hand | [docs/games/ultimate.md](docs/games/ultimate.md) |
 | Baccarat | Punto banco: back the Player or the Banker | [docs/games/baccarat.md](docs/games/baccarat.md) |
 | Roulette | A single-zero wheel, the whole table on one layout | [docs/games/roulette.md](docs/games/roulette.md) |
 | Craps | Bank craps, the dice going round the table | [docs/games/craps.md](docs/games/craps.md) |
@@ -50,4 +51,4 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 - [docs/code.md](docs/code.md): how the code is organized, and what adding a game takes
 - [docs/server.md](docs/server.md): saves, resetting everyone, permanent tables, deploys, and the server's limits and security
 - [docs/custom-domain.md](docs/custom-domain.md): serving the game from your own domain
-- How the casino was built, and the reasons behind each decision: [docs/casino-plan.md](docs/casino-plan.md), [docs/craps-plan.md](docs/craps-plan.md), [docs/shoveltoss-plan.md](docs/shoveltoss-plan.md), [docs/baccarat-plan.md](docs/baccarat-plan.md) and [docs/vault-plan.md](docs/vault-plan.md)
+- How the casino was built, and the reasons behind each decision: [docs/casino-plan.md](docs/casino-plan.md), [docs/craps-plan.md](docs/craps-plan.md), [docs/shoveltoss-plan.md](docs/shoveltoss-plan.md), [docs/baccarat-plan.md](docs/baccarat-plan.md), [docs/ultimate-plan.md](docs/ultimate-plan.md) and [docs/vault-plan.md](docs/vault-plan.md)

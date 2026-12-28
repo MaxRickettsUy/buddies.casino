@@ -1,7 +1,7 @@
 import { Pencil, Trophy, UserRound } from 'lucide-preact';
 import { TodayCard } from './Objectives.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Card, GameKind, TableListing } from '../../shared/types.ts';
+import type { GameKind, PublicCard, TableListing } from '../../shared/types.ts';
 import type { JackpotView, JackpotViews } from '../../shared/slots.ts';
 import { STAKES, stakesLabel } from '../../shared/holdem.ts';
 import { LOOKS, LOOK_IDS, type LookId, isLookId, lookBack } from '../../shared/looks.ts';
@@ -24,7 +24,7 @@ import { VaultDoor } from './vault/VaultDoor.tsx';
  * The front of the casino, in four rooms:
  *   /          the entrance: a door for each table game and one for the slot room, and joining by code
  *   /slots     the slot room: a door for each machine
- *   /blackjack, /poker, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock
+ *   /blackjack, /poker, /ultimate, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock
  *              a game's own room: its house rules, its open tables, and opening a new one
  *   /t/CODE    an invite: pick a name and sit down at that table
  */
@@ -139,6 +139,14 @@ export const GAMES: GameInfo[] = [
     tagline: 'No-limit poker for up to six players',
     blurb: 'Win the pot with the best hand or the boldest bet.',
     stakes: 'Blinds from $1/$2',
+  },
+  {
+    game: 'ultimate',
+    path: '/ultimate',
+    name: 'Ultimate Poker',
+    tagline: "Hold'em against the dealer, with one big raise",
+    blurb: 'The whole table against the dealer. Raise early and raise big, or wait and see.',
+    stakes: 'Antes from $5',
   },
   {
     game: 'baccarat',
@@ -270,6 +278,23 @@ function CrapsHow() {
         <li>Once there's a point, you can add odds behind your bet. They pay true odds, so the house has no edge on them.</li>
       </ol>
       <p class="room-how-note">Pass Line with full odds is the best bet on the table. The one-roll bets are the worst.</p>
+    </section>
+  );
+}
+
+/** How a hand goes, in the Ultimate Poker room (docs/ultimate-plan.md). */
+function UltimateHow() {
+  return (
+    <section class="room-how" aria-label="How to play">
+      <h2 class="open-title">How to play</h2>
+      <ol>
+        <li>Put down an Ante, and a Blind of the same size goes down with it. Then press Deal. You and the dealer each get two cards, and five more go face down for everyone.</li>
+        <li>You can raise once. Before the flop it's 3 or 4 times your Ante, after the flop it's 2 times, and once all five cards are up it's 1 time or fold.</li>
+        <li>Best five cards of seven wins. Beat the dealer and your Ante and Play bets pay even money. The Blind pays extra on a straight or better.</li>
+        <li>The dealer needs a pair to open. Without one, your Ante comes back whoever wins.</li>
+        <li>Trips is a side bet on your own hand. It pays from three of a kind up, even if the dealer wins.</li>
+      </ol>
+      <p class="room-how-note">Raising 4 times with a good hand is where the money is. Turn on hints at the table any time with the lightbulb.</p>
     </section>
   );
 }
@@ -408,7 +433,7 @@ function whoIsPlaying(tables: TableListing[] | null, ...games: GameKind[]): stri
 }
 
 /** A small scene of each game's table: the felt and a few cards, drawn for its door and its room. */
-const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard' | 'brock'>, Card[]> = {
+const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard' | 'brock'>, PublicCard[]> = {
   blackjack: [
     { id: 'art-a', rank: 'A', suit: 'S' },
     { id: 'art-k', rank: 'K', suit: 'H' },
@@ -417,6 +442,13 @@ const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots
     { id: 'art-fk', rank: 'K', suit: 'S' },
     { id: 'art-f7', rank: '7', suit: 'D' },
     { id: 'art-f2', rank: '2', suit: 'C' },
+  ],
+  // The dealer's two, face down, over yours.
+  ultimate: [
+    { id: 'art-d1', hidden: true },
+    { id: 'art-d2', hidden: true },
+    { id: 'art-ua', rank: 'A', suit: 'H' },
+    { id: 'art-uq', rank: 'Q', suit: 'H' },
   ],
   // Player's natural 9 against Banker's 7.
   baccarat: [
@@ -1016,7 +1048,7 @@ function GameRoom({
             {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
             {!isSlot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
             <button class="btn primary large" disabled={busy}>
-              {busy ? 'Finding your seat…' : isSlot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open a ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
+              {busy ? 'Finding your seat…' : isSlot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open ${info.game === 'ultimate' ? 'an' : 'a'} ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
             </button>
             <LobbyError error={error} />
           </form>
@@ -1027,6 +1059,7 @@ function GameRoom({
           {info.game === 'slots' && <SlotsHow />}
           {info.game === 'blackjack' && <BlackjackHow />}
           {info.game === 'holdem' && <HoldemHow />}
+          {info.game === 'ultimate' && <UltimateHow />}
           {info.game === 'roulette' && <RouletteHow />}
           {info.game === 'craps' && <CrapsHow />}
           {info.game === 'shoveltoss' && <ShovelHow />}
@@ -1039,7 +1072,7 @@ function GameRoom({
   );
 }
 
-const HERO: Card[] = [
+const HERO: PublicCard[] = [
   { id: 'hero-a', rank: 'A', suit: 'S' },
   { id: 'hero-k', rank: 'K', suit: 'H' },
 ];

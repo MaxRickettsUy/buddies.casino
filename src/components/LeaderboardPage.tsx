@@ -51,6 +51,7 @@ const VIEWS: { game: LeaderGame; label: string }[] = [
   { game: 'shoveltoss', label: 'Shoveltoss' },
   { game: 'blackjack', label: 'Blackjack' },
   { game: 'holdem', label: "Texas Hold'em" },
+  { game: 'ultimate', label: 'Ultimate Poker' },
   { game: 'baccarat', label: 'Baccarat' },
   { game: 'roulette', label: 'Roulette' },
   { game: 'craps', label: 'Craps' },

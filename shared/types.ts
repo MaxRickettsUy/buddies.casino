@@ -7,6 +7,7 @@ import type { CrapsMove, CrapsView } from './craps.ts';
 import type { RouletteMove, RouletteView } from './roulette.ts';
 import type { ShovelMove, ShoveltossView } from './shoveltoss.ts';
 import type { BaccaratMove, BaccaratView } from './baccarat.ts';
+import type { UltimateMove, UltimateView } from './ultimate.ts';
 import type { SideBet, SideBets, SideResult } from './sidebets.ts';
 import type { LeaderVaultItem, OwnedVaultItem } from './vault.ts';
 
@@ -126,6 +127,20 @@ export interface BaccaratStats {
   net: number;
 }
 
+/** A player's Ultimate Poker record, beside the other games'. */
+export interface UltimateStats {
+  /** Hands they were dealt into. */
+  hands: number;
+  /** Hands they beat the dealer on. */
+  won: number;
+  /** Full houses and better they played to the end. */
+  bigHands: number;
+  /** The most they've come out ahead on one hand. */
+  biggestWin: number;
+  /** Winnings less losses, over every hand. */
+  net: number;
+}
+
 /** What every new player is given to start with. */
 export const STARTING_BANKROLL = 500;
 
@@ -197,8 +212,8 @@ export interface Rules {
 }
 
 /** The games the casino plays. A table plays one, for its whole life. */
-export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shoveltoss' | 'baccarat' | 'slots' | 'fizzbeard' | 'brock';
-export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'slots', 'fizzbeard', 'brock'];
+export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shoveltoss' | 'baccarat' | 'ultimate' | 'slots' | 'fizzbeard' | 'brock';
+export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'ultimate', 'slots', 'fizzbeard', 'brock'];
 export const isGameKind = (g: unknown): g is GameKind => GAME_KINDS.includes(g as GameKind);
 
 /** What every table's view has, whatever its game (docs/casino-plan.md, 1.2). */
@@ -226,7 +241,7 @@ export interface TableCommon {
 }
 
 /** Each game sends its own view of the table. */
-export type TableView = BlackjackView | HoldemView | RouletteView | CrapsView | ShoveltossView | BaccaratView | SlotsView | FizzbeardView | BrockView;
+export type TableView = BlackjackView | HoldemView | RouletteView | CrapsView | ShoveltossView | BaccaratView | UltimateView | SlotsView | FizzbeardView | BrockView;
 
 export interface BlackjackView extends TableCommon {
   game: 'blackjack';
@@ -301,6 +316,8 @@ export interface PlayerRecord {
   shoveltoss: ShoveltossStats | null;
   /** Baccarat record, once they've played a round. */
   baccarat: BaccaratStats | null;
+  /** Ultimate Poker record, once they've played a hand. */
+  ultimate: UltimateStats | null;
   slots: SlotStats | null;
   /** Fizzbeard's Folly record, once they've had a spin. */
   fizzbeard: FizzStats | null;
@@ -404,6 +421,8 @@ export type ClientMessage =
   | { t: 'shoveltoss'; move: ShovelMove }
   /** A move at a baccarat table: chips on the layout, Deal, or Deal now. */
   | { t: 'baccarat'; move: BaccaratMove }
+  /** A move at an Ultimate Poker table: your Ante and Trips, Deal, or check, raise or fold. */
+  | { t: 'ultimate'; move: UltimateMove }
   | { t: 'slots'; serial: number; bet: number; free: boolean }
   | { t: 'fizzbeard'; serial: number; bet: number; free: boolean }
   | { t: 'brock'; serial: number; bet: number; free: boolean }

@@ -41,6 +41,7 @@ import { HoldemBank, HoldemPlay, HoldemSeatSettings } from './games/holdem.tsx';
 import { CrapsBank, CrapsPlay, CrapsSeatSettings } from './games/craps.tsx';
 import { ShoveltossBank, ShoveltossPlay } from './games/shoveltoss.tsx';
 import { BaccaratBank, BaccaratPlay } from './games/baccarat.tsx';
+import { UltimateBank, UltimatePlay } from './games/ultimate.tsx';
 import { FizzbeardBank, FizzbeardPlay } from './games/fizzbeard.tsx';
 import { FizzbeardPreview } from './components/fizzbeard/FizzbeardPreview.tsx';
 import { FizzbeardArt } from './components/fizzbeard/FizzbeardArt.tsx';
@@ -50,6 +51,7 @@ import { BrockArt } from './components/brock/BrockArt.tsx';
 import { SlotsBank, SlotsPlay } from './games/slots.tsx';
 import { SlotsPreview } from './components/slots/SlotsPreview.tsx';
 import { BaccaratPreview } from './components/baccarat/BaccaratPreview.tsx';
+import { UltimatePreview } from './components/ultimate/UltimatePreview.tsx';
 import { RouletteBank, RoulettePlay } from './games/roulette.tsx';
 import { UpdateBar, isStale, watchBuild } from './build.tsx';
 import { Navigate } from './nav.ts';
@@ -297,6 +299,10 @@ function App() {
       bank = <CrapsBank me={me} net={table.nets[me.id]} />;
       menuTop = <CrapsSeatSettings me={me} send={conn.send} />;
     }
+  } else if (table.game === 'ultimate') {
+    const me = table.players.find((p) => p.id === conn.playerId);
+    play = <UltimatePlay table={table} conn={conn} />;
+    if (me) bank = <UltimateBank me={me} net={table.nets[me.id]} />;
   } else {
     const me = table.players.find((p) => p.id === conn.playerId);
     play = <BaccaratPlay table={table} conn={conn} />;
@@ -431,6 +437,8 @@ render(
     <BrockArt />
   ) : import.meta.env.DEV && path === '/baccarat-preview' ? (
     <BaccaratPreview />
+  ) : import.meta.env.DEV && path === '/ultimate-preview' ? (
+    <UltimatePreview />
   ) : VaultArt && path === '/vault-art' ? (
     <Suspense fallback={null}><VaultArt /></Suspense>
   ) : import.meta.env.DEV && path === '/shoveltoss-art' ? (
@@ -439,7 +447,7 @@ render(
     <App />
   )}
     {/* A first visit picks a username (or logs in) on any page but the development tools. */}
-    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|shoveltoss-art|fizzbeard-art|brock-art|brock-preview|vault-art)$/.test(path) && <FirstVisit />}
+    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|ultimate-preview|shoveltoss-art|fizzbeard-art|brock-art|brock-preview|vault-art)$/.test(path) && <FirstVisit />}
   </>,
   document.getElementById('app')!,
 );

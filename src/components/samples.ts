@@ -187,8 +187,9 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
     fizzbeard: { spins: 48, freeSpins: 9, bonuses: 1, won: 6, biggestWin: 210, net: -35 },
     shoveltoss: { tosses: 30, won: 16, sticks: 2, biggestWin: 110, net: 25 },
     baccarat: { rounds: 24, won: 11, naturals: 5, biggestWin: 90, net: -20 },
+    ultimate: { hands: 38, won: 17, bigHands: 1, biggestWin: 175, net: 60 },
     // What's left of the profit once the other games' nets are taken out.
-    blackjackNet: 440 - 136 + 60 - 45 - 25 + 20,
+    blackjackNet: 440 - 136 + 60 - 45 - 25 + 20 - 60,
     found: 2,
     objectives: 7,
     vault: [

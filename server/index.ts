@@ -24,6 +24,7 @@ import type { CrapsRoom } from './craps/room.ts';
 import type { RouletteRoom } from './roulette/room.ts';
 import type { ShoveltossRoom } from './shoveltoss/room.ts';
 import type { BaccaratRoom } from './baccarat/room.ts';
+import type { UltimateRoom } from './ultimate/room.ts';
 import { Jackpot, type JackpotSnapshot, type Jackpots } from './slots/jackpot.ts';
 import { GameError, NO_TIMERS, Room, isGameError, newCode } from './room.ts';
 import { GlobalChat } from './chat.ts';
@@ -87,6 +88,12 @@ function roulette(room: AnyTable): RouletteRoom {
 /** The table as a baccarat table, for its own moves. */
 function baccarat(room: AnyTable): BaccaratRoom {
   if (room.game !== 'baccarat') throw new GameError("That isn't a move at this table.");
+  return room;
+}
+
+/** The table as an Ultimate Poker table, for its own moves. */
+function ultimate(room: AnyTable): UltimateRoom {
+  if (room.game !== 'ultimate') throw new GameError("That isn't a move at this table.");
   return room;
 }
 
@@ -168,9 +175,9 @@ const socketToken = new WeakMap<WebSocket, string>();
 function sendState(room: AnyTable) {
   const set = sockets.get(room);
   if (!set?.size) return;
-  // One view per player: Hold'em shows each player only their own cards. Blackjack's and roulette's
-  // views are the same for everyone, so they're made once.
-  const shared = room.game !== 'holdem' ? JSON.stringify({ t: 'state', state: room.view() } satisfies ServerMessage) : null;
+  // One view per player: Hold'em and Ultimate Poker show each player only their own cards. The
+  // other games' views are the same for everyone, so they're made once.
+  const shared = room.game !== 'holdem' && room.game !== 'ultimate' ? JSON.stringify({ t: 'state', state: room.view() } satisfies ServerMessage) : null;
   for (const ws of set) {
     if (ws.readyState !== WebSocket.OPEN) continue;
     ws.send(shared ?? JSON.stringify({ t: 'state', state: room.view(socketToken.get(ws)) } satisfies ServerMessage));
@@ -1139,6 +1146,16 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
           if (move?.kind === 'bets') baccarat(room).setBets(token, move.bets);
           else if (move?.kind === 'ready') baccarat(room).setReady(token, Boolean(move.ready));
           else if (move?.kind === 'now') baccarat(room).dealNow(token);
+          break;
+        }
+
+        // ─── Ultimate Poker's moves ───
+        case 'ultimate': {
+          const move = msg.move;
+          if (move?.kind === 'bets') ultimate(room).setBets(token, move.bets);
+          else if (move?.kind === 'ready') ultimate(room).setReady(token, Boolean(move.ready));
+          else if (move?.kind === 'now') ultimate(room).dealNow(token);
+          else if (move?.kind === 'act') ultimate(room).act(token, move);
           break;
         }
 

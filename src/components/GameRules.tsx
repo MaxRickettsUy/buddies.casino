@@ -4,6 +4,7 @@ import { useEffect } from 'preact/hooks';
 import { BETS as BACCARAT_BETS, LIMITS as BACCARAT_LIMITS, paysLabel as baccaratPays } from '../../shared/baccarat.ts';
 import { LIMITS as ROULETTE_LIMITS } from '../../shared/roulette.ts';
 import { BETS as SHOVEL_BETS, LIMITS as SHOVEL_LIMITS, paysLabel as shovelPays } from '../../shared/shoveltoss.ts';
+import { BLIND_PAYS, LIMITS as ULTIMATE_LIMITS, type Pay, TRIPS_PAYS, payLabel } from '../../shared/ultimate.ts';
 import { SIDE_BETS, SIDE_INFO, SIDE_LIMITS } from '../../shared/sidebets.ts';
 import type { GameKind } from '../../shared/types.ts';
 import { CrapsRules } from './craps/CrapsRules.tsx';
@@ -320,6 +321,78 @@ function BaccaratRules({ onClose }: { onClose: () => void }) {
   );
 }
 
+function PayRows({ pays }: { pays: readonly Pay[] }) {
+  return (
+    <ul>
+      {pays.map((p) => (
+        <li key={p.hand}>
+          {p.hand}: <strong>{payLabel(p)}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function UltimateRules({ onClose }: { onClose: () => void }) {
+  return (
+    <RulesModal title="How to play Ultimate Poker" onClose={onClose}>
+      <section>
+        <h3>The idea</h3>
+        <p>Hold'em against the dealer. Everyone at the table plays their own two cards and the same five community cards, and the best five of those seven wins. You get one raise a hand, and the earlier you make it, the bigger it can be.</p>
+      </section>
+
+      <section>
+        <h3>A hand</h3>
+        <ul>
+          <li><strong>Ante and Blind:</strong> Two bets of the same size, put down together. <strong>Trips</strong> is an optional side bet.</li>
+          <li><strong>Before the flop:</strong> Look at your two cards, then check or raise 3 or 4 times your Ante.</li>
+          <li><strong>The flop:</strong> Three community cards turn. If you haven't raised, check or raise 2 times.</li>
+          <li><strong>The river:</strong> The last two turn. If you still haven't raised, play 1 time or fold.</li>
+          <li><strong>Showdown:</strong> The dealer turns their cards over. Your raise is your Play bet.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>The bets</h3>
+        <dl class="cp-rules-bets">
+          <dt>Play</dt>
+          <dd>Pays <strong>1 to 1</strong> when you beat the dealer.</dd>
+
+          <dt>Ante</dt>
+          <dd>Pays <strong>1 to 1</strong> when you beat the dealer. The dealer needs a pair or better to open, and without one the Ante comes back whoever wins.</dd>
+
+          <dt>Blind</dt>
+          <dd>Pays by your hand when you beat the dealer, and comes back if you win with less than a straight.</dd>
+
+          <dt>Trips</dt>
+          <dd>Pays on your own hand, whatever the dealer has, and even if you fold.</dd>
+        </dl>
+        <p>A tie returns your Ante, Blind and Play bets.</p>
+      </section>
+
+      <section>
+        <h3>The Blind pays</h3>
+        <PayRows pays={BLIND_PAYS} />
+      </section>
+
+      <section>
+        <h3>Trips pays</h3>
+        <PayRows pays={TRIPS_PAYS} />
+      </section>
+
+      <section>
+        <h3>Good to know</h3>
+        <ul>
+          <li>The Ante is ${ULTIMATE_LIMITS.min}–${ULTIMATE_LIMITS.maxAnte}, and so is Trips. You need enough for one more Ante after the deal, so you can always play the river.</li>
+          <li>Worth 4×: any ace, any pair of threes or better, a king with a five or better, a queen with an eight, a jack with a ten, and a little lower if they're suited.</li>
+          <li>If the clock runs out, you check. At the river, you fold.</li>
+          <li>The lightbulb turns on hints.</li>
+        </ul>
+      </section>
+    </RulesModal>
+  );
+}
+
 function ShoveltossRules({ onClose }: { onClose: () => void }) {
   return (
     <RulesModal title="How to play Shoveltoss" onClose={onClose}>
@@ -365,7 +438,7 @@ function ShoveltossRules({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** In-game rules dialog for any of the seven casino games. */
+/** In-game rules dialog for any of the casino's games. */
 export function GameRules({ game, onClose }: { game: GameKind; onClose: () => void }) {
   switch (game) {
     case 'blackjack':
@@ -376,6 +449,8 @@ export function GameRules({ game, onClose }: { game: GameKind; onClose: () => vo
       return <RouletteRules onClose={onClose} />;
     case 'baccarat':
       return <BaccaratRules onClose={onClose} />;
+    case 'ultimate':
+      return <UltimateRules onClose={onClose} />;
     case 'shoveltoss':
       return <ShoveltossRules onClose={onClose} />;
     case 'craps':

@@ -19,6 +19,9 @@ House players, or NPCs, keep tables lively when friends aren't around. They sit 
 | `test/shoveltoss.test.ts` | Shoveltoss' NPC tests: every kind's bets are within the rules, whatever its bankroll |
 | `server/baccarat/npc.ts` | Baccarat's personalities and what each bets |
 | `test/baccarat.test.ts` | Baccarat's NPC tests: every kind within the rules over thousands of rounds, and the streak chaser, chopper and tie hunter reading the scoreboard |
+| `server/ultimate/npc.ts` | Ultimate Poker's personalities, what each bets and how each decides |
+| `test/ultimate.test.ts` | Ultimate Poker's NPC tests |
+| `test/ultimate-simulation.ts` | What each personality's play costs, measured; run by hand |
 
 ## Coming and going (every game)
 
@@ -46,7 +49,7 @@ Weekends add 0.2, up to a maximum of 0.95. A weekend runs from Friday 5pm to Mon
   - Two short of the target or more: two arrive.
   - One short: one arrives half the time.
   - Over the target: one leaves 35% of the time.
-- **Leaving on their own:** each NPC stays a set number of rounds (blackjack 6 to 30, Hold'em 10 to 39, roulette 8 to 30, craps 2 to 6 shooters' hands, Shoveltoss 8 to 30, baccarat 10 to 40) and then "cashes out" or "leaves the table".
+- **Leaving on their own:** each NPC stays a set number of rounds (blackjack 6 to 30, Hold'em 10 to 39, roulette 8 to 30, craps 2 to 6 shooters' hands, Shoveltoss 8 to 30, baccarat 10 to 40, Ultimate Poker 8 to 30) and then "cashes out" or "leaves the table".
 - **Craps counts in hands, not throws:** NPCs arrive and leave only when a shooter's hand ends, never while they hold the dice, and the last person leaving takes them all, whatever they have on the felt.
 - **Hold'em's floor:** a poker table always has at least **two** NPCs while a person is seated, whatever the hour, in whatever seats people (and anyone waiting for one) leave free. Five people leave room for one, six for none. One who leaves is replaced straight away, rather than drifting back in with the next hand. The floor is `npcFloor` in `server/table.ts`, set by `server/holdem/room.ts`; the other games have none.
 - **Making room:** when people take seats, NPCs over the new limit "leave to make room", from the highest-numbered seat down.
@@ -251,6 +254,22 @@ As at Shoveltoss, they put their chips down the moment betting opens, and the ca
 
 - **Bankroll:** they sit down with 30 to 80 times their unit, to the nearest $5 and at least $50, and buy that much again once they can't cover their unit.
 - **Within limits:** bets they can't cover are dropped, keeping Banker or Player first, so they never go over their bankroll or $5,000.
+
+## Ultimate Poker NPCs
+
+As at baccarat, they put their chips down the moment betting opens, and the cards never come out for NPCs alone. Each one sits a hand out 6% of the time. They decide from their own two cards and the board that's showing, as anyone in their seat would.
+
+| Kind | Weight | Ante | Trips | How they play |
+|---|---|---|---|---|
+| By the book | 3 | $10, $25 or $50 | Never | Exactly what the hints say |
+| Regular | 3 | $5, $10 or $25 | $5, 30% of hands | Raises the right hands before the flop, but 3× half the time. At the river, plays any pair of their own, anything better, or an ace |
+| Timid | 2 | $5 or $10 | Never | 3× with about the best 6% of starting hands, 2× with two pair or better, and at the river plays only a pair of their own |
+| Gambler | 2 | $10 or $25 | $5, 50% of hands | 4× with about the best 70% of starting hands, 2× with any pair, and never folds |
+| Trips fan | 1 | $5 or $10 | Their Ante, every hand | By the book otherwise |
+
+- **What it costs them,** as a share of the Ante, measured over 400,000 hands or more: by the book 1.9%, regular 11%, gambler 28%, timid 57%.
+- **Thinking:** 0.7 to 2.6 seconds, and up to 3.5 at the river.
+- **Bankroll:** they sit down with 40 to 90 times their Ante, to the nearest $5, and buy that much again once they can't cover seven times it (Ante, Blind, a 4× raise and Trips).
 
 ## Adjusting them
 
