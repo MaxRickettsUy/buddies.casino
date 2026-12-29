@@ -202,7 +202,7 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
 }
 
 const NAMES: [string, string | null][] = [
-  ['Edie', '🎲'],
+  ['Malachi', '🎲'],
   ['Max', '🦊'],
   ['Jules', '🌵'],
   ['Bea', null],
@@ -252,7 +252,7 @@ export const sampleListings: TableListing[] = [
   { game: 'bubble', code: 'DOME', people: [{ name: 'Jules', emoji: '🌵' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'brock', code: 'BUFF', people: [{ name: 'Rosa', emoji: '💎' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'fizzbeard', code: 'BREW', people: [{ name: 'Otis', emoji: '🎩' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
-  { game: 'slots', code: 'SLOP', people: [{ name: 'Edie', emoji: '🎲' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
+  { game: 'slots', code: 'SLOP', people: [{ name: 'Malachi', emoji: '🎲' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'shoveltoss', code: 'DIRT', people: [{ name: 'Rosa', emoji: null }], npcs: 2, open: 3, playing: true, private: false, theme: null },
   { game: 'blackjack', code: 'MEOW', people: [{ name: 'Jules', emoji: '🌵' }], npcs: 2, open: 3, playing: true, private: false, theme: 'cat' },
   { game: 'blackjack', code: 'RKTQ', people: [], npcs: 0, open: 5, playing: false, private: false, theme: null },

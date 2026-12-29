@@ -89,7 +89,7 @@ describe('signing up', () => {
     await signUp(wallets, 'Ana');
     assert.deepEqual((await api(wallets, '/api/account/check', { token: BEN, query: 'name=ana' })).body, { ok: false, error: 'That username is taken. Pick another.' });
     assert.deepEqual((await api(wallets, '/api/account/check', { token: ANA, query: 'name=ANA' })).body, { ok: true }, 'your own is fine');
-    assert.deepEqual((await api(wallets, '/api/account/check', { token: BEN, query: 'name=Bea' })).body.ok, false);
+    assert.deepEqual((await api(wallets, '/api/account/check', { token: BEN, query: 'name=Rosa' })).body.ok, false);
     assert.deepEqual((await api(wallets, '/api/account/check', { token: BEN, query: 'name=Ben' })).body, { ok: true });
   });
 });

@@ -30,9 +30,9 @@ const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.len
 const roundTo = (n: number, step: number) => Math.max(step, Math.round(n / step) * step);
 
 const NAMES = [
-  'Rosa', 'Lou', 'Priya', 'Dmitri', 'June', 'Theo', 'Marisol', 'Gus', 'Hank', 'Ines',
-  'Kenji', 'Bea', 'Otis', 'Nadia', 'Sal', 'Wren', 'Abe', 'Luz', 'Mo', 'Tilly',
-  'Rafa', 'Edie', 'Cy', 'Noor', 'Vern', 'Lena', 'Ike', 'Pearl', 'Dex', 'Faye',
+  'Rosa', 'Lou', 'Priya', 'Dmitri', 'June', 'Theo', 'Gia', 'Gus', 'Hank', 'Ines',
+  'Kenji', 'Otis', 'Nadia', 'Sal', 'Wren', 'Luz', 'Mo', 'Tilly', 'Rafa', 'Malachi',
+  'Noor', 'Vern', 'Lena', 'Ike', 'Pearl', 'Faye',
 ];
 
 const KINDS: { kind: NpcKind; weight: number; unit: [number, number] }[] = [

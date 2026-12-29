@@ -28,7 +28,7 @@ export type Scenario = keyof typeof SCENARIOS;
 const CAST: { id: string; name: string; emoji: string | null; npc: boolean; seat: number }[] = [
   { id: 'me', name: 'Max', emoji: '🦊', npc: false, seat: 2 },
   { id: 'sam', name: 'Lou', emoji: null, npc: true, seat: 0 },
-  { id: 'ana', name: 'Marisol', emoji: null, npc: true, seat: 4 },
+  { id: 'ana', name: 'Gia', emoji: null, npc: true, seat: 4 },
   { id: 'theo', name: 'Theo', emoji: null, npc: true, seat: 1 },
   { id: 'priya', name: 'Priya', emoji: null, npc: true, seat: 5 },
   { id: 'jules', name: 'Jules', emoji: '🌵', npc: false, seat: 3 },

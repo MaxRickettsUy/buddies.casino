@@ -9,7 +9,7 @@ House players, or NPCs, keep tables lively when friends aren't around. They sit 
 | `server/holdem/npc.ts` | Hold'em's personalities and poker brain |
 | `shared/pokerOdds.ts` | The odds both use: starting-hand ranks and the chance of winning, plus the Hints toggle's advice |
 | `server/holdem/room.ts` | How Hold'em NPCs buy chips, take their turn and leave |
-| `public/art/npcs/` | Their full-size pictures, one per name. After adding or changing one, run `npm run portraits` (on a Mac) |
+| `public/art/npcs/` | Their full-size pictures, one per name. After adding, changing or deleting one, run `npm run portraits` (on a Mac) |
 | `src/components/npcs/` | The small copies that makes, and the component that shows them on the cards at blackjack, Hold'em and Ultimate Poker. A name with no picture shows none |
 | `test/holdem-npc.test.ts` | The poker brain's tests, including a measure of each personality |
 | `server/roulette/npc.ts` | Roulette's personalities and how each bets |

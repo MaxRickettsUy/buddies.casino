@@ -1,8 +1,8 @@
 # NPC portraits
 
-The 30 NPC names are in `server/npc.ts`, and their pictures in `public/art/npcs`. Every game shares them, and an NPC's personality at the table is drawn afresh each time one sits down, so the portraits show who someone is and never how they bet.
+The 26 NPC names are in `server/npc.ts`, and their pictures in `public/art/npcs`. Every game shares them, and an NPC's personality at the table is drawn afresh each time one sits down, so the portraits show who someone is and never how they bet.
 
-**28 of 30 portraits are approved and saved.** Abe and Bea still need new portraits. The 11 prompts below use casual clothes to balance the dressier outfits in the original set. Day jobs appear only in the tables to keep the portraits free of costumes.
+**All 26 portraits are approved and saved.** The 9 prompts below use casual clothes to balance the dressier outfits in the original set. Day jobs appear only in the tables to keep the portraits free of costumes.
 
 Each prompt is complete: paste one block and nothing else. They describe the look of hand-painted Japanese animated films without naming a studio, which some image models refuse.
 
@@ -13,25 +13,23 @@ Each prompt is complete: paste one block and nothing else. They describe the loo
 3. Look at each one at 32 pixels as well as full size. If you can't tell who it is, ask for a simpler shape and fewer details.
 4. If the model has a separate box for what to leave out, use: `text, letters, watermark, border, photo, 3D render, glossy, chibi, sparkling oversized eyes, hands, extra people, child, teenager, uniform, costume, apron, work clothes, tools, suit, blazer, tie`
 
-Save them square, 512 pixels or larger, named in lower case: `rosa.png`, `abe.png`. A numbered NPC ("Gus 3") can use the same picture as the name without its number.
+Save them square, 512 pixels or larger, named in lower case: `rosa.png`, `gus.png`. A numbered NPC ("Gus 3") can use the same picture as the name without its number.
 
 ## New portrait prompts
 
-Cy, Faye, Gus, Ike, Noor, Otis, Pearl, Rosa and Tilly were approved in this round. The prompts for Abe and Bea describe the rejected drafts.
+Malachi, Faye, Gus, Ike, Noor, Otis, Pearl, Rosa and Tilly were approved in this round.
 
 | Name | Profile | Wearing | Background |
 |---|---|---|---|
 | Rosa | Florist, 50s. Can spot a tall tale by the second sentence | A plum crewneck T-shirt, a butter-yellow headband and small gold hoops | Pale apricot |
 | Gus | Baker, 50s. Always saves the best loaf for a friend | A faded blue zip-up hoodie over a cream T-shirt | Warm marigold |
-| Bea | Librarian, about 60. Knows the punchline and lets you finish anyway | A navy T-shirt with a wide boat neck and cherry-red cat-eye glasses | Pale mint |
 | Otis | Elevator operator, 50s. Remembers everyone’s floor | A black track jacket with cream shoulder stripes and a turned-up collar over a cream T-shirt | Powder blue |
-| Abe | Tailor, 50s. Notices a crooked hem from across the room | A deep teal pullover hoodie with the hood down and broad ivory drawstrings | Dusty coral |
 | Tilly | Umbrella mender, 50s. Her laugh carries half a block | A plain black crewneck T-shirt, a gold septum ring and daisy earrings. A black rose tattoo peeks above the collar | Cornflower blue |
-| Cy | Bicycle courier, late 20s. Turns every errand into a race | A violet track jacket unzipped over a white T-shirt and a single silver ear stud | Light lime green |
+| Malachi | Bicycle courier, late 20s. Turns every errand into a race | A black quilted down jacket over a white crewneck T-shirt, a fine gold chain tucked inside the shirt and a single silver ear stud | Light lime green |
 | Noor | Astronomer, 30s. Often loses her train of thought at dusk | A rust-red pullover hoodie with the hood down and cream drawstrings | Pale honey |
 | Ike | Retired boxer, 50s. Speaks so softly that everyone leans in | A seafoam green T-shirt with dark green binding around the neck | Burnt sienna |
 | Pearl | Opera singer, 50s. Makes an entrance even on her day off | A midnight blue velour track jacket with a high collar, large turquoise disc earrings and a fine gold chain | Soft shell pink |
-| Faye | Tea shop owner, 40s. Keeps a table free for an unnamed regular | A pale peach zip-up hoodie over a forest green T-shirt and a jade barrette | Smoky violet |
+| Faye | Tea shop owner, 40s. Keeps a table free for an unnamed regular | A pale peach zip-up hoodie over a forest green T-shirt and oversized glasses with thin dark frames | Smoky violet |
 
 ### Rosa
 
@@ -57,18 +55,6 @@ A plain warm marigold background with a faint watercolor wash and no scenery.
 One adult, head and shoulders only, facing the viewer in a slight three-quarter turn, with the collar and upper chest visible so the outfit reads. The face is large and centered, filling about 55% of the height, with everything important inside a centered circle so it can be cropped round. A bold, simple silhouette that still reads at 32 pixels. An original character, not from any existing film. Relaxed, ordinary clothes only: no suit, blazer, tie, uniform, costume, work clothes or tools. No winking. No text, letters, logos, border, hands, cards, chips or extra people.
 ```
 
-### Bea
-
-```text
-Square character portrait, hand-painted in the look of a classic 1980s and 1990s Japanese animated feature film: thin, clean pencil-like outlines, soft two-tone cel shading, a simple rounded face with a small nose and warm, expressive eyes. Gouache and watercolor texture, gentle afternoon light, a quiet, nostalgic mood.
-
-Bea is a small woman of about sixty with fair skin and a neat cap of silver hair cut to a point just in front of each ear. She peers over the top of cherry-red cat-eye glasses. Her lips are pressed together to keep a laugh in. She wears a navy T-shirt with a wide boat neck.
-
-A plain pale mint background with a faint watercolor wash and no scenery.
-
-One adult, head and shoulders only, facing the viewer in a slight three-quarter turn, with the collar and upper chest visible so the outfit reads. The face is large and centered, filling about 55% of the height, with everything important inside a centered circle so it can be cropped round. A bold, simple silhouette that still reads at 32 pixels. An original character, not from any existing film. Relaxed, ordinary clothes only: no suit, blazer, tie, uniform, costume, work clothes or tools. No winking. No text, letters, logos, border, hands, cards, chips or extra people.
-```
-
 ### Otis
 
 ```text
@@ -77,18 +63,6 @@ Square character portrait, hand-painted in the look of a classic 1980s and 1990s
 Otis is a man in his late fifties with deep warm brown skin, a long face, a gently rounded nose and a clean-shaven jaw. Short dark locs sweep to one side, with gray at the temples and a single charcoal-gray loc curling forward over his left temple. He holds his head straight and gives you a small smile of recognition. He wears a black track jacket with a cream stripe across each shoulder and the collar turned up over a cream T-shirt.
 
 A plain powder blue background with a faint watercolor wash and no scenery.
-
-One adult, head and shoulders only, facing the viewer in a slight three-quarter turn, with the collar and upper chest visible so the outfit reads. The face is large and centered, filling about 55% of the height, with everything important inside a centered circle so it can be cropped round. A bold, simple silhouette that still reads at 32 pixels. An original character, not from any existing film. Relaxed, ordinary clothes only: no suit, blazer, tie, uniform, costume, work clothes or tools. No winking. No text, letters, logos, border, hands, cards, chips or extra people.
-```
-
-### Abe
-
-```text
-Square character portrait, hand-painted in the look of a classic 1980s and 1990s Japanese animated feature film: thin, clean pencil-like outlines, soft two-tone cel shading, a simple rounded face with a small nose and warm, expressive eyes. Gouache and watercolor texture, gentle afternoon light, a quiet, nostalgic mood.
-
-Abe is a lean man in his fifties with pale olive skin and a long, straight nose. A thick wave of dark hair falls forward over one brow, silver at the sides. He tilts his head as if checking whether something hangs straight, both eyes fully open and the corner of his mouth curling up. He wears a deep teal pullover hoodie with the hood down and broad ivory drawstrings.
-
-A plain dusty coral background with a faint watercolor wash and no scenery.
 
 One adult, head and shoulders only, facing the viewer in a slight three-quarter turn, with the collar and upper chest visible so the outfit reads. The face is large and centered, filling about 55% of the height, with everything important inside a centered circle so it can be cropped round. A bold, simple silhouette that still reads at 32 pixels. An original character, not from any existing film. Relaxed, ordinary clothes only: no suit, blazer, tie, uniform, costume, work clothes or tools. No winking. No text, letters, logos, border, hands, cards, chips or extra people.
 ```
@@ -105,12 +79,12 @@ A plain cornflower blue background with a faint watercolor wash and no scenery.
 One adult, head and shoulders only, facing the viewer in a slight three-quarter turn, with the collar and upper chest visible so the outfit reads. The face is large and centered, filling about 55% of the height, with everything important inside a centered circle so it can be cropped round. A bold, simple silhouette that still reads at 32 pixels. An original character, not from any existing film. Relaxed, ordinary clothes only: no suit, blazer, tie, uniform, costume, work clothes or tools. No winking. No text, letters, logos, border, hands, cards, chips or extra people.
 ```
 
-### Cy
+### Malachi
 
 ```text
 Square character portrait, hand-painted in the look of a classic 1980s and 1990s Japanese animated feature film: thin, clean pencil-like outlines, soft two-tone cel shading, a simple rounded face with a small nose and warm, expressive eyes. Gouache and watercolor texture, gentle afternoon light, a quiet, nostalgic mood.
 
-Cy is a man in his late twenties with dark brown skin, high cheekbones and a short crop of tightly curled hair bleached pale gold on top. His dark eyebrows are thick and straight. He leans forward a touch, chin out, with a wide, lopsided grin. He wears a violet track jacket unzipped over a white T-shirt and a single silver ear stud.
+Malachi is a man in his late twenties with deep brown skin, high cheekbones, a rounded nose and thick, straight eyebrows. His black hair is cropped close in tiny, tight coils with a low taper fade. He lifts his chin and glances sideways with a wide, lopsided grin. He wears a black quilted down jacket unzipped over a white crewneck T-shirt and a single silver ear stud. A fine gold chain peeks out on either side of his neck before disappearing under the shirt collar.
 
 A plain light lime green background with a faint watercolor wash and no scenery.
 
@@ -158,14 +132,14 @@ One adult, head and shoulders only, facing the viewer in a slight three-quarter 
 ```text
 Square character portrait, hand-painted in the look of a classic 1980s and 1990s Japanese animated feature film: thin, clean pencil-like outlines, soft two-tone cel shading, a simple rounded face with a small nose and warm, expressive eyes. Gouache and watercolor texture, gentle afternoon light, a quiet, nostalgic mood.
 
-Faye is a woman in her forties with pale skin, a tapered chin and dark hazel eyes. Her straight auburn hair falls to her shoulders, parted far to one side and pinned back over one ear with a broad jade barrette. She glances sideways with a tiny, conspiratorial smile. She wears a pale peach zip-up hoodie over a forest green T-shirt.
+Faye is an East Asian woman in her forties with a tapered chin and dark brown eyes. Her shoulder-length black hair is parted far to one side and tucked behind one ear without a clip. She glances sideways through oversized, rounded-square glasses with thin dark frames and clear lenses, a small, knowing smile on her lips. She wears a pale peach zip-up hoodie over a forest green T-shirt.
 
 A plain smoky violet background with a faint watercolor wash and no scenery.
 
 One adult, head and shoulders only, facing the viewer in a slight three-quarter turn, with the collar and upper chest visible so the outfit reads. The face is large and centered, filling about 55% of the height, with everything important inside a centered circle so it can be cropped round. A bold, simple silhouette that still reads at 32 pixels. An original character, not from any existing film. Relaxed, ordinary clothes only: no suit, blazer, tie, uniform, costume, work clothes or tools. No winking. No text, letters, logos, border, hands, cards, chips or extra people.
 ```
 
-## Original 19 portraits
+## Original portraits
 
 What each picture was asked for, in case one has to be made again in the same style.
 
@@ -175,18 +149,16 @@ What each picture was asked for, in case one has to be made again in the same st
 | Priya | Clockmaker, 30s. Precise, dry humor | A woman in her thirties with brown skin, one long black braid over her shoulder and one eyebrow slightly raised | A cobalt blue silk blouse, a fine gold chain and small gold ear studs | Saffron yellow |
 | Dmitri | Lighthouse keeper, 60s. Quiet, steady | A man in his sixties with weathered pale skin, an enormous gray beard, bushy eyebrows and calm eyes | A brown corduroy blazer over a plain cream crewneck T-shirt | Stormy steel blue |
 | June | Beekeeper, 40s. Sunny, chats to everyone | A woman in her forties with fair, heavily freckled skin, strawberry blonde hair in a loose side ponytail and an open smile | A light denim jacket over a sunny yellow dress, with small gold hoop earrings | Fresh meadow green |
-| Theo | Bookshop owner, 30s. Kindly, distracted | A man in his thirties with olive skin, a big mop of messy brown curls, round wire glasses slipping down his nose and a faraway, kindly look | A slightly rumpled rust corduroy jacket over a cream crewneck sweater | Sage green |
-| Marisol | Streetcar driver, 30s. Confident, quick | A woman in her thirties with tan skin, a sharp black chin-length bob, red lipstick and a confident grin | A teal satin halter-neck jumpsuit and big gold hoop earrings | Warm terracotta |
+| Theo | Bookshop owner, 30s. Kindly, distracted | A man in his thirties with olive skin, a big mop of messy brown curls, round wire glasses slipping down his nose and a faraway, kindly look | A plain white crewneck T-shirt, no necklace | Sage green |
+| Gia | Streetcar driver, 30s. Confident, quick | A woman in her thirties with tan skin, a sharp black chin-length bob, red lipstick and a confident grin | A teal satin halter-neck jumpsuit and big gold hoop earrings | Warm terracotta |
 | Hank | Ferry mechanic, 50s. Dry, patient | A man in his fifties with sun-reddened light skin, a square jaw, gray stubble, swept-back gray hair and a dry, patient look | A dark red western shirt with pearl snaps, open at the collar, under a worn-in denim jacket | Pale wheat |
 | Ines | Mail pilot, 40s. Fearless | A woman in her forties with light olive skin, short windblown auburn hair and a fearless, crooked smile | A soft brown leather jacket over a plain white T-shirt, with sunglasses hooked on the collar | Clear sky blue |
 | Kenji | Radio repairer, 40s. Easygoing night owl | A man in his forties of Japanese descent with short salt-and-pepper hair standing up at the back, tired kind eyes and a small amused smile | A rust orange retro bowling shirt with cream panels, worn open over a white T-shirt | Muted teal |
 | Nadia | Cellist, 30s. Cool, hard to read | A woman in her thirties with light skin, a dark plum bob with blunt bangs, a small beauty mark and a cool, steady gaze | A sleek black high-necked sleeveless dress and long silver teardrop earrings | Pale violet |
 | Sal | Ice cream seller, 50s. A showman | A man in his fifties with olive skin, slicked-back black hair graying at the temples, a pencil-thin moustache and a theatrical smile | A raspberry silk shirt open at the collar, a thin gold chain and a cream blazer | Pistachio green |
-| Wren | Birdwatcher, late 20s. Shy, easily delighted | A person in their late twenties with light brown skin, short feathery chestnut hair sticking out in tufts and a hushed, delighted look | An oversized mustard cardigan over a navy striped T-shirt, with a tiny enamel bird pin | Pale duck-egg blue |
+| Wren | Birdwatcher, late 20s. Shy, easily delighted | A person in their late twenties with light brown skin, short black hair in neat waves, a slim face with a softly rounded chin, freckles and a quiet smile | A plain forest-green crewneck sweater and small gold hoops | Pale duck-egg blue |
 | Luz | Lamplighter, 30s. Serene, glowing | A woman in her thirties with deep golden brown skin, long loose wavy black hair and a serene smile | An amber silk evening dress with fluttery sleeves and delicate gold drop earrings | Dusky indigo |
 | Mo | Barge cook, 40s. A gentle giant | A very large, gentle man in his forties with medium brown skin, a very round face, a short black beard and a bashful smile | A sunflower yellow knitted beanie and a soft cream knit polo shirt buttoned to the top | Soft tomato red |
-| Rafa | Fruit seller, 30s. Relaxed, everyone's friend | A man in his thirties with sun-browned skin, sun-bleached dark curls loosely tied back and a huge, easy grin | A leaf green tropical-print shirt open over a white tank top, with a simple shell necklace | Bright tangerine |
-| Edie | Retired racing driver, 70s. Daring | A woman in her seventies with light, sun-lined skin, a sleek silver bob and a daring smirk | A crisp white pantsuit jacket, a patterned silk neck scarf and large white-framed sunglasses pushed up on her head | Racing green |
+| Rafa | Fruit seller, 30s. Relaxed, everyone's friend | A man in his thirties with sun-browned skin, dark brown curls loosely tied back, light stubble and a huge, easy grin | A leaf green tropical-print shirt open over a white tank top with a high round neckline, a gold chain just above the neckline and a small gold hoop earring | Bright tangerine |
 | Vern | Gardener, 70s. Slow, contented | A man in his seventies with leathery tan skin, a long thin face, big ears, wispy white hair combed over and a slow, contented smile | A brown shawl-collar cardigan over a green checked shirt buttoned to the top, with a bolo tie | Pale primrose yellow |
 | Lena | Deep-sea diver, 30s. Calm, curious | A woman in her thirties with freckled fair skin, cropped white-blonde hair and a calm, curious look | A relaxed navy blazer over a plain white T-shirt, coral lipstick and one small gold starfish earring | Aquamarine |
-| Dex | Inventor, late 20s. Excitable | A man in his late twenties with light brown skin, spiky black hair and wide, excited eyes | A navy bomber jacket over a bright turquoise T-shirt, with round yellow-tinted glasses pushed up into his hair | Burnt copper |
