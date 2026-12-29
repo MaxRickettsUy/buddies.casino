@@ -104,8 +104,8 @@ const WHOLE = { middle: 2.68, tall: 8.9, wide: 6.5, lift: 0.3 };
 const CLOSE = { middle: 1.0, tall: 3.5, wide: 3.7, lift: 0.62 };
 /** The same on a phone held upright: the whole tube, from low enough that the canopy doesn't hide a flying die. */
 const CLOSE_TALL = { middle: 1.35, tall: 3.5, wide: 4.3, lift: 0.4 };
-/** The lobby's picture: the glass and the dice flying in it, from the drips of the canopy to the ring of light. */
-const PORTRAIT = { middle: 1.22, tall: 5, wide: 5.8, lift: 0.33 };
+/** The lobby's picture: canopy, glass and base, with the dice flying, and nothing above. */
+const PORTRAIT = { middle: 1.31, tall: 7.1, wide: 5.8, lift: 0.3 };
 const FOV = 26;
 /** How long the camera stays on the dice once they've landed. */
 const HOLD = 2;
@@ -157,7 +157,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
   put(canopyGeometry(), new THREE.MeshPhysicalMaterial({ color: '#0d6b41', roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.3, side: THREE.DoubleSide }), DOME.height + 0.12);
 
   // ─── The neck, the light bar and the neon ───
-  put(new THREE.CylinderGeometry(0.95, 1.15, 0.7, 48), dark, DOME.height + 0.92);
+  const neck = put(new THREE.CylinderGeometry(0.95, 1.15, 0.7, 48), dark, DOME.height + 0.92);
   const bar = lit('#bfe4ff', 2.2);
   const barMesh = put(new THREE.CapsuleGeometry(0.1, 1.5, 8, 20).rotateZ(Math.PI / 2), bar, DOME.height + 1.06);
   barMesh.position.z = 1.2;
@@ -170,7 +170,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
   halo.scale.set(8.5, 4.2, 1);
   halo.position.set(0, DOME.height + 1.85, 0.2);
   scene.add(halo);
-  halo.visible = sign.group.visible = !portrait;
+  halo.visible = sign.group.visible = neck.visible = barMesh.visible = !portrait;
 
   // ─── Light: a lamp in the canopy, the room, and what the neon throws ───
   const lamp = new THREE.SpotLight('#fff6e6', 62, 0, 0.62, 0.55);
@@ -185,6 +185,12 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
   key.position.set(-3, 4.5, 7);
   const neonLight = new THREE.PointLight('#ff4a28', 14, 9);
   neonLight.position.set(0, DOME.height + 1.5, 2.2);
+  neonLight.visible = !portrait;
+  if (portrait) {
+    // Under the canopy, where it leaves no glint on top, and more light on the front to stand out from the felt.
+    lamp.position.y = DOME.height + 0.4;
+    key.intensity = 4;
+  }
   scene.add(lamp, lamp.target, key, neonLight);
 
   // ─── The dice ───

@@ -34,6 +34,6 @@ On a phone the bets have the whole screen, in two tabs (main and side bets) so t
 
 The server decides the roll before the dice move. `dicePhysics.ts` then simulates throws from where the dice lie, with gravity, bounces off the floor, glass and each other, until one lands on those numbers by itself, and plays that one. So the dice are never nudged onto a face. It usually takes a few milliseconds. Your bankroll shows the result only once they land, and Skip goes straight there. The sound is the craps table's dice recording, played once a throw: its clatter falls when the dice are hitting hardest.
 
-In development, `/bubble-preview` runs the real rules with pretend chips and a choice of what's rolled (`?busy` starts mid-round). `/bubble-art` is the lobby's picture, the glass with the dice in the air (`public/art/bubble.jpg`, 960 by 540).
+In development, `/bubble-preview` runs the real rules with pretend chips and a choice of what's rolled (`?busy` starts mid-round). `/bubble-art` is the lobby's picture, the glass with the dice in the air (`public/art/bubble.png`, 600 by 600, see-through so that it stands on the door's felt).
 
 `shared/bubble.ts` holds the rules, and `test/bubble.test.ts` works out every edge above exactly from the 36 ways two dice fall.
