@@ -223,7 +223,7 @@
   .bub-felt.on-side { grid-template:'lucky' auto 'side' minmax(0, 1fr) / minmax(0, 1fr); }
   .bub-point,.on-main > :is(.bub-lucky, .bub-side),.on-side > :not(.bub-lucky, .bub-side) { display:none; }
   .bub-numbers { grid-template:repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap:7px 4px; min-height:0; }
-  .bub-number { grid-template-rows:minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr); min-height:0; }
+  .bub-number { grid-template-rows:minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); min-height:0; }
   /* The number at the top of its box, and its chips along the bottom. */
   .bub-box { align-items:flex-start; padding-top:4px; }
   .bub-box b,.bub-number:is(:nth-child(5), :nth-child(7)) .bub-box b { font-size:20px; }
@@ -262,13 +262,21 @@
 /* A short phone, or one whose browser bars leave little room. */
 @container bubble ((max-width: 760px) and (max-height: 560px)) or (max-height: 430px) {
   .bub-felt { gap:4px; padding:5px 8px; }
+  /* The line bets share a row, so that Buy and Place are tall enough to tap. */
+  .bub-felt.on-main { grid-template:'line come field' minmax(0, 1fr) 'numbers numbers numbers' minmax(0, 4.4fr) / minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.9fr); }
+  .bub-line { grid-template-columns:1fr 1fr; gap:4px; }
   .bub-line,.bub-line .bub-spot,.bub-come,.bub-field { min-height:0; }
-  .bub-line .bub-spot,.bub-come,.bub-field { padding-block:0; line-height:1.1; }
+  .bub-line .bub-spot,.bub-come,.bub-field { padding:0 2px; line-height:1.1; text-align:center; }
+  .bub-pass,.bub-come { font-size:16px; }
   .bub-numbers { gap:5px 4px; }
-  .bub-number { grid-template-rows:minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap:3px; }
-  .bub-box { padding-top:1px; }
+  .bub-number { grid-template-rows:minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.35fr); gap:3px; }
+  .bub-box { align-items:center; padding-block:0; }
+  .bub-box b,.bub-number:is(:nth-child(5), :nth-child(7)) .bub-box b { font-size:16px; }
+  .bub-box .bub-chip { min-width:19px; height:19px; }
   .bub-field { font-size:12px; line-height:1; }
-  .bub-field-numbers small { font-size:8px; line-height:1; }
+  .bub-field { gap:3px; }
+  .bub-field-numbers { gap:.35em; word-spacing:.05em; }
+  .bub-field-numbers small { display:none; }
   .bub-lucky-name { display:none; }
   .bub-lucky { grid-template-rows:auto; }
   .bub-lucky .bub-spot { gap:1px; font-size:12px; line-height:1.15; }
@@ -281,7 +289,15 @@
   .bub-rack { padding-top:2px; }
   .bub-acts button { height:34px; }
 }
+/* Upright, chips on both sides leave room for a 9 but not a NINE. */
+@container bubble (max-width: 519px) and (max-height: 560px) {
+  .bub-number .bub-box:has(.come) b { font-size:0; }
+  .bub-number .bub-box:has(.come) b::after { content:attr(data-digit); font-size:16px; }
+}
 @container bubble (max-width: 350px) {
+  .bub-pass,.bub-come { font-size:14px; }
+  .bub-field-numbers { font-size:11px; }
+  .bub-odds .bub-pays { font-size:10px; }
   .bub-rack .chip { --chip:32px !important; }
   .bub-rack .rl-eraser { width:32px; height:32px; }
   .bub-acts { gap:4px; }

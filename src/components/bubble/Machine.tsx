@@ -209,7 +209,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
                   {spot(`buy${n}`, 'bub-buy', <span>Buy</span>)}
                   {spot(shown[come] ? `odds-${come}` : `place${n}`, 'bub-box', (
                     <>
-                      <b>{WORDS[n] ?? n}</b>
+                      <b data-digit={n}>{WORDS[n] ?? n}</b>
                       {felt.point === n && <span class="bub-puck on">On</span>}
                       {!!shown[come] && <span class="bub-chip come held">{onChip(shown[come])}</span>}
                       {paid.has(come) && <span class="bub-paid">+{money(paid.get(come)!)}</span>}
