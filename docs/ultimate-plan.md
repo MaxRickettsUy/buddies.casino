@@ -34,5 +34,4 @@ It fills a gap. Hold'em has decisions but needs someone to beat, and a quiet tab
 
 - **A bad-beat bet:** pays when a strong hand of yours loses.
 - **A jackpot** for a royal flush, shared across the tables, like the slots'.
-- **Daily objectives** at this table. Adding a game to the list changes which three everyone draws that day, so it's best done with a release that touches objectives anyway.
 - **Secret tables** with their own looks.

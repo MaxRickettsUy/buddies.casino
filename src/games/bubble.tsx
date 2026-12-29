@@ -53,7 +53,7 @@ export function BubbleBank({ me, net, spinning }: { me: BubblePlayer; net?: numb
     <TopbarBank net={net === undefined ? undefined : net - (roll?.net ?? 0)}>
       <span class="topbar-label">Bankroll</span>
       <span class="topbar-value">
-        {money(me.bank - (roll?.back ?? 0))}
+        {money(me.bank - (roll ? roll.back + (roll.reward ?? 0) : 0))}
         {felt > 0 && <span class="topbar-felt"> + {money(felt)} on felt</span>}
       </span>
     </TopbarBank>

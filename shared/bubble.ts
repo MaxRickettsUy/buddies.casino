@@ -250,6 +250,8 @@ export interface BubbleRoll {
   back: number;
   /** Winnings less stakes lost. */
   net: number;
+  /** What a daily objective it finished paid, already in the bankroll: kept off the screen until the dice land. */
+  reward?: number;
 }
 
 /** Settles the whole felt against one roll. */

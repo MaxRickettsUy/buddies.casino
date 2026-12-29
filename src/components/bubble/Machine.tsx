@@ -74,7 +74,7 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
   const felt: Felt = rolling && last ? last.before : player;
   const shown = rolling && last ? last.before.bets : bets;
   const staked = betTotal(shown);
-  const left = rolling && last ? bank - last.back : bank - (betTotal(bets) - betTotal(player.bets));
+  const left = rolling && last ? bank - last.back - (last.reward ?? 0) : bank - (betTotal(bets) - betTotal(player.bets));
   const locked = !play || rolling || !!pending;
 
   useLayoutEffect(() => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { OBJECTIVES, OBJECTIVE_GAMES, REWARDS, objectivesOn } from '../shared/objectives.ts';
+import { NINE_FROM, OBJECTIVES, OBJECTIVE_GAMES, REWARDS, gamesOn, objectivesOn } from '../shared/objectives.ts';
 import { FOODS, FREE_SPINS, JACKPOT_ODDS, type Tile } from '../shared/slots.ts';
 import { noteObjectives, objectivesView, walletDay, whenObjectiveDone } from '../server/objectives.ts';
 import { Jackpot } from '../server/slots/jackpot.ts';
@@ -46,7 +46,20 @@ describe('the day’s three', () => {
     const hard = days.map((d) => objectivesOn(d)[2].game);
     const span = OBJECTIVE_GAMES.length * 2;
     for (let i = 1; i < hard.length; i++) assert.notEqual(hard[i], hard[i - 1], days[i]);
-    for (let i = 0; i + span <= hard.length; i++) assert.equal(new Set(hard.slice(i, i + span)).size, OBJECTIVE_GAMES.length, days[i]);
+    for (let i = days.indexOf(NINE_FROM); i + span <= hard.length; i++) assert.equal(new Set(hard.slice(i, i + span)).size, OBJECTIVE_GAMES.length, days[i]);
+  });
+
+  test('Ultimate Poker and Bubble Craps join on their date, and the days before keep the three they had', () => {
+    const three = (d: string) => objectivesOn(d).map((o) => o.id);
+    // As version 1.8.0 drew them.
+    assert.deepEqual(three('2026-12-28'), ['st-tosses', 'rl-ahead', 'sl-bonus']);
+    assert.deepEqual(three('2026-12-29'), ['bj-hands', 'rl-ahead', 'he-flush']);
+    assert.deepEqual(three('2026-12-30'), ['sl-spins', 'he-pots', 'cr-hard']);
+    assert.deepEqual(three('2026-12-31'), ['sl-spins', 'cr-point', 'bj-streak']);
+    assert.equal(gamesOn('2026-12-31').length, 7);
+    assert.equal(gamesOn(NINE_FROM).length, 9);
+    const drawn = new Set(dates(NINE_FROM, 60).flatMap(three));
+    for (const id of ['up-hands', 'up-wins', 'up-flush', 'bu-rolls', 'bu-point', 'bu-hard']) assert.ok(drawn.has(id), id);
   });
 });
 

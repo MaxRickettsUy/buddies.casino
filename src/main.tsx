@@ -386,7 +386,7 @@ function App() {
           {toast}
         </div>
       )}
-      {conn.objectiveNote && <ObjectiveDoneNote key={conn.objectiveNote.id} note={conn.objectiveNote} onDone={conn.dismissObjectiveNote} />}
+      {conn.objectiveNote && <ObjectiveDoneNote key={conn.objectiveNote.id} note={conn.objectiveNote} hold={slotSpinning} onDone={conn.dismissObjectiveNote} />}
       {rulesOpen && <GameRules game={table.game} onClose={() => setRulesOpen(false)} />}
       <Secrets />
       <EntryGames />

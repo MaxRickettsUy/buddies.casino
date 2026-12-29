@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { BETS, BUY_STEP, type Bets, type Dice, type Felt, LUCKY, LUCKY_IDS, NUMBERS, type Num, addChip, betTotal, betsProblem, doubled, edgeOf, emptyFelt, luckyChance, maxOdds, removable, repeated, settle, ways } from '../shared/bubble.ts';
 import { DOME, HALF, lengthOf, poseAt, resting, throwFor, topOf } from '../src/components/bubble/dicePhysics.ts';
+import { NINE_FROM, objectivesOn } from '../shared/objectives.ts';
 import { BubbleRoom } from '../server/bubble/room.ts';
 import { needsBuyback } from '../server/buyback.ts';
 import { openTable, restoreTable, saveTable } from '../server/games.ts';
@@ -246,6 +247,36 @@ describe('the machine', () => {
     assert.deepEqual([p.bank, p.point, p.bets, p.last?.dice], [478, 6, { pass: 10, place8: 12 }, [2, 4]]);
     assert.equal(profitOf(loaded.get('a')), 0);
     assert.ok(openTable('bubble', 'BUBB', () => {}, loaded) instanceof BubbleRoom);
+  });
+
+  test('daily objectives: rolls, a Pass Line win on a point and hardways count, and the reward is told apart', (t) => {
+    const day = (id: string) => {
+      const d = Array.from({ length: 400 }, (_, i) => new Date(Date.parse(NINE_FROM) + i * 86_400_000).toISOString().slice(0, 10)).find((d) => objectivesOn(d).some((o) => o.id === id))!;
+      return { now: Date.parse(`${d}T12:00:00Z`), index: objectivesOn(d).findIndex((o) => o.id === id) };
+    };
+    /** Plays the rolls on a day with that objective: how far each took it, and what came with it. */
+    const run = (id: string, rolls: [Record<string, number>, Dice][]) => {
+      const { now, index } = day(id);
+      t.mock.timers.enable({ apis: ['Date'], now });
+      const { room, w } = machine(500, ...rolls.map(([, dice]) => dice));
+      w.tz = 'UTC';
+      const steps = rolls.map(([bets], i) => {
+        room.play('a', i, bets);
+        return [w.objectives!.progress[index], room.view().players[0].last!.reward];
+      });
+      t.mock.timers.reset();
+      return { steps, w };
+    };
+    assert.deepEqual(run('bu-rolls', [[{ pass: 5 }, [2, 4]], [{ pass: 5 }, [1, 2]]]).steps, [[1, undefined], [2, undefined]]);
+    // A 7 on the first roll wins the Pass Line with no point, so it doesn't count. Making the point does.
+    const point = run('bu-point', [[{ pass: 10 }, [3, 4]], [{ pass: 10 }, [2, 4]], [{ pass: 10 }, [5, 1]]]);
+    assert.deepEqual(point.steps, [[0, undefined], [0, undefined], [1, 100]]);
+    assert.equal(point.w.bankroll, 500 + 10 + 10 + 100 - 10, "the bet itself is still down");
+    assert.equal(point.w.games!.bubble!.net, 20, "the reward isn't the machine's");
+    assert.equal(profitOf(point.w), 20);
+    // Hard ways are off with no point, and an easy 8 loses.
+    assert.deepEqual(run('bu-hard', [[{ pass: 5, hard8: 1 }, [4, 4]], [{ pass: 5, hard8: 1, hard6: 1 }, [3, 3]]]).steps, [[0, undefined], [1, 250]]);
+    assert.deepEqual(run('bu-hard', [[{ pass: 5, hard8: 1 }, [4, 1]], [{ pass: 5, hard8: 1 }, [2, 6]]]).steps, [[0, undefined], [0, undefined]]);
   });
 
   test('money on the felt counts against a buyback', () => {

@@ -173,11 +173,11 @@ function timeZone(): string | undefined {
   }
 }
 
-/** Goes up each time one of your objectives is done, so the lists showing them fetch again. */
 let lastObjectives: ObjectivesView | null = null;
+/** Goes up each time one of your objectives is said to be done, so the lists showing them fetch again. */
 let objectivesStamp = 0;
 const objectivesWatchers = new Set<() => void>();
-function objectivesChanged() {
+export function objectivesChanged() {
   objectivesStamp++;
   for (const f of objectivesWatchers) f();
 }
@@ -482,7 +482,6 @@ export function useConnection(): Connection {
           setUnlocks((u) => [...u, { look: msg.look, reward: msg.reward, kicker: msg.kicker }]);
           break;
         case 'objective':
-          objectivesChanged();
           setNotes((n) => [...n, { id: Date.now() + Math.random(), label: msg.label, tier: msg.tier, reward: msg.reward }]);
           break;
         case 'left':

@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
-import { type BubbleRoll, type BubbleView, type Dice, betTotal, betsProblem, emptyFelt, removable, settle } from '../../shared/bubble.ts';
+import { BETS, type BubbleRoll, type BubbleView, type Dice, betTotal, betsProblem, emptyFelt, removable, settle } from '../../shared/bubble.ts';
 import { tidy } from '../../shared/craps.ts';
+import { noteObjectives } from '../objectives.ts';
 import { GameError, Table, type Seat } from '../table.ts';
 import { type Wallets, feltOf } from '../wallets.ts';
 
@@ -79,6 +80,10 @@ export class BubbleRoom extends Table<Machine, never> {
     const won = (id: string) => roll.outcomes.some((o) => o.bet === id && o.outcome === 'win');
     if (point && won('pass')) stats.points++;
     stats.lucky += ['low', 'all', 'high'].filter(won).length;
+    const hardways = roll.outcomes.filter((o) => BETS.get(o.bet)?.kind === 'hard' && o.outcome === 'win').map(() => 'bubble.hardway' as const);
+    const had = w.bankroll;
+    noteObjectives(w, ['bubble.roll', ...(point && won('pass') ? (['bubble.passPoint'] as const) : []), ...hardways]);
+    if (w.bankroll > had) roll.reward = w.bankroll - had;
     p.last = roll;
     p.lastSerial = stats.rolls;
     const held = w.bankroll + (w.onTables ?? 0) + feltOf(w);

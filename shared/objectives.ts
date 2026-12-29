@@ -14,8 +14,16 @@ export const TIERS: readonly Tier[] = ['easy', 'medium', 'hard'];
 export const REWARDS: Record<Tier, number> = { easy: 25, medium: 100, hard: 250 };
 
 /** The games objectives come from, one objective in each tier for each. */
-export const OBJECTIVE_GAMES = ['blackjack', 'holdem', 'roulette', 'baccarat', 'craps', 'shoveltoss', 'slots'] as const satisfies readonly GameKind[];
+export const OBJECTIVE_GAMES = ['blackjack', 'holdem', 'roulette', 'baccarat', 'craps', 'shoveltoss', 'slots', 'ultimate', 'bubble'] as const satisfies readonly GameKind[];
 export type ObjectiveGame = (typeof OBJECTIVE_GAMES)[number];
+
+/**
+ * Another game changes which three every date draws. So the last two join on a date of their own,
+ * and the days before it keep the three they had: nobody's change halfway through a day.
+ */
+export const NINE_FROM = '2027-01-01';
+/** The games a date draws from. */
+export const gamesOn = (day: string): readonly ObjectiveGame[] => (day < NINE_FROM ? OBJECTIVE_GAMES.slice(0, 7) : OBJECTIVE_GAMES);
 
 /**
  * Something a game reports as a round settles, for one player with money in it. Each counts once
@@ -42,7 +50,13 @@ export type Happening =
   | 'shoveltoss.stick'
   | 'slots.spin'
   | 'slots.ahead'
-  | 'slots.bonus';
+  | 'slots.bonus'
+  | 'ultimate.hand'
+  | 'ultimate.win'
+  | 'ultimate.flushWin'
+  | 'bubble.roll'
+  | 'bubble.passPoint'
+  | 'bubble.hardway';
 
 export interface Objective {
   id: string;
@@ -80,6 +94,12 @@ export const OBJECTIVES: readonly Objective[] = [
   { id: 'sl-spins', tier: 'easy', game: 'slots', label: 'Play 20 spins of slots', target: 20, counts: 'slots.spin' },
   { id: 'sl-ahead', tier: 'medium', game: 'slots', label: 'Come out ahead on 5 spins at slots', target: 5, counts: 'slots.ahead' },
   { id: 'sl-bonus', tier: 'hard', game: 'slots', label: 'Trigger a free-spin bonus at slots', target: 1, counts: 'slots.bonus' },
+  { id: 'up-hands', tier: 'easy', game: 'ultimate', label: 'Play 10 hands of Ultimate Poker', target: 10, counts: 'ultimate.hand' },
+  { id: 'up-wins', tier: 'medium', game: 'ultimate', label: 'Win 3 hands of Ultimate Poker', target: 3, counts: 'ultimate.win' },
+  { id: 'up-flush', tier: 'hard', game: 'ultimate', label: 'Win at Ultimate Poker with a flush or better', target: 1, counts: 'ultimate.flushWin' },
+  { id: 'bu-rolls', tier: 'easy', game: 'bubble', label: 'Play 20 rolls of Bubble Craps', target: 20, counts: 'bubble.roll' },
+  { id: 'bu-point', tier: 'medium', game: 'bubble', label: 'Win a Pass Line bet on a point at Bubble Craps', target: 1, counts: 'bubble.passPoint' },
+  { id: 'bu-hard', tier: 'hard', game: 'bubble', label: 'Win a hardway bet at Bubble Craps', target: 1, counts: 'bubble.hardway' },
 ];
 
 const objectiveFor = (tier: Tier, game: ObjectiveGame) => OBJECTIVES.find((o) => o.tier === tier && o.game === game)!;
@@ -102,9 +122,9 @@ function seeded(seed: number) {
 }
 
 /** The games in a shuffled order, the same every time for one seed. */
-function shuffled(seed: number): ObjectiveGame[] {
+function shuffled(from: readonly ObjectiveGame[], seed: number): ObjectiveGame[] {
   const random = seeded(seed);
-  const games: ObjectiveGame[] = [...OBJECTIVE_GAMES];
+  const games = [...from];
   for (let i = games.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [games[i], games[j]] = [games[j], games[i]];
@@ -117,19 +137,19 @@ function shuffled(seed: number): ObjectiveGame[] {
  * run never starts with the game the one before ended on. So the hard objective is never the same
  * two days running, and every game has its turn each week or so.
  */
-function hardRun(run: number): ObjectiveGame[] {
-  const games = shuffled(run * 7919 + 17);
-  if (run > 0 && games[0] === shuffled((run - 1) * 7919 + 17)[OBJECTIVE_GAMES.length - 1]) [games[0], games[1]] = [games[1], games[0]];
+function hardRun(from: readonly ObjectiveGame[], run: number): ObjectiveGame[] {
+  const games = shuffled(from, run * 7919 + 17);
+  if (run > 0 && games[0] === shuffled(from, (run - 1) * 7919 + 17)[from.length - 1]) [games[0], games[1]] = [games[1], games[0]];
   return games;
 }
 
 /** The day's three objectives, easy first, for a calendar date like 2026-12-20. */
 export function objectivesOn(day: string): Objective[] {
   const n = dayNumber(day);
-  const count = OBJECTIVE_GAMES.length;
-  const hard = hardRun(Math.floor(n / count))[n % count];
+  const games = gamesOn(day);
+  const hard = hardRun(games, Math.floor(n / games.length))[n % games.length];
   const random = seeded(n * 104729 + 3);
-  const others = OBJECTIVE_GAMES.filter((g) => g !== hard);
+  const others = games.filter((g) => g !== hard);
   const medium = others[Math.floor(random() * others.length)];
   const rest = others.filter((g) => g !== medium);
   const easy = rest[Math.floor(random() * rest.length)];

@@ -1,7 +1,7 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { ObjectiveView, ObjectivesView } from '../../shared/objectives.ts';
 import { money } from '../format.ts';
-import { type ObjectiveNote, useObjectives } from '../net.ts';
+import { type ObjectiveNote, objectivesChanged, useObjectives } from '../net.ts';
 
 /**
  * Daily objectives on screen (docs/objectives-plan.md): those of today's three still to do, with a
@@ -79,12 +79,24 @@ export function MenuObjectives() {
   );
 }
 
-/** Said at the table for a few seconds as one is done: the money is already in your bankroll. */
-export function ObjectiveDoneNote({ note, onDone }: { note: ObjectiveNote; onDone: () => void }) {
+/**
+ * Said at the table for a few seconds as one is done: the money is already in your bankroll. It
+ * waits while `hold` is on, for reels and dice still moving, so it can't give their result away.
+ * The word comes just before the round it's about, so it waits a moment for that too.
+ */
+export function ObjectiveDoneNote({ note, hold = false, onDone }: { note: ObjectiveNote; hold?: boolean; onDone: () => void }) {
+  const [said, setSaid] = useState(false);
   useEffect(() => {
-    const t = setTimeout(onDone, 4500);
+    if (hold && !said) return;
+    const t = said
+      ? setTimeout(onDone, 4500)
+      : setTimeout(() => {
+          setSaid(true);
+          objectivesChanged();
+        }, 150);
     return () => clearTimeout(t);
-  }, [note.id]);
+  }, [said, hold && !said]);
+  if (!said) return null;
   return (
     <div class={`objective-note tier-${note.tier}`} role="status" key={note.id}>
       <span class="objective-note-kicker">Objective done: +{money(note.reward)}</span>

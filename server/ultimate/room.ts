@@ -1,4 +1,4 @@
-import { type HandRank, bestHand } from '../../shared/poker.ts';
+import { CATEGORIES, type HandRank, bestHand } from '../../shared/poker.ts';
 import {
   BOARD_UP,
   type Bets,
@@ -23,6 +23,7 @@ import {
 import type { Card, PublicCard, UltimateStats } from '../../shared/types.ts';
 import { Shoe } from '../cards.ts';
 import { npcName } from '../npc.ts';
+import { noteObjectives } from '../objectives.ts';
 import { NPC_BANKROLL } from '../rules.ts';
 import { GameError, NO_TIMERS, type Seat, Table, type Vacate } from '../table.ts';
 import type { Wallet, Wallets } from '../wallets.ts';
@@ -400,6 +401,8 @@ export class UltimateRoom extends Table<UltimatePlayer, UltimateNpc> {
         if (!p.folded && ['Full house', 'Four of a kind', 'Straight flush', 'Royal flush'].includes(payName(mine))) s.bigHands++;
         s.biggestWin = Math.max(s.biggestWin, net);
         s.net += net;
+        const flush = beat === 'won' && CATEGORIES.indexOf(mine.category) >= CATEGORIES.indexOf('Flush');
+        noteObjectives(p.wallet, ['ultimate.hand', ...(beat === 'won' ? (['ultimate.win'] as const) : []), ...(flush ? (['ultimate.flushWin'] as const) : [])]);
       }
       p.wallet.lastSeen = Date.now();
       p.wallet.stats.peak = Math.max(p.wallet.stats.peak, p.wallet.bankroll);

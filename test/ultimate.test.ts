@@ -23,6 +23,7 @@ import {
 } from '../shared/ultimate.ts';
 import { type UltimateKind, mostOnAHand, ultimateNpcBets, ultimateNpcDecides, ultimateNpcOf } from '../server/ultimate/npc.ts';
 import { TIMING, UltimateRoom, type UltimateSnapshot, ultimateStats } from '../server/ultimate/room.ts';
+import { NINE_FROM, objectivesOn } from '../shared/objectives.ts';
 import { Shoe } from '../server/cards.ts';
 import { Wallets } from '../server/wallets.ts';
 
@@ -318,6 +319,39 @@ describe('a hand', () => {
     assert.equal(room.phase, 'betting');
     assert.deepEqual(room.view('ana').board, []);
     assert.deepEqual(room.view('ana').players[0].lastBets, { ante: 10, trips: 5 }, 'ready for Repeat');
+  });
+
+  test('daily objectives: hands, wins, and a win with a flush or better', async () => {
+    const play = async (id: string, deck: string, fold = false) => {
+      const day = Array.from({ length: 400 }, (_, i) => new Date(Date.parse(NINE_FROM) + i * 86_400_000).toISOString().slice(0, 10)).find((d) => objectivesOn(d).some((o) => o.id === id))!;
+      mock.timers.reset();
+      mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.parse(`${day}T12:00:00Z`) });
+      const { room, sit, act, next } = setup();
+      const ana = sit('ana');
+      next.deck = deck;
+      room.setBets('ana', { ante: 10 });
+      room.setReady('ana', true);
+      await until(room, 'preflop', true);
+      if (fold) {
+        act('ana', 'check');
+        await until(room, 'flop', true);
+        act('ana', 'check');
+        await until(room, 'river', true);
+        act('ana', 'fold');
+      } else act('ana', 'raise', 4);
+      await until(room, 'result');
+      return ana.wallet.objectives!.progress[objectivesOn(day).findIndex((o) => o.id === id)];
+    };
+    // Dealt Ana, dealer, Ana, dealer, then the board. Five hearts for Ana, or for both.
+    const FLUSH = 'KH AS 2H QC 5H 7H 9H JC 3S';
+    const BEATEN = 'KH AH 2H QC 5H 7H 9H JC 3S';
+    assert.equal(await play('up-hands', KINGS, true), 1, 'a fold is a hand played');
+    assert.equal(await play('up-wins', KINGS), 1);
+    assert.equal(await play('up-wins', KINGS, true), 0, "a fold isn't a win");
+    assert.equal(await play('up-flush', KINGS), 0, 'a win with less');
+    assert.equal(await play('up-flush', FLUSH), 1);
+    assert.equal(await play('up-flush', FLUSH, true), 0, 'a flush that folds');
+    assert.equal(await play('up-flush', BEATEN.replace('3S', '3H')), 0, 'a flush that loses to a better one');
   });
 
   test('check, check, then 1× or fold; one raise a hand', async () => {

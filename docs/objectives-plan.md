@@ -30,6 +30,10 @@ One objective per game in each tier, so any day can pick three different games.
 | Craps | Bet through 2 shooters' hands | Win a Pass Line bet after a point is set | Win a hardway bet |
 | Shoveltoss | Play 10 tosses | Win a Stick bet | Win 2 Stick bets |
 | Slots | Play 20 spins | Come out ahead on 5 spins | Trigger a free-spin bonus |
+| Ultimate Poker | Play 10 hands | Win 3 hands (beat the dealer; a fold is a loss) | Win a hand with a flush or better |
+| Bubble Craps | Play 20 rolls | Win a Pass Line bet after a point is set | Win a hardway bet |
+
+Ultimate Poker and Bubble Craps join on 1 January 2027 (`NINE_FROM` in `shared/objectives.ts`). Another game changes which three every date draws, so the days before keep the seven games they had, and nobody's three change halfway through a day. The version with them has to be out before that day starts anywhere (10:00 UTC on 31 December); if it's later, move the date.
 
 Rough odds, to check the tiers against each other: a blackjack comes about 1 hand in 21, a Stick 1 toss in 25, a single number 1 spin in 37, a Tie about 1 hand in 10 (but it pays 8 to 1, so it's dear to chase), a hardway about 1 bet in 10. Each hard one should take most players about 45 minutes, with luck either way.
 
@@ -43,7 +47,7 @@ Rough odds, to check the tiers against each other: a blackjack comes about 1 han
 
 **Where you see them.**
 - **The lobby:** a "Today" card with the three, a bar for each, and what each pays.
-- **At the table:** in the menu, and a note the moment one is done ("Objective done: Win a Tie bet. +$250").
+- **At the table:** in the menu, and a note the moment one is done ("Objective done: Win a Tie bet. +$250"). At the slots and Bubble Craps it waits for the reels or dice to stop, so it can't give the result away.
 - **The profile:** how many you've done, all time.
 
 The first-visit pop-ups (welcome, secret tables, the weekly game) don't change; objectives never pop up on their own.
