@@ -5600,6 +5600,39 @@ a.door:hover .art-holdem .card {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+/* An NPC's picture along the right side of their card, under everything else on it. */
+.npc-portrait {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0 9px 9px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+  pointer-events: none;
+}
+
+.mini-seat,
+.plate,
+.ul-seat {
+  isolation: isolate;
+}
+
+/* Words can run over the edge of a picture. */
+.mini-seat:has(.npc-portrait) .mini-text,
+.ul-seat:has(.npc-portrait) .ul-seat-text {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 8px rgb(0 0 0 / 0.6);
+}
+
+.plate:has(.npc-portrait) {
+  min-width: 186px;
+  max-width: 214px;
+  padding-right: 66px;
+}
+
 .mini-seat.active {
   border-color: var(--brass-hi);
   box-shadow: 0 0 0 2px rgb(230 204 144 / 0.15);
@@ -6676,8 +6709,74 @@ a.door:hover .art-holdem .card {
   height: calc(24px * 1.405);
 }
 
-.mini-seat.folded {
-  opacity: 0.55;
+/* Seen to fold, then gone (FOLD_MS in HoldemTable.tsx). */
+.mini-seat.folded,
+.ov-plate-spot.folded:not(.mine) .plate {
+  animation: pk-folded 1.2s ease both;
+}
+
+.ov-plate-spot.folded.mine .plate {
+  opacity: 0.5;
+}
+
+@keyframes pk-folded {
+  0% {
+    opacity: 1;
+  }
+  15%,
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The fewer still in, the larger they are: three rows of small seats, two of these, or one of the largest. */
+.pk-size-1 .mini-seat {
+  height: 90px;
+}
+
+.pk-size-1 .npc-portrait {
+  width: 74px;
+}
+
+.pk-size-1 .mini-name {
+  font-size: 14px;
+}
+
+.pk-size-1 .mini-bank {
+  font-size: 16px;
+}
+
+.pk-size-1 .mini-detail,
+.pk-size-2 .mini-detail {
+  font-size: 13px;
+}
+
+.pk-size-2 .mini-seat {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  height: 156px;
+  padding: 9px 10px 10px 12px;
+}
+
+.pk-size-2 .mini-seat:only-child {
+  flex-basis: 66%;
+}
+
+.pk-size-2 .npc-portrait {
+  right: -12px;
+}
+
+.pk-size-2 .mini-name {
+  font-size: 16px;
+}
+
+.pk-size-2 .mini-bank {
+  font-size: 19px;
 }
 
 .pk-dealer-btn.small {
@@ -6878,8 +6977,12 @@ a.door:hover .art-holdem .card {
   transform: translate(-50%, -50%);
 }
 
-.ov-plate-spot.folded .plate {
-  opacity: 0.5;
+.ov-plate-spot .plate {
+  transition: transform 0.25s var(--ease-out), border-color 0.2s, box-shadow 0.2s;
+}
+
+.ov-plate-spot.big .plate {
+  transform: translate(-50%, -50%) scale(1.1);
 }
 
 .ov-plate-spot.won .plate {
@@ -10474,6 +10577,7 @@ button.c-ring {
 }
 
 .ul-seat {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -10486,6 +10590,10 @@ button.c-ring {
   line-height: 1.2;
   color: var(--muted);
   transition: opacity 0.3s, box-shadow 0.2s;
+}
+
+.ul-seat:has(.npc-portrait) {
+  padding-right: 50px;
 }
 
 .ul-seat.thinking {
@@ -10896,6 +11004,29 @@ button.c-ring {
     height: auto;
     padding: 5px 3px;
     font-size: 11.5px;
+  }
+  /* Too narrow for a picture beside the text: it's small, over the text and right of their cards. */
+  .ul-seat:has(.npc-portrait) {
+    padding-right: 3px;
+  }
+  .ul-seat .npc-portrait {
+    top: 5px;
+    right: 4px;
+    width: 32px;
+    height: 36px;
+    border-radius: 7px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ul-seat .npc-portrait + .ul-seat-cards {
+    --cw: 20px;
+    display: block;
+    align-self: flex-start;
+    height: 36px;
+    margin-left: 1px;
+  }
+  .ul-seat .npc-portrait:has(+ .ul-seat-cards:empty) {
+    right: calc(50% - 16px);
   }
   .ul-seat-text {
     min-width: 0;

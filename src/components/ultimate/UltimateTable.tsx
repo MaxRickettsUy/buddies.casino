@@ -27,6 +27,7 @@ import type { Reaction } from '../../net.ts';
 import { PlayingCard } from '../Card.tsx';
 import { ChipStack } from '../Chip.tsx';
 import { HintButton } from '../Dock.tsx';
+import { Portrait } from '../npcs/Portrait.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../Emoji.tsx';
 import { RulesButton } from '../RulesButton.tsx';
 
@@ -72,6 +73,7 @@ function OtherSeat({ p, view, delays }: { p: UltimatePlayerView; view: UltimateV
     );
   return (
     <li class={`ul-seat${p.folded ? ' folded' : ''}${p.connected ? '' : ' away'}${thinking ? ' thinking' : ''}`} data-seat={p.seat} title={p.best ? `${p.name}: ${p.best.name}` : p.name}>
+      <Portrait p={p} />
       <span class="ul-seat-cards">
         {p.cards.map((c, i) => (
           <PlayingCard key={c.id} card={c} style={{ '--i': i }} delay={delays.get(c.id) ?? 0} />

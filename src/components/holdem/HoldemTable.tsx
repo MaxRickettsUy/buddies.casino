@@ -6,6 +6,7 @@ import { money } from '../../format.ts';
 import { PlayingCard } from '../Card.tsx';
 import { BankStacks, ChipStack, POKER_DENOMINATIONS } from '../Chip.tsx';
 import { Countdown } from '../Countdown.tsx';
+import { Portrait } from '../npcs/Portrait.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from '../Emoji.tsx';
 import type { Reaction } from '../../net.ts';
 import { HintButton } from '../Dock.tsx';
@@ -20,6 +21,8 @@ import { COMPACT_BELOW, FeltTexture, H, NpcTag, type Pt, RecentResults, W, at, u
  * side. Your seat is always at the bottom, the rest clockwise from you. The felt, rail and brass
  * take the table's theme colours, as at blackjack. On a phone it's the blackjack phone layout
  * instead: the board at the top, everyone else two to a row, and your seat at the bottom.
+ *
+ * During a hand only the players still in it are shown, larger as there are fewer of them.
  */
 
 /** The oval felt on the wide table: a stadium shape, its ends full semicircles. */
@@ -53,17 +56,51 @@ const POT_PILLS: Pt = [POT_CHIPS[0] + 60, POT[1]];
  */
 const PLACES: { plate: Pt; cards: Pt; chips: Pt; bet: Pt; button: Pt }[] = [
   { plate: [600, 668], cards: [600, 552], chips: [722, 604], bet: [462, 560], button: [508, 622] },
-  { plate: [176, 520], cards: [300, 482], chips: [300, 580], bet: [392, 432], button: [374, 516] },
-  { plate: [176, 186], cards: [300, 222], chips: [300, 166], bet: [376, 300], button: [374, 176] },
+  { plate: [138, 520], cards: [300, 482], chips: [300, 580], bet: [392, 432], button: [374, 516] },
+  { plate: [138, 186], cards: [300, 222], chips: [300, 166], bet: [376, 300], button: [374, 176] },
   { plate: [600, 50], cards: [600, 160], chips: [716, 174], bet: [470, 170], button: [520, 112] },
-  { plate: [1024, 186], cards: [900, 222], chips: [900, 166], bet: [824, 300], button: [826, 176] },
-  { plate: [1024, 520], cards: [900, 482], chips: [900, 580], bet: [808, 432], button: [826, 516] },
+  { plate: [1062, 186], cards: [900, 222], chips: [900, 166], bet: [824, 300], button: [826, 176] },
+  { plate: [1062, 520], cards: [900, 482], chips: [900, 580], bet: [808, 432], button: [826, 516] },
 ];
 
 /** A player's place around the table: 0 for you, then clockwise by seat. */
 function placeOf(p: HoldemPlayerView, view: HoldemView, me: string | null) {
   const mine = view.players.find((x) => x.id === me);
   return mine ? (p.seat - mine.seat + view.seats) % view.seats : p.seat;
+}
+
+/** Whether they're in the hand being played. Between hands, everyone is. */
+const stillIn = (p: HoldemPlayerView, view: HoldemView) => view.street === 'waiting' || (p.cards.length > 0 && !p.folded);
+
+/** How long someone who folds stays on the table, so you see who it was. */
+const FOLD_MS = 1200;
+
+/**
+ * Who to show: the players still in the hand, and anyone who folded a moment ago. Someone who
+ * sat this one out, or sat down during it, appears once it's over.
+ */
+function useShown(view: HoldemView): Set<string> {
+  const last = useRef(view);
+  const folded = useRef(new Map<string, number>());
+  const [, rerender] = useState(0);
+  // Worked out as the view arrives, so nobody is gone for a frame before they're seen to fold.
+  if (last.current !== view) {
+    const was = last.current;
+    last.current = view;
+    for (const p of view.players) {
+      const before = was.players.find((q) => q.id === p.id);
+      if (stillIn(p, view)) folded.current.delete(p.id);
+      else if (was.hand === view.hand && was.street !== 'waiting' && before && stillIn(before, was)) folded.current.set(p.id, Date.now());
+    }
+  }
+  for (const [id, at] of folded.current) if (Date.now() - at >= FOLD_MS) folded.current.delete(id);
+  useEffect(() => {
+    if (!folded.current.size) return;
+    const next = Math.min(...folded.current.values()) + FOLD_MS - Date.now();
+    const t = setTimeout(() => rerender((n) => n + 1), Math.max(0, next) + 10);
+    return () => clearTimeout(t);
+  });
+  return new Set(view.players.filter((p) => stillIn(p, view) || folded.current.has(p.id)).map((p) => p.id));
 }
 
 export interface HoldemTableProps {
@@ -232,7 +269,7 @@ function stateLine(p: HoldemPlayerView, view: HoldemView, mine = false): string 
   if (!p.connected) return 'Away';
   // Choosing to sit out mid-hand still plays out the hand you were dealt.
   if (p.sittingOut && p.cards.length === 0) return 'Sitting out';
-  if (view.street === 'waiting') return 'Waiting for the deal';
+  if (view.street === 'waiting') return mine ? 'Waiting for the deal' : 'Waiting';
   if (p.won) return `Wins ${money(p.won)}`;
   if (view.street === 'showdown') return p.folded ? 'Folded' : (p.best?.name ?? '');
   if (p.allIn) return 'All in';
@@ -419,6 +456,8 @@ function WideOval({ view, me, skew, reactions, onAct, raise, scale }: HoldemTabl
   const message = feltMessage(view, skew);
   const taken = new Set(view.players.map((p) => placeOf(p, view, me)));
   const gathering = useGathering(view, me);
+  const shown = useShown(view);
+  const big = view.players.filter((p) => p.id !== me && shown.has(p.id)).length <= 3;
   return (
     <div class="stage pk-stage ov-stage" style={{ width: `${W}px`, height: `${H}px`, transform: `translate(-50%, -50%) scale(${scale})`, '--s': scale }}>
       <OvalFelt print={printFor(view)} hidePrint={!!message} />
@@ -452,7 +491,7 @@ function WideOval({ view, me, skew, reactions, onAct, raise, scale }: HoldemTabl
       )}
 
       {view.players.map((p) => (
-        <OvalSeat key={p.id} p={p} place={placeOf(p, view, me)} view={view} mine={p.id === me} skew={skew} lit={lit} delays={delays.get(p.id)} gathering={!!gathering} reactions={reactions} onAct={p.id === me ? onAct : undefined} raise={raise} />
+        <OvalSeat key={p.id} p={p} place={placeOf(p, view, me)} view={view} mine={p.id === me} out={p.id !== me && !shown.has(p.id)} big={big && p.id !== me} skew={skew} lit={lit} delays={delays.get(p.id)} gathering={!!gathering} reactions={reactions} onAct={p.id === me ? onAct : undefined} raise={raise} />
       ))}
       {PLACES.map((pl, i) =>
         taken.has(i) || i >= view.seats ? null : (
@@ -496,6 +535,8 @@ function OvalSeat({
   place,
   view,
   mine,
+  out,
+  big,
   skew,
   lit,
   delays,
@@ -508,6 +549,10 @@ function OvalSeat({
   place: number;
   view: HoldemView;
   mine: boolean;
+  /** Not in this hand: only their bet and the dealer button stay on the felt. */
+  out: boolean;
+  /** Few enough are left to draw them larger. */
+  big: boolean;
   skew: number;
   lit: Set<string> | null;
   delays?: [number, number];
@@ -521,13 +566,15 @@ function OvalSeat({
   const turn = view.turn?.playerId === p.id;
   const advice = usePokerAdvice(view, p.id);
   const pl = PLACES[place];
+  // Larger cards at the ends move in a little, clear of the larger plate beside them.
+  const cardsAt: Pt = big ? [pl.cards[0] + Math.sign(CENTER[0] - pl.cards[0]) * 16, pl.cards[1]] : pl.cards;
   const state = stateLine(p, view, mine);
-  const cw = mine ? 80 : 66;
+  const cw = mine ? 80 : big ? 76 : 66;
   const [showName] = useShowTotals();
   return (
     <div class={`ov-seat${mine ? ' mine' : ''}${turn ? ' active' : ''}${p.folded ? ' folded' : ''}${p.won ? ' won' : ''}`}>
-      <div class="ov-cards" style={at(pl.cards)}>
-        <HoleCards cards={p.cards} cw={cw} dx={mine ? 44 : 30} lit={lit} delays={delays} toggle={mine} />
+      <div class="ov-cards" style={at(cardsAt)}>
+        <HoleCards cards={p.cards} cw={cw} dx={mine ? 44 : big ? 34 : 30} lit={lit} delays={delays} toggle={mine} />
         {mine && p.best && view.street !== 'showdown' && showName && <span class="total-pill pk-best">{p.best.name}</span>}
       </div>
       {/* Your turn: check or call and bet or raise, over your cards; the dock keeps fold and the sizes. */}
@@ -541,9 +588,11 @@ function OvalSeat({
         <Reactions list={reactions} playerId={p.id} />
       </div>
       {/* Their chips at the table, as stacks beside their cards. */}
-      <div class="ov-chips" style={at(pl.chips)}>
-        <BankStacks amount={p.stack} size={18} max={8} kinds={3} label={mine ? `Your chips: ${money(p.stack)}` : `${p.name}'s chips: ${money(p.stack)}`} />
-      </div>
+      {!out && (
+        <div class="ov-chips" style={at(pl.chips)}>
+          <BankStacks amount={p.stack} size={18} max={8} kinds={3} label={mine ? `Your chips: ${money(p.stack)}` : `${p.name}'s chips: ${money(p.stack)}`} />
+        </div>
+      )}
       {p.bet > 0 && (
         <div class="pk-bet" style={at(pl.bet)}>
           <ChipStack amount={p.bet} size={32} max={6} denominations={POKER_DENOMINATIONS} />
@@ -557,22 +606,25 @@ function OvalSeat({
           D
         </span>
       )}
-      <div class={`seat ov-plate-spot${mine ? ' mine' : ''}${turn ? ' active' : ''}${p.folded ? ' folded' : ''}${p.won ? ' won' : ''}`} style={at(pl.plate)}>
-        <div class="plate ov-plate">
-          <span class={`plate-dot${p.connected ? '' : ' away'}`} />
-          <span class="plate-name">
-            <NameIcon emoji={p.emoji} />
-            {p.name}
-            {mine && <span class="plate-you"> (you)</span>}
-            {p.npc && <NpcTag />}
-          </span>
-          <span class="plate-bank">{money(p.stack)}</span>
-          {state && <span class={`plate-state${p.won ? ' pk-win' : ''}`}>{state}</span>}
-          {/* Your win/loss tracker, along the foot of your plate, as at blackjack. */}
-          {mine && <RecentResults list={p.recent} poker />}
-          {turn && view.deadline && <Countdown deadline={view.deadline} skew={skew} bar />}
+      {!out && (
+        <div class={`seat ov-plate-spot${mine ? ' mine' : ''}${big ? ' big' : ''}${turn ? ' active' : ''}${p.folded ? ' folded' : ''}${p.won ? ' won' : ''}`} style={at(pl.plate)}>
+          <div class="plate ov-plate">
+            <Portrait p={p} />
+            <span class={`plate-dot${p.connected ? '' : ' away'}`} />
+            <span class="plate-name">
+              <NameIcon emoji={p.emoji} />
+              {p.name}
+              {mine && <span class="plate-you"> (you)</span>}
+              {p.npc && <NpcTag />}
+            </span>
+            <span class="plate-bank">{money(p.stack)}</span>
+            {state && <span class={`plate-state${p.won ? ' pk-win' : ''}`}>{state}</span>}
+            {/* Your win/loss tracker, along the foot of your plate, as at blackjack. */}
+            {mine && <RecentResults list={p.recent} poker />}
+            {turn && view.deadline && <Countdown deadline={view.deadline} skew={skew} bar />}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -585,6 +637,10 @@ function CompactHoldem({ view, me, skew, reactions, onReact, onAct, raise }: Hol
   const mine = view.players.find((p) => p.id === me) ?? null;
   // Everyone else in order clockwise from you, as they sit around the oval on a wider screen.
   const others = view.players.filter((p) => p.id !== me).sort((a, b) => placeOf(a, view, me) - placeOf(b, view, me));
+  const shown = useShown(view);
+  const inHand = others.filter((p) => shown.has(p.id));
+  // Three rows of small cards, two of bigger ones or one of the biggest: never more height than the first.
+  const size = inHand.length > 4 ? 0 : inHand.length > 2 ? 1 : 2;
   const message = feltMessage(view, skew);
   const total = potTotal(view);
   const side = view.pots.slice(1).reduce((s, p) => s + p.amount, 0);
@@ -616,9 +672,9 @@ function CompactHoldem({ view, me, skew, reactions, onReact, onAct, raise }: Hol
         )}
       </div>
 
-      <ul class="c-others" aria-label="Other players">
-        {others.map((p) => (
-          <MiniSeat key={p.id} p={p} view={view} skew={skew} delays={delays.get(p.id)} />
+      <ul class={`c-others pk-size-${size}`} aria-label="Other players">
+        {inHand.map((p) => (
+          <MiniSeat key={p.id} p={p} view={view} size={size} skew={skew} delays={delays.get(p.id)} />
         ))}
       </ul>
 
@@ -640,14 +696,23 @@ function CompactHoldem({ view, me, skew, reactions, onReact, onAct, raise }: Hol
  */
 const shortHandName = (name: string) => name.split(',')[0];
 
-function MiniSeat({ p, view, skew, delays }: { p: HoldemPlayerView; view: HoldemView; skew: number; delays?: [number, number] }) {
+/** A phone seat's cards at each size: their width, and how far the second sits over, face down and face up. */
+const MINI_CARDS = [
+  { down: [24, 9], up: [30, 16] },
+  { down: [42, 16], up: [44, 22] },
+  { down: [52, 22], up: [54, 30] },
+];
+
+function MiniSeat({ p, view, size, skew, delays }: { p: HoldemPlayerView; view: HoldemView; size: number; skew: number; delays?: [number, number] }) {
   const turn = view.turn?.playerId === p.id;
   const full = stateLine(p, view);
   const state = view.street === 'showdown' && !p.won && !p.folded && p.best ? shortHandName(full) : full;
+  const [cw, dx] = MINI_CARDS[size][p.cards.some((c) => !('hidden' in c)) ? 'up' : 'down'];
   return (
     <li class={`mini-seat pk-mini${turn ? ' active' : ''}${p.folded ? ' folded' : ''}${p.won ? ' won' : ''}${p.connected ? '' : ' away'}`}>
+      <Portrait p={p} />
       <div class="pk-mini-cards">
-        {p.cards.length ? <HoleCards cards={p.cards} cw={p.cards.some((c) => !('hidden' in c)) ? 30 : 24} dx={p.cards.some((c) => !('hidden' in c)) ? 16 : 9} lit={null} delays={delays} /> : <span class="mini-empty pk-mini-empty" />}
+        {p.cards.length ? <HoleCards cards={p.cards} cw={cw} dx={dx} lit={null} delays={delays} /> : <span class="mini-empty pk-mini-empty" />}
       </div>
       <div class="mini-text">
         <span class="mini-name">

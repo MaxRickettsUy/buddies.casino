@@ -7,6 +7,7 @@ import { playChipRiffle } from '../sound.ts';
 import { Countdown } from './Countdown.tsx';
 import { ActionButtons, HintButton } from './Dock.tsx';
 import { RulesButton } from './RulesButton.tsx';
+import { Portrait } from './npcs/Portrait.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from './Emoji.tsx';
 import type { Reaction } from '../net.ts';
 import { SIDE_BETS } from '../../shared/sidebets.ts';
@@ -101,6 +102,7 @@ function MiniSeat({ p, table, skew }: { p: PlayerView; table: BlackjackView; ske
 
   return (
     <li class={`mini-seat${turn ? ' active' : ''}${wonRound(p, table) ? ' won' : ''}${p.connected ? '' : ' away'}`}>
+      <Portrait p={p} />
       <div class="mini-cards">
         {cards ? <Hand hand={hand} active={false} dim={false} cw={30} dx={11} dy={0} pill={false} /> : <span class="mini-empty" />}
       </div>

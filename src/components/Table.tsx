@@ -11,6 +11,7 @@ import { CompactTable } from './CompactTable.tsx';
 import { Countdown } from './Countdown.tsx';
 import { ActionButtons, HintButton } from './Dock.tsx';
 import { RulesButton } from './RulesButton.tsx';
+import { Portrait } from './npcs/Portrait.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from './Emoji.tsx';
 import type { Reaction } from '../net.ts';
 
@@ -536,6 +537,7 @@ function Seat({
       {showNet(p, table) && <NetBadge net={p.lastNet!} key={`net-${table.round}`} style={{ bottom: `${netBadgeBottom(p)}px` }} />}
 
       <div class="plate">
+        <Portrait p={p} />
         <span class={`plate-dot${p.connected ? '' : ' away'}${p.ready ? ' ready' : ''}`} />
         <span class="plate-name">
           <NameIcon emoji={p.emoji} />

@@ -27,9 +27,9 @@ export type Scenario = keyof typeof SCENARIOS;
 /** Seats around the table (0 is on the dealer's left, as at blackjack) and who sits in each. */
 const CAST: { id: string; name: string; emoji: string | null; npc: boolean; seat: number }[] = [
   { id: 'me', name: 'Max', emoji: '🦊', npc: false, seat: 2 },
-  { id: 'sam', name: 'Sam', emoji: null, npc: false, seat: 0 },
-  { id: 'ana', name: 'Ana', emoji: null, npc: true, seat: 4 },
-  { id: 'theo', name: 'Theo', emoji: '🎩', npc: false, seat: 1 },
+  { id: 'sam', name: 'Lou', emoji: null, npc: true, seat: 0 },
+  { id: 'ana', name: 'Marisol', emoji: null, npc: true, seat: 4 },
+  { id: 'theo', name: 'Theo', emoji: null, npc: true, seat: 1 },
   { id: 'priya', name: 'Priya', emoji: null, npc: true, seat: 5 },
   { id: 'jules', name: 'Jules', emoji: '🌵', npc: false, seat: 3 },
 ];
