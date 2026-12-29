@@ -363,6 +363,8 @@ function ShovelHow() {
 const SLOTS_PATH = '/slots';
 const SLOTS_NAME = 'Slot Room';
 const SLOTS = GAMES.filter((g) => isSlot(g.game));
+/** The entrance's doors by name. Null is the Slot Room, which stands in for its games. */
+const ENTRANCE = [null, ...GAMES.filter((g) => !isSlot(g.game))].sort((a, b) => (a?.name ?? SLOTS_NAME).localeCompare(b?.name ?? SLOTS_NAME));
 
 /** Which room an address is: a game's, or `null` for the entrance and the slot room. Anything unknown is the entrance. */
 export const gameAt = (path: string): GameKind | null => GAMES.find((g) => g.path === path.replace(/\/$/, ''))?.game ?? null;
@@ -870,10 +872,9 @@ function Entrance({
         <TodayCard />
 
         <nav class="doors" aria-label="Games">
-          <SlotRoomDoor tables={tables} jackpots={jackpots} go={go} />
-          {GAMES.filter((g) => !isSlot(g.game)).map((g) => (
-            <GameDoor key={g.game} info={g} tables={tables} go={go} />
-          ))}
+          {ENTRANCE.map((g) => g
+            ? <GameDoor key={g.game} info={g} tables={tables} go={go} />
+            : <SlotRoomDoor key="slots" tables={tables} jackpots={jackpots} go={go} />)}
         </nav>
 
         <form
