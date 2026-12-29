@@ -543,7 +543,6 @@ function Seat({
           <NameIcon emoji={p.emoji} />
           {p.name}
           {mine && <span class="plate-you"> (you)</span>}
-          {p.npc && <NpcTag />}
         </span>
         <span class="plate-bank">{money(p.bankroll)}</span>
         {state && <span class="plate-state">{state}</span>}
@@ -631,15 +630,6 @@ function SeatCrescent({ p, table, send, handGap }: { p: PlayerView; table: Black
 function netBadgeBottom(p: PlayerView) {
   const most = Math.max(1, ...p.hands.map((h) => h.cards.length));
   return 100 + SEAT_CW * 1.405 + (most - 1) * 16 + 16 + 26 + 12;
-}
-
-/** Marks a house NPC, so nobody mistakes one for a friend. A robot for now. */
-export function NpcTag() {
-  return (
-    <span class="npc-tag" role="img" aria-label="NPC" title="A house player, not a person">
-      🤖
-    </span>
-  );
 }
 
 /**

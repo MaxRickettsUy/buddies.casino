@@ -1,6 +1,6 @@
 /**
  * Emoji people can pick to show beside their name. A fixed list, checked on the server, so a
- * name tag can never carry arbitrary text. The robot is kept for NPCs.
+ * name tag can never carry arbitrary text. There's no robot, so nobody passes for an NPC.
  */
 export const ICONS = [
   '😎', '🦊', '🐻', '🐼', '🐸', '🐵', '🦁', '🐯', '🐙', '🦄', '🐶', '🐱',

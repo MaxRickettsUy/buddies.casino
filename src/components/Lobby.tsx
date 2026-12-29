@@ -626,9 +626,9 @@ function OpenTables({
               {t.private && <span class="open-private">{isLookId(t.theme) ? LOOKS[t.theme].name : 'private'}</span>}
               {t.themed && <span class="open-private">Themed table</span>}
               {t.stakes && <span class="open-private">{t.stakes}</span>}
-              {/* The rest as plain words: "2 seats open, 3 🤖, in a hand". */}
+              {/* The rest as plain words: "2 seats open, 3 house players, in a hand". */}
               <span class="open-facts">
-                {[t.open === 0 ? 'full' : `${t.open} ${t.open === 1 ? 'seat' : 'seats'} open`, t.npcs > 0 && `${t.npcs} 🤖`, t.playing && 'in a hand']
+                {[t.open === 0 ? 'full' : `${t.open} ${t.open === 1 ? 'seat' : 'seats'} open`, t.npcs > 0 && `${t.npcs} house ${t.npcs === 1 ? 'player' : 'players'}`, t.playing && 'in a hand']
                   .filter(Boolean)
                   .join(', ')}
               </span>

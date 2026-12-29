@@ -11,7 +11,7 @@ import { Portrait } from './npcs/Portrait.tsx';
 import { ChatButton, NameIcon, ReactButton, Reactions } from './Emoji.tsx';
 import type { Reaction } from '../net.ts';
 import { SIDE_BETS } from '../../shared/sidebets.ts';
-import { type BetTarget, DealerHand, Hand, Message, NetBadge, NpcTag, SeatHint, SideCircle, circleStake, seatState, showNet, staked, type TableProps, RecentResults, wonRound } from './Table.tsx';
+import { type BetTarget, DealerHand, Hand, Message, NetBadge, SeatHint, SideCircle, circleStake, seatState, showNet, staked, type TableProps, RecentResults, wonRound } from './Table.tsx';
 
 /**
  * The table on a phone, sized to fit one screen without scrolling. Your own hand is the largest
@@ -110,7 +110,6 @@ function MiniSeat({ p, table, skew }: { p: PlayerView; table: BlackjackView; ske
         <span class="mini-name">
           <NameIcon emoji={p.emoji} />
           {p.name}
-          {p.npc && <NpcTag />}
         </span>
         <span class="mini-bank">{money(p.bankroll)}</span>
         <span class="mini-detail">{detail}</span>

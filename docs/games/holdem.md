@@ -13,7 +13,7 @@ No-limit Hold'em for up to six, at $1/$2 or $5/$10 blinds, chosen when you open 
 
 Every NPC rule, with its numbers, is in [docs/npcs.md](../npcs.md#holdem-npcs).
 
-On a computer the table is an oval with your seat at the bottom; on a phone it's the same layout as blackjack's, with the board at the top. During a hand only the players still in it are shown: someone who folds stays a moment, then leaves until the next hand, and the cards and seats left get larger. Someone sitting out, or who sat down mid-hand, appears between hands. Your own seat always stays. A preview of the table with sample hands, for working on its design, is at `/holdem` in development.
+On a computer the table is an oval with your seat at the bottom; on a phone it's the same layout as blackjack's, with the board at the top. Someone who folds stays at the table, faded, until the next hand. The fewer players there are, the larger their cards and seats are drawn. A preview of the table with sample hands, for working on its design, is at `/holdem` in development.
 
 ## The code
 

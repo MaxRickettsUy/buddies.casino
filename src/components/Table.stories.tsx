@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { LOOK_IDS, isLookId, lookBack } from '../../shared/looks.ts';
 import { settleCardsNow } from './Card.tsx';
 import { Dock } from './Dock.tsx';
-import { type BetTarget, DealerHand, Hand, Message, NetBadge, NpcTag, Table } from './Table.tsx';
+import { type BetTarget, DealerHand, Hand, Message, NetBadge, Table } from './Table.tsx';
 import { ROUNDS, type Round, hand, sampleRound } from './samples.ts';
 
 type Args = { round: Round; players: number; theme: string; dock: boolean };
@@ -110,15 +110,5 @@ export const Result: StoryObj<{ net: number }> = {
     <div style={{ position: 'relative', width: '200px', height: '200px' }}>
       <NetBadge key={net} net={net} style={{ left: '100px', bottom: '40px' }} />
     </div>
-  ),
-};
-
-export const NpcMarker: StoryObj = {
-  parameters: { layout: 'centered' },
-  render: () => (
-    <span class="plate-name" style={{ fontSize: '16px' }}>
-      Rosa
-      <NpcTag />
-    </span>
   ),
 };

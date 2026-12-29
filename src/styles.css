@@ -2649,14 +2649,6 @@ a.door:hover .art-holdem .card {
   box-shadow: inset 0 0 0 1.5px var(--faint);
 }
 
-.npc-tag {
-  display: inline-block;
-  margin-left: 5px;
-  font-size: 0.95em;
-  line-height: 1;
-  font-style: normal;
-}
-
 .plate-name {
   font-weight: 600;
   font-size: 14.5px;
@@ -6704,35 +6696,16 @@ a.door:hover .art-holdem .card {
   text-overflow: ellipsis;
 }
 
-.pk-mini-empty {
-  width: 24px;
-  height: calc(24px * 1.405);
+/* Out of the hand: faded, and still at the table. */
+.mini-seat.pk-mini {
+  transition: opacity 0.6s ease, border-color 0.2s, box-shadow 0.2s;
 }
 
-/* Seen to fold, then gone (FOLD_MS in HoldemTable.tsx). */
-.mini-seat.folded,
-.ov-plate-spot.folded:not(.mine) .plate {
-  animation: pk-folded 1.2s ease both;
+.mini-seat.folded {
+  opacity: 0.45;
 }
 
-.ov-plate-spot.folded.mine .plate {
-  opacity: 0.5;
-}
-
-@keyframes pk-folded {
-  0% {
-    opacity: 1;
-  }
-  15%,
-  75% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* The fewer still in, the larger they are: three rows of small seats, two of these, or one of the largest. */
+/* The fewer at the table, the larger they are: three rows of small seats, two of these, or one of the largest. */
 .pk-size-1 .mini-seat {
   height: 90px;
 }
@@ -6978,7 +6951,11 @@ a.door:hover .art-holdem .card {
 }
 
 .ov-plate-spot .plate {
-  transition: transform 0.25s var(--ease-out), border-color 0.2s, box-shadow 0.2s;
+  transition: transform 0.25s var(--ease-out), border-color 0.2s, box-shadow 0.2s, opacity 0.6s ease;
+}
+
+.ov-plate-spot.folded .plate {
+  opacity: 0.45;
 }
 
 .ov-plate-spot.big .plate {
