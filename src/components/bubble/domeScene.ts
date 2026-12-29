@@ -102,12 +102,16 @@ function glowTexture() {
 /** What the camera takes in: the whole machine, or the dice, from higher up so their tops show. */
 const WHOLE = { middle: 2.68, tall: 8.9, wide: 6.5, lift: 0.3 };
 const CLOSE = { middle: 1.0, tall: 3.5, wide: 3.7, lift: 0.62 };
+/** The same on a phone held upright: the whole tube, from low enough that the canopy doesn't hide a flying die. */
+const CLOSE_TALL = { middle: 1.35, tall: 3.5, wide: 4.3, lift: 0.4 };
+/** The lobby's picture: the glass and the dice flying in it, from the drips of the canopy to the ring of light. */
+const PORTRAIT = { middle: 1.22, tall: 5, wide: 5.8, lift: 0.33 };
 const FOV = 26;
 /** How long the camera stays on the dice once they've landed. */
-const HOLD = 1.5;
+const HOLD = 2;
 const PARTY = 1.9;
 
-export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still = false, close = false }: { dice: Dice; still?: boolean; close?: boolean }): DomeScene {
+export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still = false, portrait = false }: { dice: Dice; still?: boolean; portrait?: boolean }): DomeScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -139,7 +143,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
   felt.receiveShadow = true;
 
   // ─── The glass, its posts and the canopy ───
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#0b1012', roughness: 0.04, clearcoat: 1, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#0b1012', roughness: 0.04, clearcoat: 1, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMap: env.texture, envMapIntensity: 2.6 });
   glass.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', GLASS_ALPHA);
   };
@@ -166,6 +170,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
   halo.scale.set(8.5, 4.2, 1);
   halo.position.set(0, DOME.height + 1.85, 0.2);
   scene.add(halo);
+  halo.visible = sign.group.visible = !portrait;
 
   // ─── Light: a lamp in the canopy, the room, and what the neon throws ───
   const lamp = new THREE.SpotLight('#fff6e6', 62, 0, 0.62, 0.55);
@@ -196,10 +201,18 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
     return die;
   });
 
+  const far = portrait ? PORTRAIT : WHOLE;
   const pose = resting(first);
+  if (portrait) {
+    // Caught in the air.
+    pose[0].p.set(-0.5, 1.02, 0.45);
+    pose[0].q.setFromEuler(new THREE.Euler(0.75, 0.5, 0.42));
+    pose[1].p.set(0.52, 1.95, 0.1);
+    pose[1].q.setFromEuler(new THREE.Euler(-0.5, 0.75, -0.5));
+  }
   let flying: { path: Throw; began: number; knock: (hard: number) => void; landed: () => void; heard: number } | null = null;
   /** 0 is the whole machine, 1 the dice. */
-  let zoom = close ? 1 : 0;
+  let zoom = 0;
   let holdUntil = 0;
   let partyFrom = -Infinity;
   let aspect = 1;
@@ -211,7 +224,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
       m.quaternion.copy(pose[i].q);
     });
     const k = zoom * zoom * (3 - 2 * zoom);
-    const mix = (of: 'middle' | 'tall' | 'wide' | 'lift') => WHOLE[of] + (CLOSE[of] - WHOLE[of]) * k;
+    const mix = (of: 'middle' | 'tall' | 'wide' | 'lift') => far[of] + ((aspect < 0.8 ? CLOSE_TALL : CLOSE)[of] - far[of]) * k;
     const reach = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const away = Math.max(mix('tall') / 2, mix('wide') / 2 / aspect) / reach;
     look.set(0, mix('middle'), 0);
@@ -241,7 +254,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
         f.landed();
       }
     }
-    const aim = close || flying || now < holdUntil ? 1 : 0;
+    const aim = flying || now < holdUntil ? 1 : 0;
     if (zoom !== aim) zoom = aim ? Math.min(1, zoom + dt / 0.8) : Math.max(0, zoom - dt / 1.1);
     const party = (now - partyFrom) / 1000;
     const on = party < PARTY ? 1 + 0.75 * Math.max(0, Math.sin(party * 19)) * (1 - party / PARTY) : 1;
@@ -250,7 +263,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
     neonLight.intensity = 14 * on;
     halo.material.opacity = 0.5 * on;
     draw();
-    if (busy || flying || zoom !== aim || now < holdUntil || zoom > 0 && !close || party < PARTY) wake();
+    if (busy || flying || zoom !== aim || now < holdUntil || zoom > 0 || party < PARTY) wake();
   }
   function wake() {
     frame ||= requestAnimationFrame(tick);

@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CircleHelp, Eraser, Volume2, VolumeX } from 'lucide-preact';
 import {
   BETS, type Bets, type BubblePlayer, type Felt, HARDWAYS, LUCKY, LUCKY_IDS, NUMBERS, type Outcome,
@@ -14,6 +14,10 @@ import { BubbleRules } from './Rules.tsx';
 import './bubble.css';
 
 const CHIPS = [1, 5, 25, 100, 500] as const;
+/** How long a phone keeps the dome up once the dice have landed. */
+const SHOW_MS = 2000;
+/** The bets on a phone's second tab. */
+const SIDE_KINDS = ['lucky', 'hard', 'prop'];
 type Placing = (typeof CHIPS)[number] | 'eraser';
 const WORDS: Record<number, string> = { 6: 'SIX', 9: 'NINE' };
 /** A bet as it's written on a chip: 25, 1k, 1.2k. */
@@ -57,6 +61,9 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
   const [result, setResult] = useState<Outcome[]>([]);
   const [note, setNote] = useState('');
   const [wins, setWins] = useState(0);
+  /** On a phone, the dome fills the screen from the roll until its result has been seen. */
+  const [show, setShow] = useState(false);
+  const [tab, setTab] = useState<'main' | 'side'>('main');
   const openRules = useContext(RulesShortcut);
   const [rules, setRules] = useState(false);
   const [muted, mute] = useMuted();
@@ -82,12 +89,20 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
     setUndo([]);
     setResult([]);
     setNote('');
-    if (last) setRoll({ id: serial, dice: last.dice });
-    else {
+    if (last) {
+      setRoll({ id: serial, dice: last.dice });
+      setShow(true);
+    } else {
       setRoll(null);
       setBets(player.bets);
     }
   }, [serial]);
+
+  useEffect(() => {
+    if (!show || rolling) return;
+    const timer = setTimeout(() => setShow(false), SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [show, rolling]);
 
   const land = () => {
     setRoll(null);
@@ -141,10 +156,12 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
   const pair = (a: number, b: number) => <span class="bub-pair"><Die face={a} size={17} /><Die face={b} size={17} /></span>;
 
   const said = rolling ? 'Dice are out' : last ? call(last.before.point, last.dice) : felt.point ? `The point is ${felt.point}.` : 'Bet the Pass Line and roll.';
+  const side = betTotal(Object.fromEntries(Object.entries(shown).filter(([id]) => SIDE_KINDS.includes(BETS.get(id)!.kind))));
+  const net = rolling ? 0 : (last?.net ?? 0);
   const history = rolling ? recent.slice(1) : recent;
 
   return (
-    <section class="bub-room" data-spinning={(rolling && !!play) || undefined} aria-label="Bubble Craps">
+    <section class={`bub-room${show ? ' show' : ''}`} data-spinning={(rolling && !!play) || undefined} aria-label="Bubble Craps">
       <div class="bub-machine">
         <div class="bub-stage">
           <div class="bub-tools">
@@ -153,6 +170,11 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
             {tools}
           </div>
           <Dome dice={recent[0] ?? [3, 4]} roll={roll} wins={wins} onLanded={land} />
+          {/* A phone only: over the dome while it's up. Tap to skip the throw, then to get back. */}
+          <button type="button" class="bub-show" aria-label={rolling ? 'Skip to the result' : 'Back to your bets'} onClick={() => (rolling ? land() : setShow(false))}>
+            {!rolling && <><strong>{said}</strong>{net !== 0 && <b class={net > 0 ? 'up' : ''}>{money(net, { sign: true })}</b>}</>}
+            <span>{rolling ? 'Tap to skip' : note}</span>
+          </button>
           <div class="bub-call" role="status">
             {corners && <div class="bub-corner">{corners[0]}</div>}
             <div class="bub-said"><strong>{said}</strong><span>{note}</span></div>
@@ -160,7 +182,13 @@ export function Machine({ player, play, onSpinning, pending, tools, corners, chi
           </div>
         </div>
 
-        <div class="bub-felt">
+        <div class="bub-tabs" role="tablist" aria-label="Bets">
+          {(['main', 'side'] as const).map((t) => {
+            const down = t === 'side' ? side : staked - side;
+            return <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t === 'main' ? 'Main bets' : 'Side bets'}{!!down && <i>{money(down)}</i>}</button>;
+          })}
+        </div>
+        <div class={`bub-felt on-${tab}`}>
           <div class="bub-lucky">
             <span class="bub-lucky-name" aria-hidden="true">Lucky Roller</span>
             {LUCKY_IDS.map((id) => spot(id, `bub-lucky-${id}`, (

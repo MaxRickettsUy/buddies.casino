@@ -6,7 +6,7 @@
   flex:1;
   min-height:0;
   display:flex;
-  container:bubble / inline-size;
+  container:bubble / size;
   color:#fff;
   background:radial-gradient(circle at 12% 20%, #5b1a3c 0 6%, transparent 17%), radial-gradient(circle at 24% 62%, #1c4a55 0 4%, transparent 15%), radial-gradient(ellipse at 14% 40%, #3a1626, #120a12 60%);
 }
@@ -182,34 +182,67 @@
 @keyframes bub-paid { 0% { transform:translate(-50%, 6px) scale(.6); opacity:0; } 12% { transform:translate(-50%, -10px) scale(1.1); opacity:1; } 80% { transform:translate(-50%, -12px); opacity:1; } to { transform:translate(-50%, -22px); opacity:0; } }
 @keyframes bub-shake { from { transform:rotate(-14deg) translateY(-5px); } to { transform:rotate(12deg) translateY(5px); } }
 
-/* ─── A phone, or a narrow window ─── */
-@container bubble (max-width: 760px) {
-  .bub-machine { grid-template:clamp(190px, 31dvh, 330px) minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .bub-stage { padding:4px 0; }
-  .bub-tools { position:absolute; top:6px; left:8px; right:8px; justify-content:space-between; }
-  .bub-call { min-height:52px; }
-  .bub-said strong { font-size:15px; }
-  .bub-felt {
-    grid-template:'point' auto 'line' 46px 'numbers' auto 'come' 44px 'field' 58px 'lucky' auto 'side' auto / minmax(0, 1fr);
-    align-content:start;
-    padding:8px;
-    border-left:0;
-    border-top:3px solid #061d0e;
-  }
-  .bub-numbers { grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px 4px; }
-  .bub-number { grid-template-rows:27px 50px 28px; }
+/* ─── A phone, or a narrow window ───
+   The bets have the whole screen, in two tabs so nothing scrolls. The dome is out of sight until
+   the dice are thrown, and then covers everything until the result has been seen. */
+.bub-show,.bub-tabs { display:none; }
+@container bubble (max-width: 760px) or (max-height: 430px) {
+  .bub-machine { position:relative; grid-template:'tools call' 50px 'tabs tabs' 36px 'felt felt' minmax(0, 1fr) 'dock dock' auto / auto minmax(0, 1fr); }
+  .bub-stage { display:contents; }
+  .bub-tools { grid-area:tools; flex-wrap:nowrap; align-items:center; padding-left:8px; }
+  .bub-tools > button { width:34px; padding:0; justify-content:center; font-size:0; gap:0; }
+  .bub-call,.bub-call:has(.bub-corner) { grid-area:call; grid-template-columns:minmax(0, 1fr) 34px 34px; min-height:0; }
+  .bub-said { order:-1; }
+  .bub-said strong { font-size:14px; line-height:1.2; }
+  .bub-said span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:0; font-size:12.5px; line-height:1.2; }
+  .bub-said:has(span:not(:empty)) strong { display:none; }
+  .bub-corner .react-pop { top:calc(100% + 6px); bottom:auto; left:auto; right:0; }
+
+  .bub-dome,.bub-flat { position:absolute; inset:0; z-index:20; height:100%; mask-image:none; opacity:0; visibility:hidden; background:radial-gradient(circle at 12% 22%, #5b1a3c 0 10%, transparent 34%), radial-gradient(circle at 88% 70%, #1c4a55 0 6%, transparent 32%), radial-gradient(ellipse at 50% 45%, #4a1a30, #120a12 75%); transition:opacity .18s, visibility .18s; }
+  .bub-dome.ready { opacity:0; }
+  .show :is(.bub-dome, .bub-flat) { opacity:1; visibility:visible; }
+  .show .bub-show { position:absolute; inset:0; z-index:21; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; padding:24px 24px max(44px, env(safe-area-inset-bottom)); color:#fff; background:linear-gradient(transparent 68%, #120a12d9 88%); border:0; -webkit-tap-highlight-color:transparent; }
+  .bub-show strong { font-size:24px; line-height:1.2; }
+  .bub-show b { font-size:40px; line-height:1; font-variant-numeric:tabular-nums; }
+  .bub-show b.up { color:#ffe04d; }
+  .bub-show span { min-height:20px; font-size:15px; color:rgb(255 255 255 / 0.8); }
+  /* What the bets won waits to be seen. */
+  .show :is(.bub-paid, .bub-spot) { animation-play-state:paused; }
+
+  .bub-tabs { grid-area:tabs; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:0 8px; }
+  .bub-tabs button { display:flex; align-items:center; justify-content:center; gap:7px; font-weight:700; font-size:14px; color:rgb(255 255 255 / 0.75); background:rgb(255 255 255 / 0.08); border:0; border-radius:9px 9px 0 0; }
+  .bub-tabs [aria-selected=true] { color:#fff; background:#0c7a30; }
+  .bub-tabs i { padding:2px 7px; border-radius:9px; font:800 11px/1.2 var(--sans); color:#2a1400; background:#f7cf55; }
+
+  .bub-felt { grid-area:felt; overflow:hidden; gap:5px; padding:7px 8px; border:0; }
+  .bub-felt.on-main { grid-template:'line line' minmax(0, 1fr) 'numbers numbers' minmax(0, 4.6fr) 'come field' minmax(0, 1.1fr) / minmax(0, 1fr) minmax(0, 1.9fr); }
+  .bub-felt.on-side { grid-template:'lucky' auto 'side' minmax(0, 1fr) / minmax(0, 1fr); }
+  .bub-point,.on-main > :is(.bub-lucky, .bub-side),.on-side > :not(.bub-lucky, .bub-side) { display:none; }
+  .bub-numbers { grid-template:repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap:7px 4px; min-height:0; }
+  .bub-number { grid-template-rows:minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr); min-height:0; }
   /* The number at the top of its box, and its chips along the bottom. */
   .bub-box { align-items:flex-start; padding-top:4px; }
   .bub-box b,.bub-number:is(:nth-child(5), :nth-child(7)) .bub-box b { font-size:20px; }
   .bub-chip { min-width:22px; height:22px; font-size:10px; right:2px; bottom:1px; }
   .bub-chip.come { left:2px; }
-  .bub-place i { display:inline; }
   .bub-place { font-size:11px; white-space:nowrap; }
-  .bub-lucky { grid-template-columns:1fr 1.5fr 1fr; }
-  .bub-tiles i { min-width:18px; }
-  .bub-lucky-name { grid-column:1 / -1; width:auto; justify-self:center; }
+  .bub-place i { display:inline; }
+  .bub-field { font-size:13px; gap:0; }
+  .bub-field-numbers { gap:.5em; word-spacing:.2em; }
+  .bub-field-numbers small { font-size:8.5px; }
+  .bub-lucky { grid-template:auto auto / 1fr 2fr 1fr; gap:4px; }
+  .bub-lucky-name { grid-column:1 / -1; width:auto; justify-self:center; font-size:16px; }
+  .bub-lucky .bub-spot { gap:2px; padding:3px 2px; font-size:12.5px; }
+  .bub-tiles { gap:2px; }
+  .bub-tiles i { min-width:14px; height:16px; font-size:10px; }
+  .bub-side { gap:4px; min-height:0; }
+  .bub-side h3:not(:first-child) { margin-top:2px; }
+  .bub-pairs { grid-template-columns:repeat(4, minmax(0, 1fr)); min-height:0; }
+  .bub-pairs:nth-of-type(3) { grid-template-columns:1fr 1fr; }
+  .bub-prop,.bub-prop.wide { flex:0.8 1 0; min-height:0; }
+
   /* Past rolls and the money share a line. */
-  .bub-dock { grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:5px 12px; padding:6px 8px max(8px, env(safe-area-inset-bottom)); }
+  .bub-dock { grid-area:dock; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:5px 12px; padding:6px 8px max(8px, env(safe-area-inset-bottom)); }
   .bub-dock > :not(.bub-history, .bub-money) { grid-column:1 / -1; }
   .bub-money { gap:0 10px; font-size:12.5px; }
   .bub-controls { display:grid; grid-template-columns:1fr auto; gap:6px 10px; }
@@ -219,6 +252,54 @@
   .bub-acts { grid-row:2; }
   .bub-acts button { flex:1; height:38px; padding:0 6px; font-size:13px; }
   .bub-roll { grid-area:1 / 2 / 3 / 3; width:78px; height:78px; margin:0; font-size:18px; }
+  .bub-friends { flex-wrap:nowrap; justify-content:safe center; max-width:100%; overflow-x:auto; }
+  .bub-friends button { flex:none; height:30px; }
+}
+/* A short phone, or one whose browser bars leave little room. */
+@container bubble ((max-width: 760px) and (max-height: 560px)) or (max-height: 430px) {
+  .bub-felt { gap:4px; padding:5px 8px; }
+  .bub-line,.bub-line .bub-spot,.bub-come,.bub-field { min-height:0; }
+  .bub-line .bub-spot,.bub-come,.bub-field { padding-block:0; line-height:1.1; }
+  .bub-numbers { gap:5px 4px; }
+  .bub-number { grid-template-rows:minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap:3px; }
+  .bub-box { padding-top:1px; }
+  .bub-field { font-size:12px; line-height:1; }
+  .bub-field-numbers small { font-size:8px; line-height:1; }
+  .bub-lucky-name { display:none; }
+  .bub-lucky { grid-template-rows:auto; }
+  .bub-lucky .bub-spot { gap:1px; font-size:12px; line-height:1.15; }
+  .bub-tiles { gap:2px 1px; }
+  .bub-tiles i { min-width:12px; height:14px; font-size:9px; }
+  .bub-side { gap:3px; }
+  .bub-side h3,.bub-side h3:not(:first-child) { margin:0; font-size:10px; line-height:1.2; }
+  .bub-prop,.bub-prop.wide { gap:1px; padding-block:0; font-size:12px; line-height:1.1; }
+  .bub-dock { row-gap:4px; padding-top:5px; }
+  .bub-rack { padding-top:2px; }
+  .bub-acts button { height:34px; }
+}
+@container bubble (max-width: 350px) {
+  .bub-rack .chip { --chip:32px !important; }
+  .bub-rack .rl-eraser { width:32px; height:32px; }
+  .bub-acts { gap:4px; }
+  .bub-acts button { padding:0 2px; font-size:12px; }
+  .bub-roll { width:70px; height:70px; font-size:16px; }
+}
+/* Over the top bar as well. */
+@media (max-width: 760px), (max-height: 480px) {
+  .bub-room.show { position:fixed; inset:0; z-index:60; }
+}
+/* A phone on its side: the rail goes beside the bets. */
+@container bubble (max-height: 430px) and (min-width: 520px) {
+  .bub-felt.on-side { grid-template:'lucky side' minmax(0, 1fr) / 168px minmax(0, 1fr); }
+  .bub-lucky { grid-template:repeat(3, minmax(0, 1fr)) / 1fr; }
+  .bub-machine { grid-template:'tools call dock' 42px 'tabs tabs dock' 30px 'felt felt dock' minmax(0, 1fr) / auto minmax(0, 1fr) 216px; }
+  .bub-dock { grid-template-columns:minmax(0, 1fr); align-content:space-evenly; border-top:0; }
+  .bub-controls { grid-template-columns:minmax(0, 1fr); justify-items:center; }
+  .bub-rack .chip { --chip:30px !important; }
+  .bub-rack .rl-eraser { width:30px; height:30px; }
+  .bub-acts { grid-row:auto; display:grid; grid-template-columns:1fr 1fr; width:100%; }
+  .bub-acts button { height:32px; }
+  .bub-roll { grid-area:auto; width:100%; height:46px; border-radius:12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bub-spot.won,.bub-chip,.bub-flat.rolling .cp-die { animation:none; }
@@ -226,7 +307,11 @@
 }
 
 /* ─── The lobby's picture (BubbleArt.tsx) ─── */
-.bub-art { position:fixed; inset:0; display:flex; justify-content:space-between; overflow:hidden; padding:28px; background:var(--felt-texture), radial-gradient(circle, #1bb04a, #07702a 60%, #03401a); background-blend-mode:soft-light; }
+/* The casino floor behind it, out of focus. */
+.bub-art { position:fixed; inset:0; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, #d2503f, #7a1f3c 38%, #2c0f26 78%); }
+.bub-art::before { content:''; position:absolute; inset:-10%; filter:blur(9px); opacity:.75; background:
+  radial-gradient(circle at 14% 26%, #ffb95ccc 0 6%, transparent 7%), radial-gradient(circle at 24% 44%, #ff5c7a80 0 8%, transparent 9%),
+  radial-gradient(circle at 9% 60%, #5cd0ff73 0 7%, transparent 8%), radial-gradient(circle at 27% 17%, #ffd99a80 0 4%, transparent 5%),
+  radial-gradient(circle at 86% 24%, #ff5c7aa6 0 7%, transparent 8%), radial-gradient(circle at 75% 40%, #ffb95c80 0 6%, transparent 7%),
+  radial-gradient(circle at 91% 58%, #ffb95cb3 0 7%, transparent 8%), radial-gradient(circle at 74% 15%, #a98cff80 0 5%, transparent 6%); }
 .bub-art canvas { position:absolute; inset:0; width:100%; height:100%; }
-.bub-art-side { display:grid; gap:18px; width:27%; }
-.bub-art-side b { display:grid; place-items:center; font:800 82px/1 var(--sans); background:rgb(0 30 10 / 0.4); border:4px solid var(--bub-line); border-radius:14px; }
