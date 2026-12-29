@@ -15,8 +15,8 @@ import { createSign } from './sign.ts';
 
 export interface DomeScene {
   /** Throws the dice from where they lie to land on these. */
-  roll(dice: Dice, on: { knock: (hard: number) => void; landed: () => void }): void;
-  /** Straight to the end of a throw, without the rest of its knocks. */
+  roll(dice: Dice, landed: () => void): void;
+  /** Straight to the end of a throw. */
   finish(): void;
   /** The neon, for a win. */
   celebrate(): void;
@@ -210,7 +210,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
     pose[1].p.set(0.52, 1.95, 0.1);
     pose[1].q.setFromEuler(new THREE.Euler(-0.5, 0.75, -0.5));
   }
-  let flying: { path: Throw; began: number; knock: (hard: number) => void; landed: () => void; heard: number } | null = null;
+  let flying: { path: Throw; began: number; landed: () => void } | null = null;
   /** 0 is the whole machine, 1 the dice. */
   let zoom = 0;
   let holdUntil = 0;
@@ -245,7 +245,6 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
       const f = flying;
       const time = (now - f.began) / 1000;
       poseAt(f.path, time, pose);
-      while (f.heard < f.path.knocks.length && f.path.knocks[f.heard].at <= time) f.knock(f.path.knocks[f.heard++].hard);
       // The floor kicks as it throws them.
       felt.position.y = -0.05 + POPS.reduce((y, { at }) => y + (time >= at && time < at + 0.16 ? Math.sin(((time - at) / 0.16) * Math.PI) * 0.09 : 0), 0);
       if (time >= lengthOf(f.path)) {
@@ -274,7 +273,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
   };
 
   return {
-    roll(dice, { knock, landed }) {
+    roll(dice, landed) {
       const path = still ? null : throwFor(pose, dice);
       if (!path) {
         // Moving pictures are off, or nothing landed on these: they're simply there.
@@ -284,7 +283,7 @@ export function createDomeScene(canvas: HTMLCanvasElement, { dice: first, still 
         landed();
         return;
       }
-      flying = { path, began: performance.now(), knock, landed, heard: 0 };
+      flying = { path, began: performance.now(), landed };
       start();
     },
     finish() {

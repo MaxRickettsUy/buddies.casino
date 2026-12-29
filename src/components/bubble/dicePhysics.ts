@@ -33,8 +33,6 @@ export interface Throw {
   /** Both dice at every frame, the last one at rest: x, y, z and the turn's x, y, z, w, for one and then the other. */
   frames: Float32Array;
   count: number;
-  /** When something was hit, in seconds, and how hard from 0 to 1, for the sound. */
-  knocks: { at: number; hard: number }[];
 }
 
 interface Body extends Pose { v: Vector3; w: Vector3 }
@@ -69,11 +67,11 @@ export function resting([x, y]: Dice): Pair {
 
 const INERTIA = (2 / 3) * HALF * HALF;
 
-/** Pushes back at a point `r` from the die's middle, along `n`, with a little grip. Returns how hard it hit. */
+/** Pushes back at a point `r` from the die's middle, along `n`, with a little grip. */
 function bounce(b: Body, bounciness: number, grip: number) {
   at.crossVectors(b.w, r).add(b.v);
   const into = at.dot(n);
-  if (into >= 0) return 0;
+  if (into >= 0) return;
   const lever = j.crossVectors(r, n).lengthSq() / INERTIA;
   const push = (-(1 + (into < -0.6 ? bounciness : 0)) * into) / (1 + lever);
   j.copy(n).multiplyScalar(push);
@@ -87,14 +85,12 @@ function bounce(b: Body, bounciness: number, grip: number) {
   }
   b.v.add(j);
   b.w.addScaledVector(a.crossVectors(r, j), 1 / INERTIA);
-  return -into;
 }
 
 /** One throw from where the dice lie, or null if they're still moving, stacked or leaning at the end. */
 function simulate(from: Pair, random: () => number): (Throw & { dice: Dice }) | null {
   const bodies: Body[] = from.map(({ p, q }) => ({ p: p.clone(), q: q.clone(), v: new Vector3(), w: new Vector3() }));
   const frames = new Float32Array((Math.ceil(LONGEST * FPS) + 2) * 14);
-  const knocks: Throw['knocks'] = [];
   let count = 0;
   let still = 0;
   let pop = 0;
@@ -113,10 +109,8 @@ function simulate(from: Pair, random: () => number): (Throw & { dice: Dice }) | 
         b.v.set(Math.cos(angle) * across, POPS[pop].up * (0.82 + random() * 0.3), Math.sin(angle) * across);
         b.w.set(random() - 0.5, random() - 0.5, random() - 0.5).normalize().multiplyScalar(9 + random() * 9);
       }
-      knocks.push({ at: time, hard: 1 });
       pop++;
     }
-    let hardest = 0;
     for (const b of bodies) {
       b.v.y -= GRAVITY * STEP;
       b.p.addScaledVector(b.v, STEP);
@@ -134,7 +128,7 @@ function simulate(from: Pair, random: () => number): (Throw & { dice: Dice }) | 
           touching++;
           sunk = Math.max(sunk, -y);
           n.copy(UP);
-          hardest = Math.max(hardest, bounce(b, 0.36, 0.42));
+          bounce(b, 0.36, 0.42);
         }
         const x = b.p.x + r.x;
         const z = b.p.z + r.z;
@@ -146,7 +140,7 @@ function simulate(from: Pair, random: () => number): (Throw & { dice: Dice }) | 
             outward.z = z / far;
           }
           n.set(-x / far, 0, -z / far);
-          hardest = Math.max(hardest, bounce(b, 0.5, 0.12));
+          bounce(b, 0.5, 0.12);
         }
       }
       b.p.y += sunk * 0.6;
@@ -169,12 +163,10 @@ function simulate(from: Pair, random: () => number): (Throw & { dice: Dice }) | 
       if (closing < 0) {
         one.v.addScaledVector(n, -0.75 * closing);
         two.v.addScaledVector(n, 0.75 * closing);
-        hardest = Math.max(hardest, -closing);
       }
       one.p.addScaledVector(n, (reach - apart) / 2);
       two.p.addScaledVector(n, (apart - reach) / 2);
     }
-    if (hardest > 0.9 && time - (knocks[knocks.length - 1]?.at ?? -1) > 0.04) knocks.push({ at: time, hard: Math.min(1, hardest / 7) });
     if (step % KEEP === KEEP - 1) keep();
     const quiet = pop === POPS.length && time > POPS[pop - 1].at + 0.3 && bodies.every((b) => b.v.lengthSq() < 0.05 && b.w.lengthSq() < 0.09 && b.p.y < HALF * 1.1 && topOf(b.q).flat > 0.9992);
     still = quiet ? still + 1 : 0;
@@ -196,7 +188,7 @@ function simulate(from: Pair, random: () => number): (Throw & { dice: Dice }) | 
     });
     keep();
   }
-  return { frames: frames.slice(0, count * 14), count, knocks, dice: [topOf(flat[0].q).face, topOf(flat[1].q).face] };
+  return { frames: frames.slice(0, count * 14), count, dice: [topOf(flat[0].q).face, topOf(flat[1].q).face] };
 }
 
 /** A throw from where the dice lie that lands on `dice`, or null if a long look finds none. */

@@ -35,7 +35,8 @@ const CLIPS = {
   // Dice shaken in a hand (0.1-2.4s, quiet) and thrown down (2.74-3.16s). Played from 2.06s: a
   // moment's rattle as they leave the hand, then the clatter as they hit the far end. Recorded
   // quiet (it peaks 18 dB down), hence the gain, set a little under the chips so the throw doesn't
-  // jump out. Fetched only at a craps table (64 KB).
+  // jump out. Fetched only at a craps table or a
+  // bubble craps machine (64 KB).
   dice: { url: '/sounds/dice.mp3', start: 2.06, gain: 1.7 },
   // Cash register checkout sound (2.48s, opens with ~0.19s silence, peaks at -4.9 dB). Fetched
   // only in the Vault (78 KB).
@@ -91,11 +92,11 @@ if (import.meta.hot) import.meta.hot.accept(() => location.reload());
 
 /**
  * Plays part of a recorded clip, a touch faster or slower each time so repeats don't sound
- * identical. Returns false if the clip isn't ready, so the caller can fall back.
+ * identical. Returns a way to stop it, or null if the clip isn't ready, so the caller can fall back.
  */
-function clip(name: Clip, { delay = 0, length, gain = 1, rate = 1 }: { delay?: number; length?: number; gain?: number; rate?: number } = {}) {
+function clip(name: Clip, { delay = 0, length, gain = 1, rate = 1 }: { delay?: number; length?: number; gain?: number; rate?: number } = {}): (() => void) | null {
   const buffer = clipBuffers.get(name);
-  if (!ctx || !buffer) return false;
+  if (!ctx || !buffer) return null;
   const c = CLIPS[name];
   const at = ctx.currentTime + delay;
   const src = ctx.createBufferSource();
@@ -113,7 +114,7 @@ function clip(name: Clip, { delay = 0, length, gain = 1, rate = 1 }: { delay?: n
   } else {
     src.start(at, c.start);
   }
-  return true;
+  return () => src.stop();
 }
 
 function readMuted() {
@@ -552,24 +553,21 @@ function thud(at: number, gain: number) {
   swish(at, { from: 700 + Math.random() * 200, to: 420, q: 1.2, gain, attack: 0.002, decay: 0.05 });
 }
 
-/** One knock of the dice in the bubble craps dome, against the floor, the glass or each other. `hard` is 0 to 1. */
-export function playDiceKnock(hard: number) {
-  if (!canPlay()) return;
-  const t = ctx!.currentTime;
-  clack(t, 0.05 + hard * 0.24, 0.85 + Math.random() * 0.3);
-  if (hard > 0.3) thud(t, hard * 0.14);
-}
+/** Fetches the dice recording, for a page that will throw some. */
+export const loadDiceSound = () => loadClip('dice');
 
 /**
  * A throw, in step with the dice crossing the tray (CrapsTable's 1.5s throw), which reach the back
  * wall about 0.8s in. The recording, started 0.12s after the throw so its clatter (0.68s into the
  * part played) lands on the wall; or, until it has loaded, a synthesised one: a couple of soft
  * landings on the felt, the two dice cracking off the far end, then bounces back that quicken
- * and die away as they settle.
+ * and die away as they settle. The bubble craps dome plays it too, whose dice hit hardest at about
+ * the same moment. Returns a way to stop the recording, for a throw that's skipped.
  */
 export function playDiceThrow() {
   if (!canPlay()) return;
-  if (clip('dice', { delay: 0.12, length: 1.1 })) return;
+  const stop = clip('dice', { delay: 0.12, length: 1.1 });
+  if (stop) return stop;
   const t = ctx!.currentTime;
   thud(t + 0.32, 0.12);
   thud(t + 0.5, 0.1);
@@ -593,7 +591,7 @@ export function playDiceThrow() {
  */
 export function useCrapsSounds(table: CrapsView, me: string | null) {
   const prev = useRef<{ phase: string; throws: number } | null>(null);
-  useEffect(() => loadClip('dice'), []);
+  useEffect(loadDiceSound, []);
   useEffect(() => {
     const now = { phase: table.phase, throws: table.throws };
     const was = prev.current;

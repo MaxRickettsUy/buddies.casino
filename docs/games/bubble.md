@@ -32,7 +32,7 @@ The felt (point, bets, lit numbers and recent rolls) is kept on the wallet, not 
 
 On a phone the bets have the whole screen, in two tabs (main and side bets) so that nothing scrolls. The dome is hidden until the dice are thrown, then covers the screen until two seconds after they land. A tap skips the throw, and another goes back to the bets.
 
-The server decides the roll before the dice move. `dicePhysics.ts` then simulates throws from where the dice lie, with gravity, bounces off the floor, glass and each other, until one lands on those numbers by itself, and plays that one. So the dice are never nudged onto a face. It usually takes a few milliseconds. Your bankroll shows the result only once they land, and Skip goes straight there.
+The server decides the roll before the dice move. `dicePhysics.ts` then simulates throws from where the dice lie, with gravity, bounces off the floor, glass and each other, until one lands on those numbers by itself, and plays that one. So the dice are never nudged onto a face. It usually takes a few milliseconds. Your bankroll shows the result only once they land, and Skip goes straight there. The sound is the craps table's dice recording, played once a throw: its clatter falls when the dice are hitting hardest.
 
 In development, `/bubble-preview` runs the real rules with pretend chips and a choice of what's rolled (`?busy` starts mid-round). `/bubble-art` is the lobby's picture, the glass with the dice in the air (`public/art/bubble.jpg`, 960 by 540).
 

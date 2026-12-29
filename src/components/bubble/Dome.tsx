@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Dice } from '../../../shared/craps.ts';
-import { playDiceKnock } from '../../sound.ts';
+import { loadDiceSound, playDiceThrow } from '../../sound.ts';
 import { Die } from '../craps/Dice.tsx';
 import type { DomeScene } from './domeScene.ts';
 
@@ -22,6 +22,7 @@ export function Dome({ dice, roll, wins, onLanded }: { dice: Dice; roll: Roll | 
   const landed = useRef(onLanded);
   landed.current = onLanded;
 
+  useEffect(loadDiceSound, []);
   useEffect(() => {
     let alive = true;
     let watch: ResizeObserver | null = null;
@@ -56,9 +57,11 @@ export function Dome({ dice, roll, wins, onLanded }: { dice: Dice; roll: Roll | 
     let over = false;
     const done = () => { if (!over) { over = true; landed.current(); } };
     const drawn = state === 'ready' && scene.current;
-    if (drawn) drawn.roll(roll.dice, { knock: playDiceKnock, landed: done });
-    const timer = setTimeout(done, drawn ? LATEST : 700);
-    return () => { over = true; clearTimeout(timer); };
+    if (drawn) drawn.roll(roll.dice, done);
+    // With moving pictures off they've landed already, so there's no throw to hear.
+    const hush = over ? undefined : playDiceThrow();
+    const timer = setTimeout(done, drawn ? LATEST : 900);
+    return () => { if (!over) hush?.(); over = true; clearTimeout(timer); };
   }, [roll?.id]);
 
   useEffect(() => { if (wins) scene.current?.celebrate(); }, [wins]);
