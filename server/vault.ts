@@ -10,7 +10,7 @@ import {
 } from '../shared/vault.ts';
 import { isOffensiveName } from './names.ts';
 import { GameError } from './table.ts';
-import { type Wallet, type Wallets, publicId } from './wallets.ts';
+import { type Wallet, type Wallets, feltOf, publicId } from './wallets.ts';
 
 /**
  * The server side of the Vault (docs/vault-plan.md, phase 8a): numbered edition allocation,
@@ -105,7 +105,7 @@ export function buyVaultItem(
   const edition = lowestFreeEdition(wallets, item.id);
   if (edition === null) throw new GameError(`${item.name} is sold out.`);
   if (w.bankroll < item.price) {
-    const inPlay = (w.onTables ?? 0) + staked;
+    const inPlay = (w.onTables ?? 0) + feltOf(w) + staked;
     if (inPlay > 0 && w.bankroll + inPlay >= item.price) {
       throw new GameError(`You need $${item.price.toLocaleString()} in your bankroll to buy ${item.name} (money in play doesn't count).`);
     }

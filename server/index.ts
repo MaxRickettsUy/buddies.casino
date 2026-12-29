@@ -1144,6 +1144,10 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
           if (room.game !== 'brock') throw new GameError("That isn't a move at this table.");
           room.play(token, msg.bet, msg.serial, msg.free);
           break;
+        case 'bubble':
+          if (room.game !== 'bubble') throw new GameError("That isn't a move at this table.");
+          room.play(token, msg.serial, msg.bets);
+          break;
         // ─── Baccarat's moves ───
         case 'baccarat': {
           const move = msg.move;

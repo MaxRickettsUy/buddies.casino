@@ -9,6 +9,7 @@ import { SIDE_BETS, SIDE_INFO, SIDE_LIMITS } from '../../shared/sidebets.ts';
 import type { GameKind } from '../../shared/types.ts';
 import { CrapsRules } from './craps/CrapsRules.tsx';
 import { BrockRules } from './brock/Rules.tsx';
+import { BubbleRules } from './bubble/Rules.tsx';
 import { FizzbeardRules } from './fizzbeard/Rules.tsx';
 import { SlotsRules } from './slots/Machine.tsx';
 
@@ -455,6 +456,8 @@ export function GameRules({ game, onClose }: { game: GameKind; onClose: () => vo
       return <ShoveltossRules onClose={onClose} />;
     case 'craps':
       return <CrapsRules onClose={onClose} />;
+    case 'bubble':
+      return <BubbleRules onClose={onClose} />;
     case 'brock':
       return <BrockRules onClose={onClose} />;
     case 'fizzbeard':

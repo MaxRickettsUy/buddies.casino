@@ -183,6 +183,7 @@ export function sampleProfile(over: Partial<Profile> = {}): Profile {
     roulette: { spins: 40, won: 15, biggestWin: 175, net: -60 },
     craps: { hands: 18, won: 7, pointsMade: 3, longestHand: 14, biggestWin: 120, net: 45 },
     slots: { spins: 72, freeSpins: 10, bonuses: 1, won: 9, biggestWin: 125, net: 30 },
+    bubble: { rolls: 52, won: 17, points: 6, lucky: 1, biggestWin: 150, net: 60 },
     brock: { spins: 64, freeSpins: 11, bonuses: 1, won: 8, biggestWin: 265, net: 90 },
     fizzbeard: { spins: 48, freeSpins: 9, bonuses: 1, won: 6, biggestWin: 210, net: -35 },
     shoveltoss: { tosses: 30, won: 16, sticks: 2, biggestWin: 110, net: 25 },
@@ -248,6 +249,7 @@ export function sampleObjectives(done = 1): ObjectivesView {
 }
 
 export const sampleListings: TableListing[] = [
+  { game: 'bubble', code: 'DOME', people: [{ name: 'Jules', emoji: '🌵' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'brock', code: 'BUFF', people: [{ name: 'Rosa', emoji: '💎' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'fizzbeard', code: 'BREW', people: [{ name: 'Otis', emoji: '🎩' }], npcs: 0, open: 5, playing: false, private: false, theme: null },
   { game: 'slots', code: 'SLOP', people: [{ name: 'Edie', emoji: '🎲' }], npcs: 0, open: 5, playing: false, private: false, theme: null },

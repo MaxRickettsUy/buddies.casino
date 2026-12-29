@@ -1059,17 +1059,17 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/shoveltoss.jpg') 50% 62% / cover no-repeat;
 }
 
-/* The slots' pictures are all 16:9. Each frame is that shape too, so the whole machine shows, with
+/* The machines' pictures are all 16:9. Each frame is that shape too, so the whole machine shows, with
    the same space on every side of it. */
 .slots-hall .door .art,
-.room-head :is(.art-slots, .art-fizzbeard, .art-brock) {
+.room-head :is(.art-slots, .art-fizzbeard, .art-brock, .art-bubble) {
   aspect-ratio: auto;
   padding: 22px;
 }
 
 .slots-hall .door .art-felt,
-.room-head :is(.art-slots, .art-fizzbeard, .art-brock) .art-felt,
-.menu-game :is(.art-slots, .art-fizzbeard, .art-brock) .art-felt {
+.room-head :is(.art-slots, .art-fizzbeard, .art-brock, .art-bubble) .art-felt,
+.menu-game :is(.art-slots, .art-fizzbeard, .art-brock, .art-bubble) .art-felt {
   height: auto;
   aspect-ratio: 16 / 9;
 }
@@ -1100,6 +1100,18 @@ a.door:hover .art-dice .cp-die:last-child {
   background: url('/art/brock.jpg') center / cover no-repeat;
 }
 
+/* Bubble Craps: a still of the 3D dome, made at /bubble-art. */
+.art-bubble .art-felt {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #2a1220;
+}
+
+.art-bubble .art-scene {
+  background: url('/art/bubble.jpg') center / cover no-repeat;
+}
+
+a.door:hover .art-bubble .art-scene,
 a.door:hover .art-brock .art-scene,
 a.door:hover .art-shoveltoss .art-scene,
 a.door:hover .art-fizzbeard .art-scene,

@@ -552,6 +552,14 @@ function thud(at: number, gain: number) {
   swish(at, { from: 700 + Math.random() * 200, to: 420, q: 1.2, gain, attack: 0.002, decay: 0.05 });
 }
 
+/** One knock of the dice in the bubble craps dome, against the floor, the glass or each other. `hard` is 0 to 1. */
+export function playDiceKnock(hard: number) {
+  if (!canPlay()) return;
+  const t = ctx!.currentTime;
+  clack(t, 0.05 + hard * 0.24, 0.85 + Math.random() * 0.3);
+  if (hard > 0.3) thud(t, hard * 0.14);
+}
+
 /**
  * A throw, in step with the dice crossing the tray (CrapsTable's 1.5s throw), which reach the back
  * wall about 0.8s in. The recording, started 0.12s after the throw so its clatter (0.68s into the

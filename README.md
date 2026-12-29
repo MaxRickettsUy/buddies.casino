@@ -27,6 +27,7 @@ To play with friends on other networks, deploy it to any host that runs a long-l
 
 | Game | | Rules, bets and how a round goes |
 |---|---|---|
+| Bubble Craps | Crapless craps on a machine of your own, with the dice under a glass dome | [docs/games/bubble.md](docs/games/bubble.md) |
 | Brock Bottom | Five-reel slots with a very strong miner, who digs through to a wall of diamonds | [docs/games/brock.md](docs/games/brock.md) |
 | Fizzbeard's Folly | Five-reel slots with a drunken wizard, whose potion runs over into free spins | [docs/games/fizzbeard.md](docs/games/fizzbeard.md) |
 | Le Shoppe De Sloppe | Six-reel slots with cascading ingredients, free spins and a shared lounge | [docs/games/slots.md](docs/games/slots.md) |

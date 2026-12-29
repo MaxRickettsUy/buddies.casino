@@ -35,8 +35,8 @@ function Game({ name, net, four, children }: { name: string; net: number; four?:
  * game they've played, with what they're up or down at it.
  */
 export function RecordStats({ record }: { record: PlayerRecord }) {
-  const { stats, holdem, roulette, craps, shoveltoss, baccarat, ultimate, slots, fizzbeard, brock } = record;
-  const rounds = stats.hands + (slots?.spins ?? 0) + (fizzbeard?.spins ?? 0) + (brock?.spins ?? 0) + (holdem?.hands ?? 0) + (roulette?.spins ?? 0) + (craps?.hands ?? 0) + (shoveltoss?.tosses ?? 0) + (baccarat?.rounds ?? 0) + (ultimate?.hands ?? 0);
+  const { stats, holdem, roulette, craps, shoveltoss, baccarat, ultimate, slots, fizzbeard, brock, bubble } = record;
+  const rounds = stats.hands + (slots?.spins ?? 0) + (fizzbeard?.spins ?? 0) + (brock?.spins ?? 0) + (bubble?.rolls ?? 0) + (holdem?.hands ?? 0) + (roulette?.spins ?? 0) + (craps?.hands ?? 0) + (shoveltoss?.tosses ?? 0) + (baccarat?.rounds ?? 0) + (ultimate?.hands ?? 0);
   if (rounds === 0) return <p class="profile-note">No rounds played yet.</p>;
   return (
     <section class="stats" aria-label="Stats">
@@ -47,6 +47,14 @@ export function RecordStats({ record }: { record: PlayerRecord }) {
         <Stat value={record.objectives} label={record.objectives === 1 ? 'Objective done' : 'Objectives done'} />
       </div>
       <ul class="stats-games">
+        {bubble && bubble.rolls > 0 && (
+          <Game name="Bubble Craps" net={bubble.net} four>
+            <Stat value={bubble.rolls} label="Rolls" />
+            <Stat value={bubble.points} label="Points made" />
+            <Stat value={bubble.lucky} label="Lucky Roller wins" />
+            <Stat value={money(bubble.biggestWin)} label="Best roll" />
+          </Game>
+        )}
         {brock && brock.spins > 0 && (
           <Game name="Brock Bottom" net={brock.net} four>
             <Stat value={brock.spins} label="Paid spins" />

@@ -1,4 +1,5 @@
 import type { BrockStats, Rush, Tunnels } from '../shared/brock.ts';
+import { type BubbleStats, type Dice, type Felt, betTotal } from '../shared/bubble.ts';
 import type { FizzStats, Fizzes, HappyHour } from '../shared/fizzbeard.ts';
 import type { Bonus, SlotStats } from '../shared/slots.ts';
 import { type CrapsStats, type HoldemStats, type LeaderGame, type RouletteStats, type Leaderboard, type LeaderRow, type PlayerRecord, type PlayerStats, type Profile, type ShoveltossStats, type BaccaratStats, type UltimateStats, OLD_GRANT, STARTING_BANKROLL, moneyIn } from '../shared/types.ts';
@@ -58,7 +59,7 @@ export interface Wallet {
    */
   onTables?: number;
   /** Each game's record beside blackjack's `stats`. Missing until a player plays that game. */
-  games?: { holdem?: HoldemStats; roulette?: RouletteStats; craps?: CrapsStats; shoveltoss?: ShoveltossStats; baccarat?: BaccaratStats; ultimate?: UltimateStats; slots?: SlotStats; fizzbeard?: FizzStats; brock?: BrockStats };
+  games?: { holdem?: HoldemStats; roulette?: RouletteStats; craps?: CrapsStats; shoveltoss?: ShoveltossStats; baccarat?: BaccaratStats; ultimate?: UltimateStats; slots?: SlotStats; fizzbeard?: FizzStats; brock?: BrockStats; bubble?: BubbleStats };
   slotBonus?: Bonus;
   /** Their balls at Fizzbeard's Folly: the fizz in each since it last ran over (`fizz` is the big one's), and any free spins under way. */
   brewball?: Pick<Fizzes, 'fizz'> & Partial<Fizzes> & { bonus?: HappyHour };
@@ -66,6 +67,8 @@ export interface Wallet {
   tunnels?: Tunnels;
   /** Their Diamond Rush there, if one is under way. */
   rush?: Rush;
+  /** Their bubble craps felt: the point, the bets on it (out of the bankroll, and counted in holdings) and recent rolls. */
+  bubble?: Felt & { recent: Dice[] };
   /**
    * When their weekly game's clock last started (server/weekly.ts): when they last played it, or
    * when the wallet opened, so a new player's first weekly game comes a week on (the welcome's
@@ -86,8 +89,11 @@ export interface Wallet {
   vaultLoss?: number;
 }
 
-/** Everything a wallet holds: its bankroll, chips on tables, and Vault items at full price. */
-export const holdings = (w: Wallet) => w.bankroll + (w.onTables ?? 0) + vaultValue(w.vault);
+/** Money on their bubble craps felt. */
+export const feltOf = (w: Wallet) => (w.bubble ? betTotal(w.bubble.bets) : 0);
+
+/** Everything a wallet holds: its bankroll, chips on tables and its bubble craps felt, and Vault items at full price. */
+export const holdings = (w: Wallet) => w.bankroll + (w.onTables ?? 0) + feltOf(w) + vaultValue(w.vault);
 
 /** Profit: everything held, less everything put in (the starting bankroll, rebuys and buybacks). */
 export const profitOf = (w: Wallet) => holdings(w) - moneyIn(w.stats);
@@ -266,6 +272,7 @@ export class Wallets {
       delete w.brewball;
       delete w.tunnels;
       delete w.rush;
+      delete w.bubble;
       delete w.vault;
       delete w.vaultLoss;
     }
@@ -280,7 +287,7 @@ export class Wallets {
     if (!w) return null;
     // Your own finds, each with its code, so its card back takes you back to its table.
     const backs = (w.backs ?? []).filter(isThemeCode).map((code) => ({ look: lookOf(code), code }));
-    return { ...record(w), name: w.name ?? null, username: w.username ?? null, hasPassword: !!w.password, total: w.bankroll + (w.onTables ?? 0) + staked, bankroll: w.bankroll, backs };
+    return { ...record(w), name: w.name ?? null, username: w.username ?? null, hasPassword: !!w.password, total: w.bankroll + (w.onTables ?? 0) + feltOf(w) + staked, bankroll: w.bankroll, backs };
   }
 
   /**
@@ -341,6 +348,7 @@ const OTHER_GAMES = {
   slots: (w: Wallet) => w.games?.slots,
   fizzbeard: (w: Wallet) => w.games?.fizzbeard,
   brock: (w: Wallet) => w.games?.brock,
+  bubble: (w: Wallet) => w.games?.bubble,
   baccarat: (w: Wallet) => w.games?.baccarat,
   ultimate: (w: Wallet) => w.games?.ultimate,
 } as const;
@@ -353,6 +361,7 @@ function roundsOf(game: keyof typeof OTHER_GAMES, w: Wallet): number {
   if (game === 'slots') return w.games?.slots?.spins ?? 0;
   if (game === 'fizzbeard') return w.games?.fizzbeard?.spins ?? 0;
   if (game === 'brock') return w.games?.brock?.spins ?? 0;
+  if (game === 'bubble') return w.games?.bubble?.rolls ?? 0;
   if (game === 'roulette') return w.games?.roulette?.spins ?? 0;
   if (game === 'craps') return w.games?.craps?.hands ?? 0;
   if (game === 'baccarat') return w.games?.baccarat?.rounds ?? 0;
@@ -384,6 +393,7 @@ function record(w: Wallet): PlayerRecord {
     slots: w.games?.slots ?? null,
     fizzbeard: w.games?.fizzbeard ?? null,
     brock: w.games?.brock ?? null,
+    bubble: w.games?.bubble ?? null,
     baccarat: w.games?.baccarat ?? null,
     ultimate: w.games?.ultimate ?? null,
     found: (w.backs ?? []).filter(isThemeCode).length,

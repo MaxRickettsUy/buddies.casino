@@ -24,7 +24,7 @@ import { VaultDoor } from './vault/VaultDoor.tsx';
  * The front of the casino, in four rooms:
  *   /          the entrance: a door for each table game and one for the slot room, and joining by code
  *   /slots     the slot room: a door for each machine
- *   /blackjack, /poker, /ultimate, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock
+ *   /blackjack, /poker, /ultimate, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock, /bubble
  *              a game's own room: its house rules, its open tables, and opening one if none has a seat
  *   /t/CODE    an invite: pick a name and sit down at that table
  */
@@ -91,6 +91,14 @@ interface GameInfo {
 
 /** The casino's games (docs/casino-plan.md, 1.6), our newest game first. */
 export const GAMES: GameInfo[] = [
+  {
+    game: 'bubble',
+    path: '/bubble',
+    name: 'Bubble Craps',
+    tagline: 'Craps on a machine of your own, with the dice under glass',
+    blurb: "Crapless craps: every number but 7 is a point, so the first roll can't lose.",
+    stakes: 'Bets from $1',
+  },
   {
     game: 'brock',
     path: '/brock',
@@ -176,6 +184,22 @@ export const GAMES: GameInfo[] = [
     stakes: 'Line bets from $5',
   },
 ];
+
+/** How to play Bubble Craps, in its room. */
+function BubbleHow() {
+  return (
+    <section class="room-how" aria-label="How to play">
+      <h2 class="open-title">How to play</h2>
+      <ol>
+        <li>Bet the Pass Line and roll. A 7 wins, and any other number becomes the point.</li>
+        <li>Keep rolling. If the point comes up again before a 7, you win. If a 7 comes first, you lose.</li>
+        <li>Once there's a point, you can add odds, which have no house edge, or bet on the other numbers.</li>
+        <li>Before your first roll, or after a 7, try Lucky Roller: every number from 2 to 6, 8 to 12, or all ten, before a 7.</li>
+      </ol>
+      <p class="room-how-note">The dice are yours alone, and nobody waits for anybody. Up to six friends can play side by side. If you leave with a point on, it waits for you.</p>
+    </section>
+  );
+}
 
 /** How to play Brock Bottom, in its room. */
 function BrockHow() {
@@ -436,7 +460,7 @@ function whoIsPlaying(tables: TableListing[] | null, ...games: GameKind[]): stri
 }
 
 /** A small scene of each game's table: the felt and a few cards, drawn for its door and its room. */
-const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard' | 'brock'>, PublicCard[]> = {
+const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots' | 'fizzbeard' | 'brock' | 'bubble'>, PublicCard[]> = {
   blackjack: [
     { id: 'art-a', rank: 'A', suit: 'S' },
     { id: 'art-k', rank: 'K', suit: 'H' },
@@ -463,9 +487,9 @@ const ART: Record<Exclude<GameKind, 'roulette' | 'craps' | 'shoveltoss' | 'slots
 };
 
 export function GameArt({ game }: { game: GameKind }) {
-  if (game === 'brock') {
+  if (game === 'brock' || game === 'bubble') {
     return (
-      <div class="art art-brock" aria-hidden="true">
+      <div class={`art art-${game}`} aria-hidden="true">
         <div class="art-felt">
           <div class="art-scene" />
         </div>
@@ -1057,7 +1081,7 @@ function GameRoom({
               <h2 class="open-title">Open a table</h2>
               <p class="room-open-copy">A fresh table with its own code. Anyone with the link can sit down.</p>
               {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
-              {!isSlot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
+              {!isSlot(info.game) && info.game !== 'bubble' && <LookPicker looks={looks} look={look} onPick={setLook} />}
               <button class="btn primary large" disabled={busy}>
                 {busy ? 'Finding your seat…' : isSlot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open ${info.game === 'ultimate' ? 'an' : 'a'} ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
               </button>
@@ -1066,6 +1090,7 @@ function GameRoom({
           )}
 
           {/* The game's rules, after the tables and Open a table: under the tables on a wide screen, last on a phone. */}
+          {info.game === 'bubble' && <BubbleHow />}
           {info.game === 'brock' && <BrockHow />}
           {info.game === 'fizzbeard' && <FizzbeardHow />}
           {info.game === 'slots' && <SlotsHow />}

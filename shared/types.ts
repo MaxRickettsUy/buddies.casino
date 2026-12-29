@@ -1,4 +1,5 @@
 import type { BrockStats, BrockView } from './brock.ts';
+import type { Bets as BubbleBets, BubbleStats, BubbleView } from './bubble.ts';
 import type { FizzStats, FizzbeardView } from './fizzbeard.ts';
 import type { SlotStats, SlotsView } from './slots.ts';
 import type { BuybackGame, BuybackMove, BuybackView } from './buyback.ts';
@@ -212,8 +213,8 @@ export interface Rules {
 }
 
 /** The games the casino plays. A table plays one, for its whole life. */
-export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shoveltoss' | 'baccarat' | 'ultimate' | 'slots' | 'fizzbeard' | 'brock';
-export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'ultimate', 'slots', 'fizzbeard', 'brock'];
+export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shoveltoss' | 'baccarat' | 'ultimate' | 'slots' | 'fizzbeard' | 'brock' | 'bubble';
+export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'ultimate', 'slots', 'fizzbeard', 'brock', 'bubble'];
 export const isGameKind = (g: unknown): g is GameKind => GAME_KINDS.includes(g as GameKind);
 
 /** What every table's view has, whatever its game (docs/casino-plan.md, 1.2). */
@@ -241,7 +242,7 @@ export interface TableCommon {
 }
 
 /** Each game sends its own view of the table. */
-export type TableView = BlackjackView | HoldemView | RouletteView | CrapsView | ShoveltossView | BaccaratView | UltimateView | SlotsView | FizzbeardView | BrockView;
+export type TableView = BlackjackView | HoldemView | RouletteView | CrapsView | ShoveltossView | BaccaratView | UltimateView | SlotsView | FizzbeardView | BrockView | BubbleView;
 
 export interface BlackjackView extends TableCommon {
   game: 'blackjack';
@@ -323,6 +324,7 @@ export interface PlayerRecord {
   fizzbeard: FizzStats | null;
   /** Brock Bottom record, once they've had a spin. */
   brock: BrockStats | null;
+  bubble: BubbleStats | null;
   /** How many of the secret tables they've found (not which, so nothing is spoiled). */
   found: number;
   /** Daily objectives they've done, all time (shared/objectives.ts). */
@@ -426,6 +428,8 @@ export type ClientMessage =
   | { t: 'slots'; serial: number; bet: number; free: boolean }
   | { t: 'fizzbeard'; serial: number; bet: number; free: boolean }
   | { t: 'brock'; serial: number; bet: number; free: boolean }
+  /** Bubble craps: roll, with the felt's bets changed to these. `serial` is the rolls so far. */
+  | { t: 'bubble'; serial: number; bets: BubbleBets }
   /** Start (or resume) a buyback mini game, play a move in it, or collect its winnings. */
   /** `game` (development only) picks which game, and skips the "below the minimum" rule. */
   | { t: 'buyback'; game?: BuybackGame }

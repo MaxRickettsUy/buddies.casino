@@ -8,6 +8,7 @@ import { HoldemBank, HoldemSeatSettings } from '../games/holdem.tsx';
 import { RouletteBank } from '../games/roulette.tsx';
 import { ShoveltossBank } from '../games/shoveltoss.tsx';
 import { BrockBank } from '../games/brock.tsx';
+import { BubbleBank } from '../games/bubble.tsx';
 import { FizzbeardBank } from '../games/fizzbeard.tsx';
 import { SlotsBank } from '../games/slots.tsx';
 import { sampleBaccarat } from './baccarat/Baccarat.stories.tsx';
@@ -19,6 +20,7 @@ import { sampleObjectives, sampleRound } from './samples.ts';
 import { sampleShoveltoss } from './shoveltoss/Shoveltoss.stories.tsx';
 import { type MenuTab, Sidebar } from './Sidebar.tsx';
 import { sampleBrock } from './brock/Brock.stories.tsx';
+import { sampleBubble } from './bubble/Bubble.stories.tsx';
 import { sampleFizzbeard } from './fizzbeard/Fizzbeard.stories.tsx';
 import { sampleSlots } from './slots/Slots.stories.tsx';
 
@@ -51,6 +53,11 @@ function parts(game: Game) {
     const me = table.players.find((p) => p.id === 'me')!;
     return { table: table as TableView, bank: <ShoveltossBank me={me} net={table.nets[me.id]} />, top: null };
   }
+  if (game === 'bubble') {
+    const table = sampleBubble();
+    const me = table.players[0];
+    return { table: table as TableView, bank: <BubbleBank me={me} net={table.nets[me.id]} />, top: null };
+  }
   if (game === 'brock') {
     const table = sampleBrock();
     const me = table.players[0];
@@ -79,7 +86,7 @@ const meta: Meta<{ game: Game }> = {
   title: 'Shared/Table menu',
   parameters: { layout: 'fullscreen', api: { '/api/objectives': sampleObjectives(1) } },
   args: { game: 'blackjack' },
-  argTypes: { game: { control: 'inline-radio', options: ['brock', 'fizzbeard', 'slots', 'shoveltoss', 'blackjack', 'holdem', 'baccarat', 'roulette', 'craps'] } },
+  argTypes: { game: { control: 'inline-radio', options: ['bubble', 'brock', 'fizzbeard', 'slots', 'shoveltoss', 'blackjack', 'holdem', 'baccarat', 'roulette', 'craps'] } },
 };
 export default meta;
 type Story = StoryObj<{ game: Game }>;

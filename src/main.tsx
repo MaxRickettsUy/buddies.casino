@@ -48,6 +48,9 @@ import { FizzbeardArt } from './components/fizzbeard/FizzbeardArt.tsx';
 import { BrockBank, BrockPlay } from './games/brock.tsx';
 import { BrockPreview } from './components/brock/BrockPreview.tsx';
 import { BrockArt } from './components/brock/BrockArt.tsx';
+import { BubbleBank, BubblePlay } from './games/bubble.tsx';
+import { BubbleArt } from './components/bubble/BubbleArt.tsx';
+import { BubblePreview } from './components/bubble/BubblePreview.tsx';
 import { SlotsBank, SlotsPlay } from './games/slots.tsx';
 import { SlotsPreview } from './components/slots/SlotsPreview.tsx';
 import { BaccaratPreview } from './components/baccarat/BaccaratPreview.tsx';
@@ -292,6 +295,10 @@ function App() {
     const me = table.players.find((p) => p.id === conn.playerId);
     play = <BrockPlay table={table} conn={conn} onSpinning={setSlotSpinning} />;
     if (me) bank = <BrockBank me={me} net={table.nets[me.id]} spinning={slotSpinning} />;
+  } else if (table.game === 'bubble') {
+    const me = table.players.find((p) => p.id === conn.playerId);
+    play = <BubblePlay table={table} conn={conn} onSpinning={setSlotSpinning} />;
+    if (me) bank = <BubbleBank me={me} net={table.nets[me.id]} spinning={slotSpinning} />;
   } else if (table.game === 'craps') {
     const me = table.players.find((p) => p.id === conn.playerId);
     play = <CrapsPlay table={table} conn={conn} />;
@@ -435,6 +442,10 @@ render(
     <BrockPreview />
   ) : import.meta.env.DEV && path === '/brock-art' ? (
     <BrockArt />
+  ) : import.meta.env.DEV && path === '/bubble-preview' ? (
+    <BubblePreview />
+  ) : import.meta.env.DEV && path === '/bubble-art' ? (
+    <BubbleArt />
   ) : import.meta.env.DEV && path === '/baccarat-preview' ? (
     <BaccaratPreview />
   ) : import.meta.env.DEV && path === '/ultimate-preview' ? (
@@ -447,7 +458,7 @@ render(
     <App />
   )}
     {/* A first visit picks a username (or logs in) on any page but the development tools. */}
-    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|ultimate-preview|shoveltoss-art|fizzbeard-art|brock-art|brock-preview|vault-art)$/.test(path) && <FirstVisit />}
+    {!/^\/(cards|holdem|roulette-preview|craps-preview|shoveltoss-preview|slots-preview|fizzbeard-preview|baccarat-preview|ultimate-preview|shoveltoss-art|fizzbeard-art|brock-art|brock-preview|bubble-art|bubble-preview|vault-art)$/.test(path) && <FirstVisit />}
   </>,
   document.getElementById('app')!,
 );
