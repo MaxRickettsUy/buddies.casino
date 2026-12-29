@@ -57,8 +57,12 @@
     'side line' minmax(48px, .6fr) / minmax(170px, 25%) minmax(0, 1fr);
   gap:7px 12px;
   padding:10px 14px;
-  background:var(--felt-texture), radial-gradient(ellipse at 55% 40%, #14a03c, #07702a 65%, #045020);
-  background-blend-mode:soft-light;
+  /* The craps table's felt (.cp-felt): the weave at half size, under a wash of the felt's colour. */
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--felt-hi) 60%, transparent), color-mix(in srgb, var(--felt) 60%, transparent) 60%, color-mix(in srgb, var(--felt-lo) 60%, transparent)),
+    var(--felt-texture) 0 0 / 110px,
+    radial-gradient(ellipse at 50% 30%, var(--felt-hi), var(--felt) 60%, var(--felt-lo));
+  background-blend-mode:normal, soft-light, normal;
   border-left:3px solid #061d0e;
 }
 .bub-spot {
@@ -211,7 +215,7 @@
 
   .bub-tabs { grid-area:tabs; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:0 8px; }
   .bub-tabs button { display:flex; align-items:center; justify-content:center; gap:7px; font-weight:700; font-size:14px; color:rgb(255 255 255 / 0.75); background:rgb(255 255 255 / 0.08); border:0; border-radius:9px 9px 0 0; }
-  .bub-tabs [aria-selected=true] { color:#fff; background:#0c7a30; }
+  .bub-tabs [aria-selected=true] { color:#fff; background:var(--felt); }
   .bub-tabs i { padding:2px 7px; border-radius:9px; font:800 11px/1.2 var(--sans); color:#2a1400; background:#f7cf55; }
 
   .bub-felt { grid-area:felt; overflow:hidden; gap:5px; padding:7px 8px; border:0; }
