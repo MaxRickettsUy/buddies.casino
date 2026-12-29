@@ -78,6 +78,15 @@ export function openTable(
 }
 
 /**
+ * The rule for opening a table: only when none of that game's tables in the lobby has a seat for a
+ * person. Private tables don't count, as nobody could find them to join.
+ */
+export function canOpenTable(game: GameKind, tables: Iterable<AnyTable>): boolean {
+  for (const t of tables) if (t.game === game && t.joinable) return false;
+  return true;
+}
+
+/**
  * Reads PERMANENT_TABLES: comma-separated four-letter codes, each optionally followed by its game
  * (`HOME,POKR:holdem`), blackjack when left out. Returns the tables to keep open, and a warning for
  * each entry that can't be used.

@@ -18,7 +18,7 @@ import { buyVaultItem, sellVaultItem, vaultView } from './vault.ts';
 import { validTimeZone } from './npc.ts';
 import { giveGifts } from './gifts.ts';
 import { accountApi, cleanName, usernameProblem } from './accounts.ts';
-import { type AnyTable, GAME_NAMES, OPEN_GAMES, type TableSnapshot, openTable, parsePermanent, reconcileChips, restoreTable, saveTable } from './games.ts';
+import { type AnyTable, GAME_NAMES, OPEN_GAMES, type TableSnapshot, canOpenTable, openTable, parsePermanent, reconcileChips, restoreTable, saveTable } from './games.ts';
 import type { HoldemRoom } from './holdem/room.ts';
 import type { CrapsRoom } from './craps/room.ts';
 import type { RouletteRoom } from './roulette/room.ts';
@@ -987,13 +987,17 @@ wss.on('connection', (ws, req: http.IncomingMessage) => {
           const code = String(msg.code).toUpperCase().trim();
           const found = rooms.get(code);
           if (!found)
-            return send({ t: 'error', message: `There's no table with the code ${code}. Check the code, or open a new table.`, fatal: true });
+            return send({ t: 'error', message: `There's no table with the code ${code}. Check the code, or pick a game from the lobby.`, fatal: true });
           target = found;
         } else {
           // A new table plays the game asked for: blackjack unless told otherwise.
           const game = msg.game ?? 'blackjack';
           if (!isGameKind(game)) return send({ t: 'error', message: "That isn't a game this casino plays.", fatal: true });
           if (!OPEN_GAMES.includes(game)) return send({ t: 'error', message: `${GAME_NAMES[game]} isn't open yet.`, fatal: true });
+          // The lobby only offers to open one when there's none to join, but its list can be a few
+          // seconds old: two people may both have seen no tables.
+          if (!canOpenTable(game, rooms.values()))
+            return send({ t: 'error', message: `There's already a ${GAME_NAMES[game]} table with a seat free. Join that one.`, fatal: true });
           // A look must be a card back you've collected (every one in development, for testing).
           const look = msg.look == null || msg.look === '' ? null : String(msg.look);
           if (look !== null) {

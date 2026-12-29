@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { OPEN_GAMES, openTable, parsePermanent } from '../server/games.ts';
+import { type AnyTable, OPEN_GAMES, canOpenTable, openTable, parsePermanent } from '../server/games.ts';
 import { Wallets } from '../server/wallets.ts';
 
 describe('permanent tables (PERMANENT_TABLES)', () => {
@@ -50,5 +50,33 @@ describe('opening tables', () => {
     else assert.throws(() => openTable('roulette', 'ROUL', () => {}, wallets), /Roulette isn't open yet/);
     if (OPEN_GAMES.includes('craps')) assert.equal(openTable('craps', 'DICE', () => {}, wallets).game, 'craps');
     else assert.throws(() => openTable('craps', 'DICE', () => {}, wallets), /Craps isn't open yet/);
+  });
+
+  test('a table can be opened only when none of its game has a seat for a person', () => {
+    const tables: AnyTable[] = [];
+    const wallets = new Wallets(() => false, 1000);
+    const can = () => canOpenTable('blackjack', tables);
+    assert.equal(can(), true, 'no tables at all');
+
+    tables.push(openTable('roulette', 'ROUL', () => {}, wallets));
+    assert.equal(can(), true, "another game's table doesn't count");
+
+    const table = openTable('blackjack', 'ABCD', () => {}, wallets);
+    tables.push(table);
+    assert.equal(can(), false, 'an empty table is there to join');
+
+    const people = ['a', 'b', 'c', 'd', 'e'].map((t) => `t-${t}`);
+    for (const t of people) {
+      assert.equal(can(), false, 'a seat is still free');
+      table.join(t, t, 'UTC');
+      table.connect(t);
+    }
+    assert.equal(can(), true, 'people have every seat');
+
+    table.leave('t-e');
+    assert.equal(can(), false, 'a seat has freed');
+    table.setPublic('t-a', false);
+    assert.equal(can(), true, "a private table can't be found, so it doesn't count");
+    table.destroy();
   });
 });

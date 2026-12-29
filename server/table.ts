@@ -340,23 +340,35 @@ export abstract class Table<P extends Seat, N extends HouseNpc = HouseNpc> {
   }
 
   /**
+   * Seats a person could still take, now or after this hand: NPCs make way, but the people seated
+   * and those already waiting for an NPC's seat don't.
+   */
+  get openSeats() {
+    const people = [...this.players.values()].filter((p) => !p.npc && (p.seat !== null || p.waitingForSeat));
+    return Math.max(0, this.table.seats - people.length);
+  }
+
+  /** Open to anyone in the lobby. While a game has a table like this, nobody can open another. */
+  get joinable() {
+    return this.isPublic && this.openSeats > 0;
+  }
+
+  /**
    * How the lobby shows this table, or null if it shouldn't be listed. A public table is listed
    * from the moment it's opened until it's forgotten (half an hour unused), empty or not, so people
    * find the tables already open rather than opening more; a full one isn't, as nobody could
    * join it. With `everything` (development only), private and full tables are listed too.
    */
   listing(everything = false): TableListing | null {
-    if (!this.isPublic && !everything) return null;
+    if (!this.joinable && !everything) return null;
     const seated = this.seatedPlayers();
     const people = seated.filter((p) => !p.npc && p.sockets > 0);
-    const open = this.table.seats - seated.filter((p) => !p.npc).length;
-    if (open === 0 && !everything) return null;
     return {
       game: this.game,
       code: this.code,
       people: people.map((p) => ({ name: p.name, emoji: p.wallet.emoji ?? null })),
       npcs: seated.filter((p) => p.npc).length,
-      open,
+      open: this.openSeats,
       playing: !this.betweenHands,
       private: !this.isPublic,
       theme: this.theme ? lookOf(this.theme) : null,

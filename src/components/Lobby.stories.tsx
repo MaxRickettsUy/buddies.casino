@@ -5,7 +5,7 @@ import { sampleListings, sampleObjectives, sampleProfile } from './samples.ts';
 
 /**
  * The way in: the entrance with a door per game (and the leaderboard's), each game's room with its
- * open tables and a panel to open your own, and an invite to one table. The tables and your profile
+ * open tables (or, with none to join, a panel to open one), and an invite to one table. The tables and your profile
  * come from a pretend server (set by the controls); clicking a door moves between the rooms here.
  */
 type Args = { path: string; tables: 'some' | 'none'; returning: boolean; error: string };
@@ -74,7 +74,7 @@ export const RouletteRoom: Story = { args: { path: '/roulette' } };
 export const CrapsRoom: Story = { args: { path: '/craps' } };
 export const NoOpenTables: Story = { args: { path: '/blackjack', tables: 'none' } };
 export const FirstVisit: Story = { args: { returning: false } };
-export const WithAnError: Story = { args: { path: '/blackjack', error: "That table's gone. Pick another, or open your own." } };
+export const WithAnError: Story = { args: { path: '/blackjack', error: "That table's gone. Pick another." } };
 
 /** An invite link (/t/MEOW): straight to its table, with your name. */
 export const Invite: Story = { render: (args) => <Floor key={JSON.stringify(args)} {...args} path="/t/MEOW" code="MEOW" /> };

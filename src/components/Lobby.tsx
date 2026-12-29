@@ -25,12 +25,15 @@ import { VaultDoor } from './vault/VaultDoor.tsx';
  *   /          the entrance: a door for each table game and one for the slot room, and joining by code
  *   /slots     the slot room: a door for each machine
  *   /blackjack, /poker, /ultimate, /baccarat, /roulette, /craps, /shoveltoss, /shoppe, /fizzbeard, /brock
- *              a game's own room: its house rules, its open tables, and opening a new one
+ *              a game's own room: its house rules, its open tables, and opening one if none has a seat
  *   /t/CODE    an invite: pick a name and sit down at that table
  */
 
-/** Public tables with people at them, refreshed every ten seconds while the lobby is open. */
-function useOpenTables(enabled: boolean) {
+/**
+ * Public tables with a seat free, refreshed every ten seconds while the lobby is open, and straight
+ * away after an error: the table picked may have filled, or someone else just opened one.
+ */
+function useOpenTables(enabled: boolean, error: string | null) {
   const [tables, setTables] = useState<TableListing[] | null>(null);
   useEffect(() => {
     if (!enabled) return;
@@ -45,7 +48,7 @@ function useOpenTables(enabled: boolean) {
     void load();
     const t = setInterval(load, 10_000);
     return () => clearInterval(t);
-  }, [enabled]);
+  }, [enabled, error]);
   return tables;
 }
 
@@ -559,6 +562,9 @@ export function VaultArt() {
 
 export { navClick };
 
+/** A table anyone could sit down at. (Development lists private and full ones too.) */
+const joinable = (t: TableListing) => !t.private && t.open > 0;
+
 function OpenTables({
   tables,
   canJoin,
@@ -574,7 +580,7 @@ function OpenTables({
   onNeedName: () => void;
 }) {
   if (!tables) return <p class="open-empty">Looking for tables…</p>;
-  if (tables.length === 0) return <p class="open-empty">Nobody's at a table right now. Open one and send the link.</p>;
+  if (tables.length === 0) return <p class="open-empty">No table has a seat free right now. Open one and send the link.</p>;
   return (
     <ul class="open-list">
       {tables.map((t) => (
@@ -602,8 +608,8 @@ function OpenTables({
               </span>
             </span>
           </div>
-          <button type="button" class="btn ghost small" disabled={busy || t.open === 0} onClick={() => (canJoin ? onJoin(t.code) : onNeedName())}>
-            {t.open === 0 ? 'Full' : 'Join'}
+          <button type="button" class="btn primary small" disabled={busy || t.open === 0} onClick={() => (canJoin ? onJoin(t.code) : onNeedName())}>
+            {t.open === 0 ? 'Full' : 'Join table'}
           </button>
         </li>
       ))}
@@ -876,7 +882,7 @@ function Entrance({
   );
 }
 
-/** A game's room: what it is, who's playing it, and opening your own table. */
+/** A game's room: what it is, who's playing it, and its tables to join, or opening one when none has a seat. */
 function GameRoom({
   info,
   tables,
@@ -913,6 +919,8 @@ function GameRoom({
   const holdem = info.game === 'holdem';
   const listed = tables && tables.filter((t) => gameOf(t) === info.game);
   const playing = whoIsPlaying(tables, info.game);
+  // Only once the list is in, and only with no table to join (canOpenTable in server/games.ts).
+  const canOpen = !!listed && !listed.some(joinable);
 
   const pickStakes = (id: string) => {
     setStakes(id);
@@ -1031,29 +1039,33 @@ function GameRoom({
           </div>
         </div>
 
-        <div class="room-body">
+        <div class={`room-body${canOpen ? '' : ' join-only'}`}>
           <section class="room-tables" aria-labelledby="room-tables-title">
             <div class="room-section-head">
               <h2 id="room-tables-title" class="open-title">
-                Pick a table
+                Open tables
               </h2>
-              {playing && <span class="room-count">{playing}</span>}
+              {/* Full tables aren't listed, so with none to join there's no telling how many are playing. */}
+              {playing && !canOpen && <span class="room-count">{playing}</span>}
             </div>
             <OpenTables tables={listed} canJoin={!!trimmed} busy={busy} onJoin={(c) => onJoin(trimmed, c)} onNeedName={needName} />
+            {!canOpen && <LobbyError error={error} />}
           </section>
 
-          <form class="room-open" onSubmit={open}>
-            <h2 class="open-title">Open your own</h2>
-            <p class="room-open-copy">A fresh table with its own code. Anyone with the link can sit down.</p>
-            {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
-            {!isSlot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
-            <button class="btn primary large" disabled={busy}>
-              {busy ? 'Finding your seat…' : isSlot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open ${info.game === 'ultimate' ? 'an' : 'a'} ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
-            </button>
-            <LobbyError error={error} />
-          </form>
+          {canOpen && (
+            <form class="room-open" onSubmit={open}>
+              <h2 class="open-title">Open a table</h2>
+              <p class="room-open-copy">A fresh table with its own code. Anyone with the link can sit down.</p>
+              {holdem && <StakesPicker stakes={stakes} onPick={pickStakes} />}
+              {!isSlot(info.game) && <LookPicker looks={looks} look={look} onPick={setLook} />}
+              <button class="btn primary large" disabled={busy}>
+                {busy ? 'Finding your seat…' : isSlot(info.game) ? 'Open a slots table' : holdem ? `Open a ${stakesName} table` : `Open ${info.game === 'ultimate' ? 'an' : 'a'} ${info.game === 'shoveltoss' ? info.name : info.name.toLowerCase()} table`}
+              </button>
+              <LobbyError error={error} />
+            </form>
+          )}
 
-          {/* The game's rules, after the tables and Open your own: under the tables on a wide screen, last on a phone. */}
+          {/* The game's rules, after the tables and Open a table: under the tables on a wide screen, last on a phone. */}
           {info.game === 'brock' && <BrockHow />}
           {info.game === 'fizzbeard' && <FizzbeardHow />}
           {info.game === 'slots' && <SlotsHow />}
@@ -1172,7 +1184,7 @@ export function Lobby({
   const info = game && GAMES.find((g) => g.game === game)!;
   const hall = !code && path.replace(/\/$/, '') === SLOTS_PATH;
   // The list is for people arriving at the front door; an invite link goes straight to its table.
-  const tables = useOpenTables(!code);
+  const tables = useOpenTables(!code, error);
   const jackpots = useJackpots(!code && (!info || isSlot(info.game)));
 
   useEffect(() => {

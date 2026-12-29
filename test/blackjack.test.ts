@@ -290,6 +290,23 @@ describe('the lobby', () => {
     assert.equal(room.listing(), null);
     assert.equal(room.listing(true)?.private, true);
   });
+
+  test("people waiting for an NPC's seat count as taking it: a listed table can always be joined", async () => {
+    const { room, sit } = setup({ npcs: true });
+    sit('t-ana', 'Ana');
+    const npcs = [...room.players.values()].filter((p) => p.npc);
+    for (const p of npcs) Object.assign(p, { bet: 10, ready: true });
+    room.setBet('t-ana', 10);
+    room.setReady('t-ana', true);
+    assert.ok(npcs.length && npcs.every((p) => p.inRound), 'a hand is under way, NPCs in it');
+    for (let i = 1; i < RULES.seats; i++) {
+      assert.equal(room.listing()?.open, RULES.seats - i);
+      sit(`t-p${i}`, `P${i}`);
+    }
+    assert.ok([...room.players.values()].some((p) => p.waitingForSeat), 'someone is waiting for an NPC to go');
+    assert.equal(room.listing(), null, 'every seat is spoken for');
+    assert.throws(() => room.join('t-late', 'Late', 'UTC'), /full/);
+  });
 });
 
 describe('saving', () => {

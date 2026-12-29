@@ -1604,13 +1604,21 @@ a.door:hover .art-holdem .card {
 .room-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
-  /* The tables, then the game's rules under them; Open your own beside both. */
+  /* The tables, then the game's rules under them; Open a table, when it's offered, beside both. */
   grid-template-areas:
     'tables open'
     'how open';
   grid-template-rows: auto 1fr;
   align-items: start;
   column-gap: clamp(20px, 4vw, 40px);
+}
+
+/* With a table to join there's no panel to open one: the tables and rules take the whole width. */
+.room-body.join-only {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'tables'
+    'how';
 }
 
 .room-tables {
@@ -1705,15 +1713,17 @@ a.door:hover .art-holdem .card {
   .room-head .art-cards {
     --cw: 44px;
   }
-  /* On a phone: the tables, then Open your own, then the rules. */
+  /* On a phone: the tables, then Open a table, then the rules. */
   .room-body {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 22px;
+  }
+  .room-body:not(.join-only) {
     grid-template-areas:
       'tables'
       'open'
       'how';
-    grid-template-rows: auto;
-    row-gap: 22px;
   }
   .room-body > .room-how {
     margin-top: 0;
