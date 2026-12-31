@@ -90,7 +90,12 @@ function useBoardSpace(box: { current: HTMLElement | null }) {
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      setSpace({ wide: width >= 720 && width > height * 1.2, height });
+      // Lying across changes this space too: 57px taller and 4px narrower. So once it does, it takes
+      // more than that to stand it back up, or some sizes (an iPad held upright) flip for ever.
+      setSpace((was) => {
+        const wide = was.wide ? width >= 716 && width > height * 1.05 : width >= 720 && width > height * 1.2;
+        return wide === was.wide && height === was.height ? was : { wide, height };
+      });
     });
     ro.observe(el);
     return () => ro.disconnect();
