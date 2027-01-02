@@ -18,6 +18,14 @@
     <meta property="og:image:alt" content="buddies.casino: an ace and a king on a green felt table" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Opened from a home screen or dock, the game runs without the browser's bars. iPhones read the
+         apple- tags: the page runs up under the clock, and the top bars leave room for it. -->
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="buddies" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
     <div id="app"></div>

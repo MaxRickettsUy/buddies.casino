@@ -23,6 +23,8 @@ const SECRETS_KEY = 'holecard.secretsShown.1';
 /** Set once you've had the Vault's welcome (src/components/vault/VaultOpening.tsx). `.1` was also set just by visiting. */
 const VAULT_SHOWN_KEY = 'holecard.vaultShown.2';
 const MORE_BETS_KEY = 'holecard.moreBetsShown.1';
+/** Set once this device has been told the game can go on its home screen (src/components/FullScreen.tsx). */
+const FULL_SCREEN_KEY = 'holecard.fullScreenShown.1';
 /** Set when you log out, so the next first-visit card opens on logging back in. */
 const LOGGED_OUT_KEY = 'holecard.loggedOut';
 
@@ -99,6 +101,9 @@ export const markVaultShown = () => void store(VAULT_SHOWN_KEY, '1');
 /** Whether this browser has been shown craps' More bets button (on a phone); and marking that it has. */
 export const moreBetsShown = () => store(MORE_BETS_KEY) === '1';
 export const markMoreBetsShown = () => void store(MORE_BETS_KEY, '1');
+/** Whether this device has been told about playing full screen; and marking that it has. Kept through logging out: it's about the device. */
+export const fullScreenShown = () => store(FULL_SCREEN_KEY) === '1';
+export const markFullScreenShown = () => void store(FULL_SCREEN_KEY, '1');
 /** Whether someone logged out on this browser (and hasn't signed up or logged in since). */
 export const loggedOut = () => store(LOGGED_OUT_KEY) === '1';
 /** Keep a name (from the profile page) for the next time you sit down. */

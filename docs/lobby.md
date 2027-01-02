@@ -20,6 +20,13 @@ On your first visit the site asks you to pick a username, an optional emoji and 
 
 Your profile's "Your account" section sets or changes the password, logs in to another account, and logs out (only with a password, so an account can't be lost that way). Logging in from an account with no password warns first, because that account will be gone for good. An invite link opens the sign-up first and then sits you at the table.
 
+## Playing full screen
+
+The game can be added to a home screen or dock, where it opens without the browser's bars (see the [README](../README.md#play-it-full-screen)). Each phone or tablet is told so once, in a pop-up in the lobby: after a new player's introductions are out of the way, never at a table or on an invite link, and not in the installed game. Where Chrome offers to install it, the pop-up has an Install button; otherwise it gives the steps for an iPhone or iPad, or for Android. On an iPhone or iPad the home screen's copy starts logged out, so someone with no password is sent to set one first. **Play full screen** in the lobby's footer brings it back, and is there on computers that can install the game too. `?fullscreen` in the address shows it again on a phone.
+
+- `src/install.ts`: what this browser can do. Tests: `test/install.test.ts`
+- `src/components/FullScreen.tsx`: the pop-up and the footer's link
+
 ## Global chat
 
 Open **Chat** in the table menu, or tap the speech bubble on the table and choose **Global chat**. Everyone playing any game shares one conversation, including people at private and secret tables. Messages show your username and icon. Your table code stays private unless you type it into a message.

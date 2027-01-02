@@ -4415,6 +4415,41 @@ a.door:hover .art-holdem .card {
   }
 }
 
+/* Telling people the game can go on their home screen: its icon, and the steps in order. */
+.fullscreen-icon {
+  display: block;
+  margin: 4px auto 16px;
+  border-radius: 19px;
+  box-shadow: 0 0 0 1px rgb(230 204 144 / 0.3), 0 14px 26px -12px rgb(0 0 0 / 0.9);
+}
+
+.fullscreen-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 14px 16px 14px 36px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.2);
+  text-align: left;
+  color: var(--muted);
+}
+
+.fullscreen-steps li::marker {
+  color: var(--brass-hi);
+  font-weight: 700;
+}
+
+.fullscreen-steps strong {
+  color: var(--text);
+}
+
+.fullscreen-note {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--brass-hi);
+}
+
 /* The welcome: "$1,000" appears, bursts at --burst, and comes down as chips that land in stacks;
    each stack's value, then the words and the way in, show once they've settled (--settled). */
 .welcome-art {
@@ -4982,6 +5017,10 @@ a.door:hover .art-holdem .card {
   color: var(--faint);
   font-size: 12px;
   letter-spacing: 0.04em;
+}
+
+.lobby-version .link-button {
+  margin-left: 12px;
 }
 
 /* ─── Buyback mini games ──────────────────────────────────────────────── */

@@ -23,6 +23,18 @@ pnpm start        # serves dist/ and the game socket on $PORT (default 3100)
 
 To play with friends on other networks, deploy it to any host that runs a long-lived Node process with WebSockets (Fly.io, Render, Railway, a VPS). Serverless hosts like Vercel won't work, because the table lives in the server's memory.
 
+## Play it full screen
+
+Opened from a home screen or dock, the game runs on its own, without the browser's bars:
+
+- **iPhone and iPad:** in Safari, Share → Add to Home Screen.
+- **Android:** in Chrome, the menu → Add to Home screen → Install.
+- **Computers:** in Chrome, the install button in the address bar; in Safari on a Mac, File → Add to Dock.
+
+On an iPhone, iPad or Mac (Safari), the installed game keeps its own storage, so it starts out logged out: set a password on your profile first, then log in there. Invite links opened on an iPhone still go to Safari, so type the table's code into the installed game instead.
+
+It's set up by `public/app.webmanifest` and the tags in `index.html`. The icons in `public/icons/` are drawn by [docs/app-icon.html](docs/app-icon.html).
+
 ## The games
 
 | Game | | Rules, bets and how a round goes |

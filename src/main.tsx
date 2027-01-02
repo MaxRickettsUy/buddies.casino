@@ -27,6 +27,7 @@ import { HousePage } from './components/HousePage.tsx';
 import { LeaderboardPage } from './components/LeaderboardPage.tsx';
 import { Lobby, gamePath } from './components/Lobby.tsx';
 import { Secrets } from './components/Secrets.tsx';
+import { FullScreen } from './components/FullScreen.tsx';
 import { FirstVisit } from './components/SignUp.tsx';
 import { Snow } from './components/Snow.tsx';
 import { PlayerPage, ProfilePage, UnlockPopup } from './components/Profile.tsx';
@@ -238,8 +239,9 @@ function App() {
             emoji={emoji}
             onEmoji={setEmoji}
           />
-          {/* The secret tables, once; then the week's free game, and a buyback if you're out of money, offered as you come in, whether to the lobby or straight to your table. */}
+          {/* The secret tables, once; then the week's free game, and a buyback if you're out of money, offered as you come in, whether to the lobby or straight to your table. Playing full screen is only brought up in the lobby. */}
           <Secrets />
+          <FullScreen offer={!code && !lastTable()} />
           <EntryGames />
         </PageChat>
       </Navigate.Provider>

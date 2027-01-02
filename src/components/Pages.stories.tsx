@@ -3,6 +3,7 @@ import type { BuybackView } from '../../shared/buyback.ts';
 import { EntryGames } from './EntryGames.tsx';
 import { HousePage } from './HousePage.tsx';
 import { LeaderboardPage } from './LeaderboardPage.tsx';
+import { FullScreenCard } from './FullScreen.tsx';
 import { BackTile, PlayerPage, ProfilePage, ProfileTab, UnlockPopup } from './Profile.tsx';
 import { sampleHouse, sampleLeaderboard, sampleProfile } from './samples.ts';
 import { SecretsSteps } from './Secrets.tsx';
@@ -153,6 +154,14 @@ export const House: StoryObj<{ days: number }> = {
 /** Telling people about the secret tables, once on each device: what they are, the profile's hints, and the reward. */
 export const SecretTablesIntro: StoryObj = {
   render: () => <SecretsSteps onClose={() => {}} />,
+};
+
+/** Telling people the game can go on their home screen, once on each phone: a button where Chrome offers one, else the steps. */
+export const PlayFullScreen: StoryObj<{ way: 'button' | 'ios' | 'android'; hasPassword: boolean }> = {
+  args: { way: 'ios', hasPassword: false },
+  argTypes: { way: { control: 'inline-radio', options: ['button', 'ios', 'android'] } },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  render: (args) => <FullScreenCard {...args} username="Max" onClose={() => {}} onInstall={() => {}} onPassword={() => {}} />,
 };
 
 /** Finding a secret table: its card back joins your collection, and the reward goes in your bankroll. */

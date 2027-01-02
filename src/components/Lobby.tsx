@@ -12,6 +12,7 @@ import { playerToken, saveNameAndIcon } from '../net.ts';
 import { playVaultDoor } from '../sound.ts';
 import { BackTile } from './Profile.tsx';
 import { BcBadge } from './BcBadge.tsx';
+import { FullScreenLink } from './FullScreen.tsx';
 import { JackpotMarquee } from './JackpotMarquee.tsx';
 import { PlayingCard } from './Card.tsx';
 import { IconPicker, NameIcon } from './Emoji.tsx';
@@ -728,6 +729,7 @@ export function LobbyLinks({ profile = true, leaderboard = true }: { profile?: b
       <p class="lobby-version">
         Version {__APP_VERSION__}
         {__APP_COMMIT__ ? ` (${__APP_COMMIT__})` : ''}
+        <FullScreenLink />
       </p>
     </footer>
   );
