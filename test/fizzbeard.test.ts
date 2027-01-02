@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 import {
   BALLS, BETS, BUBBLES, BUBBLE_PRIZES, CELLS, COLS, FIT_SPINS, FIT_WILDS, FLAVOURS, FREE_SPINS, HAPPY_HICCUP_ODDS, HICCUP_ODDS, MAX_SWIGS, MAX_WIN, OVERFLOW_ODDS, PAYS, SYMBOLS,
   type Ball, type HappyHour, type Tile, cellsOf, emptied, fillOf, isFizz, settled,
@@ -54,6 +54,10 @@ function rolls(...spins: Script[]) {
     return now.over?.includes(ball) ? 0 : 1;
   };
 }
+
+// A day with no slots objective, so no reward turns up in a bankroll on some days and not others.
+beforeEach(() => mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-08T15:00:00Z').getTime() }));
+afterEach(() => mock.timers.reset());
 
 test('the weights fill 1,000 draws, and a wild never lands on the first reel', () => {
   for (let col = 0; col < COLS; col++) {

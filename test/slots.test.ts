@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 import { FOODS, JACKPOT_ODDS, JACKPOT_SEED, MAX_WIN, type Tile } from '../shared/slots.ts';
 import { Jackpot } from '../server/slots/jackpot.ts';
 import { SlotsRoom } from '../server/slots/room.ts';
@@ -11,6 +11,10 @@ function script(...tiles: Tile[]) {
   let i = 0;
   return () => tiles.shift() ?? FOODS[i++ % FOODS.length];
 }
+
+// A day with no slots objective, so no reward turns up in a bankroll on some days and not others.
+beforeEach(() => mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-08T15:00:00Z').getTime() }));
+afterEach(() => mock.timers.reset());
 
 test('the opening weights give each dome 0.95%, then only food refills', () => {
   const initial = Array.from({ length: 10000 }, (_, i) => symbol(i, true));

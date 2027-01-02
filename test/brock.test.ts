@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 import {
   BETS, CELLS, COLS, LUCKY, MAX_WIN, MOTHERLODE, PAYS, PRIZES, RUSH_CHANCE, RUSH_DIGS, RUSH_START, SMASH_ODDS, SMASH_REELS, SYMBOLS, TUNNEL,
   type Rush, type Tile, cellsOf, settled, tunnelAfter, worth,
@@ -59,6 +59,10 @@ function rolls(...draws: Draw[][]) {
 const dry = () => new Jackpot(undefined, () => JACKPOT_ODDS);
 const gemsAt = (at: Record<number, number>) => Array.from({ length: CELLS }, (_, i) => at[i] ?? 0);
 const picks = { 1: 'pick', 2: 'pick' } as const;
+
+// A day with no slots objective, so no reward turns up in a bankroll on some days and not others.
+beforeEach(() => mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-08T15:00:00Z').getTime() }));
+afterEach(() => mock.timers.reset());
 
 test('the weights and the prizes fill 1,000 draws, and a wild never lands on the first reel', () => {
   for (let col = 0; col < COLS; col++) {

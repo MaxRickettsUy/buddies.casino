@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { afterEach, beforeEach, describe, mock, test } from 'node:test';
 import { BETS, BUY_STEP, type Bets, type Dice, type Felt, LUCKY, LUCKY_IDS, NUMBERS, type Num, addChip, betTotal, betsProblem, doubled, edgeOf, emptyFelt, luckyChance, maxOdds, removable, repeated, settle, ways } from '../shared/bubble.ts';
 import { DOME, HALF, lengthOf, poseAt, resting, throwFor, topOf } from '../src/components/bubble/dicePhysics.ts';
 import { NINE_FROM, objectivesOn } from '../shared/objectives.ts';
@@ -194,6 +194,10 @@ function machine(start: number, ...dice: Dice[]) {
 }
 
 describe('the machine', () => {
+  // Before Bubble Craps had daily objectives, so no reward turns up in a bankroll on some days and not others.
+  beforeEach(() => mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-08T15:00:00Z').getTime() }));
+  afterEach(() => mock.timers.reset());
+
   test('bets leave the bankroll with the roll, and what they win comes back to it', () => {
     const { room, a, w, wallets } = machine(500, [2, 4], [3, 3]);
     room.play('a', 0, { pass: 10 });
@@ -249,7 +253,7 @@ describe('the machine', () => {
     assert.ok(openTable('bubble', 'BUBB', () => {}, loaded) instanceof BubbleRoom);
   });
 
-  test('daily objectives: rolls, a Pass Line win on a point and hardways count, and the reward is told apart', (t) => {
+  test('daily objectives: rolls, a Pass Line win on a point and hardways count, and the reward is told apart', () => {
     const day = (id: string) => {
       const d = Array.from({ length: 400 }, (_, i) => new Date(Date.parse(NINE_FROM) + i * 86_400_000).toISOString().slice(0, 10)).find((d) => objectivesOn(d).some((o) => o.id === id))!;
       return { now: Date.parse(`${d}T12:00:00Z`), index: objectivesOn(d).findIndex((o) => o.id === id) };
@@ -257,14 +261,13 @@ describe('the machine', () => {
     /** Plays the rolls on a day with that objective: how far each took it, and what came with it. */
     const run = (id: string, rolls: [Record<string, number>, Dice][]) => {
       const { now, index } = day(id);
-      t.mock.timers.enable({ apis: ['Date'], now });
+      mock.timers.setTime(now);
       const { room, w } = machine(500, ...rolls.map(([, dice]) => dice));
       w.tz = 'UTC';
       const steps = rolls.map(([bets], i) => {
         room.play('a', i, bets);
         return [w.objectives!.progress[index], room.view().players[0].last!.reward];
       });
-      t.mock.timers.reset();
       return { steps, w };
     };
     assert.deepEqual(run('bu-rolls', [[{ pass: 5 }, [2, 4]], [{ pass: 5 }, [1, 2]]]).steps, [[1, undefined], [2, undefined]]);

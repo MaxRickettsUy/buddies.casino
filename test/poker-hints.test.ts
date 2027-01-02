@@ -28,6 +28,17 @@ function spot(hole: string, board = '', over: Partial<Seen> = {}): Seen {
   };
 }
 
+/** The same deals every time (mulberry32), for a spot close enough that a run of luck could change the advice. */
+function seeded(seed: number) {
+  let t = seed;
+  return () => {
+    t = (t + 0x6d2b79f5) | 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 describe('before the flop', () => {
   test('raise aces, fold seven-deuce, play a middling hand on the button', () => {
     assert.equal(advise(spot('AS AH')).move, 'raise');
@@ -55,7 +66,7 @@ describe('after the flop', () => {
 
   test('a flush draw at a good price: call', () => {
     // Nine outs twice is about 35%; a $5 call into $45 needs 10%.
-    const a = advise(spot('AH 5H', 'KH 9H 2C', { toCall: 5, currentBet: 5, minTo: 10, pot: 45, opponents: 1 }));
+    const a = advise(spot('AH 5H', 'KH 9H 2C', { toCall: 5, currentBet: 5, minTo: 10, pot: 45, opponents: 1 }), 4_000, seeded(1));
     assert.equal(a.move, 'call');
   });
 
