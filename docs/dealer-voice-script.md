@@ -37,11 +37,12 @@ It reads the tables on this page, so a wording changed here is what gets said th
 The blackjack table plays whatever is in that folder, and a line with no recording goes unsaid. Two at once wait their turn; one that would come more than 3 seconds late is dropped. The rules are in `src/dealerLines.ts`:
 
 - **Sitting down:** `welcome`.
-- **Bets:** `bets` as betting opens, `last-call` 5 seconds before the clock runs out, and `bets-closed` as the deal starts. Every fifth round has `good-luck` instead, and a new shoe has `shuffle`. When everyone keeps the same bet the next round is dealt at once, with none of these but `shuffle`.
-- **The deal:** `shows-…`, then `player-blackjack` if anyone has one. Under an ace, `insurance` and `insurance-closed`. Under an ace or a ten, `no-blackjack` or `dealer-blackjack` once he has checked.
-- **Players' hands, anyone's:** `double`, `split`, `surrender` and `player-bust`. `your-move` is only for you, and only when you've waited for someone else.
-- **His hand:** `card-…` for each card he draws, `dealer-bust`, or what he finished on (`dealer-17` to `dealer-21`) if a hand is still standing against it.
-- **Results:** `insurance-pays`, then `winners` if anyone won, or else `push`, or else `house-wins`.
+- **Bets:** `bets` as betting opens and `last-call` 5 seconds before the clock runs out. Every fifth round starts with `good-luck`, and a new shoe with `shuffle`. When everyone keeps the same bet the next round is dealt at once, without `bets` or `last-call`.
+- **The deal:** `shows-…`, then `player-blackjack` if anyone has one, and `dealer-blackjack` if he does. Under an ace, `insurance` first, and `no-blackjack` if it wasn't needed.
+- **Your hand:** `player-bust`, and `your-move` when you've waited for someone else.
+- **His hand:** `dealer-bust`, or what he finished on (`dealer-17` to `dealer-21`) if you're still standing against it. `insurance-pays` if yours does.
+
+The rest of the script is recorded but left unsaid, because calling everything had him talking nearly half the time: the cards he draws (`card-…`), `bets-closed`, `insurance-closed`, `double`, `split`, `surrender`, `winners`, `push` and `house-wins`. They're listed in `UNSAID` in `src/dealerLines.ts`, and players don't download them.
 
 ## Record these first
 

@@ -31,7 +31,7 @@ A row of dots tracks your last ten rounds since you sat down (green a win, red a
 
 ## The dealer's voice
 
-The dealer calls the game out loud: the bets opening and closing, the card he's showing, insurance, blackjacks, doubles, splits and busts, the cards he draws and who gets paid. Two lines at once wait their turn. **Dealer's voice** in the menu's Settings mutes him on that device; turning off **Card and chip sounds** silences him too. The lines, when each is said and how they're made are in [dealer-voice-script.md](../dealer-voice-script.md); one that isn't recorded yet goes unsaid.
+The dealer calls the game out loud: the bets opening, the card he's showing, insurance, blackjacks, your turn when you've waited for it, and what he finishes on. He leaves other players' moves and who won to the table. Two lines at once wait their turn. **Dealer's voice** in the menu's Settings mutes him on that device; turning off **Card and chip sounds** silences him too. The lines, when each is said and how they're made are in [dealer-voice-script.md](../dealer-voice-script.md); one that isn't recorded yet goes unsaid.
 
 ## House players
 

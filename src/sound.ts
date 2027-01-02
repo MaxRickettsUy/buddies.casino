@@ -4,7 +4,7 @@ import type { CrapsView } from '../shared/craps.ts';
 import { type Bets, type RouletteView, betTotal } from '../shared/roulette.ts';
 import { DEAL_STEP, type UltimateView } from '../shared/ultimate.ts';
 import { sideTotal } from '../shared/sidebets.ts';
-import { LAST_CALL, type Seen, dealerLines, see } from './dealerLines.ts';
+import { LAST_CALL, type Seen, UNSAID, dealerLines, see } from './dealerLines.ts';
 
 /**
  * Table sounds. Recorded clips in public/sounds play when they've loaded (all from Pixabay: by
@@ -379,7 +379,7 @@ for (const [path, url] of Object.entries(RECORDINGS)) {
   const file = path.slice(path.lastIndexOf('/') + 1, -'.m4a'.length);
   // `shows-2` is a two, not a second take, so only a number after a line that has several counts.
   const line = /^(shows|card|dealer)-\d+$/.test(file) ? file : file.replace(/-\d$/, '');
-  voiceTakes.set(line, [...(voiceTakes.get(line) ?? []), url]);
+  if (!UNSAID.test(line)) voiceTakes.set(line, [...(voiceTakes.get(line) ?? []), url]);
 }
 const voiceData = new Map<string, Promise<ArrayBuffer | null>>();
 const voiceBuffers = new Map<string, AudioBuffer>();
@@ -390,7 +390,7 @@ let voiceFree = 0;
 
 /** Fetches the recordings, at a blackjack table only, and decodes them once they can be. Safe to repeat. */
 function loadVoice(): Promise<void> {
-  for (const url of Object.values(RECORDINGS))
+  for (const url of [...voiceTakes.values()].flat())
     if (!voiceData.has(url))
       voiceData.set(
         url,

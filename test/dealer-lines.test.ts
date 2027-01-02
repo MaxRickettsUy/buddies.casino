@@ -6,7 +6,7 @@ import { Shoe } from '../server/cards.ts';
 import { Room } from '../server/room.ts';
 import { Wallets } from '../server/wallets.ts';
 import type { Action, BlackjackView, Card, Rank } from '../shared/types.ts';
-import { dealerLines, see } from '../src/dealerLines.ts';
+import { UNSAID, dealerLines, see } from '../src/dealerLines.ts';
 
 /** The dealer's calls, over whole rounds at a real table with mocked time. */
 
@@ -80,22 +80,28 @@ async function play({ room, said, people }: ReturnType<typeof setup>, cards: str
 test('each round is called as it goes', async () => {
   const t = setup();
   // The cards go: yours, his up card, yours, his hole card, then whatever is drawn.
-  assert.deepEqual((await play(t, '10 K 9 10')).slice(1), ['shows-k', 'no-blackjack', 'dealer-20', 'house-wins']);
-  assert.deepEqual(await play(t, '6 5 5 10 10 6', ['double']), ['bets-closed', 'shows-5', 'double', 'card-6', 'dealer-21', 'push']);
-  assert.deepEqual(await play(t, '8 7 8 10 10 10', ['split']), ['bets-closed', 'shows-7', 'split', 'dealer-17', 'winners']);
-  assert.deepEqual(await play(t, '10 9 6 9', ['surrender']), ['bets-closed', 'shows-9', 'surrender']);
-  assert.deepEqual(await play(t, '10 9 6 9 K', ['hit']), ['good-luck', 'shows-9', 'player-bust', 'house-wins']);
-  assert.deepEqual(await play(t, '10 9 6 9 K', ['double']), ['bets-closed', 'shows-9', 'double', 'player-bust', 'house-wins']);
-  assert.deepEqual(await play(t, '10 7 9 6 Q'), ['bets-closed', 'shows-7', 'card-q', 'dealer-bust', 'winners']);
-  assert.deepEqual(await play(t, 'A 7 K 6'), ['bets-closed', 'shows-7', 'player-blackjack', 'winners']);
+  assert.deepEqual(await play(t, '10 K 9 10'), ['shows-k', 'dealer-20']);
+  assert.deepEqual(await play(t, '6 5 5 10 10 6', ['double']), ['shows-5', 'dealer-21']);
+  assert.deepEqual(await play(t, '8 7 8 10 10 10', ['split']), ['shows-7', 'dealer-17']);
+  assert.deepEqual(await play(t, '10 9 6 9', ['surrender']), ['shows-9']);
+  assert.deepEqual(await play(t, '10 9 6 9 K', ['hit']), ['good-luck', 'shows-9', 'player-bust']);
+  assert.deepEqual(await play(t, '10 7 9 6 Q'), ['shows-7', 'dealer-bust']);
+  assert.deepEqual(await play(t, 'A 7 K 6'), ['shows-7', 'player-blackjack']);
 });
 
-test("aces and tens bring insurance and the dealer's blackjack", async () => {
+test("an ace brings insurance and the dealer's blackjack, or word that there isn't one", async () => {
   const t = setup();
-  assert.deepEqual((await play(t, '10 A 9 K', [], true)).slice(1), ['shows-a', 'insurance', 'dealer-blackjack', 'insurance-pays', 'house-wins']);
-  assert.deepEqual((await play(t, '10 A 9 K')).slice(1), ['shows-a', 'insurance', 'dealer-blackjack', 'house-wins']);
-  assert.deepEqual((await play(t, '10 A 9 8')).slice(1), ['shows-a', 'insurance', 'insurance-closed', 'no-blackjack', 'dealer-19', 'push']);
-  assert.deepEqual((await play(t, 'A 10 K A')).slice(1), ['shows-10', 'player-blackjack', 'dealer-blackjack', 'push']);
+  assert.deepEqual(await play(t, '10 A 9 K', [], true), ['shows-a', 'insurance', 'dealer-blackjack', 'insurance-pays']);
+  assert.deepEqual(await play(t, '10 A 9 K'), ['shows-a', 'insurance', 'dealer-blackjack']);
+  assert.deepEqual(await play(t, '10 A 9 8'), ['shows-a', 'insurance', 'no-blackjack', 'dealer-19']);
+  assert.deepEqual(await play(t, 'A 10 K A'), ['shows-10', 'player-blackjack', 'dealer-blackjack']);
+});
+
+test("someone else's bust isn't called, nor his total once you've bust", async () => {
+  const people = ['ana', 'ben'];
+  // Ben sits before Ana, so takes the first card and the first turn.
+  assert.deepEqual(await play(setup({ people }), '10 10 7 6 9 10 K', ['hit']), ['shows-7', 'your-move', 'dealer-17']);
+  assert.deepEqual(await play(setup({ people }), '10 10 7 9 6 10 K', ['stand', 'hit']), ['shows-7', 'your-move', 'player-bust']);
 });
 
 test("your move is called when you've waited for it, not when you're first", async () => {
@@ -105,11 +111,11 @@ test("your move is called when you've waited for it, not when you're first", asy
   assert.ok(!(await play(setup(), '10 7 9 10')).includes('your-move'));
 });
 
-test('a new shoe is announced in place of closing the bets', async () => {
+test('a new shoe is announced', async () => {
   const t = setup();
   await play(t, '10 7 9 10');
   mock.getter(Shoe.prototype, 'pastCut', () => true);
-  assert.deepEqual(await play(t, '10 7 9 10'), ['shuffle', 'shows-7', 'dealer-17', 'winners']);
+  assert.deepEqual(await play(t, '10 7 9 10'), ['shuffle', 'shows-7', 'dealer-17']);
 });
 
 test('with house players and real cards, everything said is in the script', async () => {
@@ -124,7 +130,9 @@ test('with house players and real cards, everything said is in the script', asyn
     await pass(100);
   }
   assert.ok(said.length > 20, `${said.length} lines`);
-  assert.deepEqual(said.filter((l) => !lines.has(l)), []);
+  assert.deepEqual(said.filter((l) => !lines.has(l) || UNSAID.test(l)), []);
+  // Everything cut is a line in the script, so a typo can't go unnoticed.
+  assert.equal([...lines].filter((l) => UNSAID.test(l)).length, 13 + 8);
 });
 
 test('nothing is called late to someone who was away', async () => {
