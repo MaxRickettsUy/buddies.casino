@@ -750,6 +750,7 @@ if (DEV) {
     '.ico': 'image/x-icon',
     '.webmanifest': 'application/manifest+json',
     '.mp3': 'audio/mpeg',
+    '.m4a': 'audio/mp4',
   };
   handler = (req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');

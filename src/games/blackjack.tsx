@@ -5,7 +5,8 @@ import { type BetTarget, Table } from '../components/Table.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import { money } from '../format.ts';
 import type { Connection } from '../net.ts';
-import { useTableSounds } from '../sound.ts';
+import { useDealerVoice } from '../settings.ts';
+import { useDealerCalls, useTableSounds } from '../sound.ts';
 
 /**
  * Blackjack's parts of the casino shell (src/main.tsx): the table and dock, the bankroll in the
@@ -15,6 +16,8 @@ import { useTableSounds } from '../sound.ts';
 /** The table and its dock, or a note while you wait for a seat or after you've left it. */
 export function BlackjackPlay({ table, conn, onLeave }: { table: BlackjackView; conn: Connection; onLeave: () => void }) {
   useTableSounds(table, conn.playerId);
+  const [voice] = useDealerVoice();
+  useDealerCalls(table, conn.playerId, voice);
   const me = table.players.find((p) => p.id === conn.playerId);
   // Where the dock's chips go: your main bet, or the side bet circle you tapped. Back to the main
   // bet whenever betting closes or you're dealt in.

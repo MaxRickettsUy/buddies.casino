@@ -71,4 +71,7 @@ export function useTotalsToggle(what: 'total' | 'hand name') {
  */
 export const useDiceOnFelt = () => useBoolSetting('holecard.diceOnFelt', false);
 
+/** The blackjack dealer calling the game out loud. Silent too when all sound is off (useMuted). */
+export const useDealerVoice = () => useBoolSetting('holecard.dealerVoice', true);
+
 export const useSlotMusic = () => useBoolSetting('holecard.slotMusic', true);

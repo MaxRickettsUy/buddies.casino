@@ -29,6 +29,10 @@ Keyboard shortcuts: `1`–`5` add chips, `Backspace` clears your bet, `Enter` de
 
 A row of dots tracks your last ten rounds since you sat down (green a win, red a loss, an empty ring a push): on a phone on your seat's top border, on a computer along your name plate. A seat that came out ahead glows green until the next round. Hold'em has the same tracker, by hand.
 
+## The dealer's voice
+
+The dealer calls the game out loud: the bets opening and closing, the card he's showing, insurance, blackjacks, doubles, splits and busts, the cards he draws and who gets paid. Two lines at once wait their turn. **Dealer's voice** in the menu's Settings mutes him on that device; turning off **Card and chip sounds** silences him too. The lines, when each is said and how they're made are in [dealer-voice-script.md](../dealer-voice-script.md); one that isn't recorded yet goes unsaid.
+
 ## House players
 
 Each plays to a personality: by the book, cautious, a gambler, one who plays like the dealer, and a streaky bettor. Every rule, with its numbers, is in [docs/npcs.md](../npcs.md#blackjack-npcs).
@@ -42,6 +46,7 @@ Each plays to a personality: by the book, cautious, a gambler, one who plays lik
 - `shared/sidebets.ts`: the side bets' pay tables, with their edges worked out exactly
 - `shared/strategy.ts`: basic strategy, for the hints
 - `src/games/blackjack.tsx`: the game's dock and menu sections for the shell in `src/main.tsx`
+- `src/dealerLines.ts`: what the dealer says, and when; `src/sound.ts` plays it from `src/sounds/dealer/`
 - `src/components/Table.tsx` (wide screens: the full felt, scaled to fit), `CompactTable.tsx` (phones), `Dock.tsx` (your controls) and `Card.tsx` (every card, at every game)
-- Tests: `test/blackjack.test.ts`, `test/cards.test.ts`, `test/sidebets.test.ts`
+- Tests: `test/blackjack.test.ts`, `test/cards.test.ts`, `test/sidebets.test.ts`, `test/dealer-lines.test.ts`
 - Blackjack came first, so its files sit at the top of `server/` and `src/components/` rather than in folders of their own like the other games'.

@@ -15,6 +15,34 @@ A phone's voice memo app in a quiet room is all you need.
 - **Wording:** the lines are suggestions. Say "Too many" instead of "Bust" if that's more you, but keep the file name as listed.
 - **Format:** mp3 is ideal. m4a or wav is fine too; they'll be converted.
 
+## Or have them made
+
+`pnpm voice` makes the lines below with Google's text to speech (Gemini 3.8 Flash TTS, in the voice Zubenelgenubi) and puts them in `src/sounds/dealer` as m4a files, trimmed and evened out. It needs a Mac and a Gemini API key:
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/api-keys).
+2. Put it in a file called `.env.local` at the top of the project, as `GEMINI_API_KEY=` followed by the key. Git ignores that file.
+3. Run `pnpm voice`, and listen to what it made.
+
+About eight lines are read in one go, mixed up, and cut apart at the silences. Asked for by itself, a word like "Blackjack" comes out in any old mood; in a round he sounds like a dealer at work. If a reading can't be cut up for certain, its lines are left out and the reading is kept as `dealer-read-1.wav` to listen to. Run `pnpm voice` again to have another go.
+
+- **The free limit** was 10 readings a day in December 2026. `pnpm voice` stops when it's reached, and carries on from there the next time: lines that already have a file are skipped.
+- **One take over:** `pnpm voice bets-2 --again`.
+- **What's missing:** `pnpm voice --list`.
+- **A recording made in AI Studio:** `pnpm voice --from read.wav bets-1 shows-7 card-q` cuts it up, given the takes in the order they're said.
+
+It reads the tables on this page, so a wording changed here is what gets said the next time that line is made. `pnpm voice --help` has the rest.
+
+## When he says them
+
+The blackjack table plays whatever is in that folder, and a line with no recording goes unsaid. Two at once wait their turn; one that would come more than 3 seconds late is dropped. The rules are in `src/dealerLines.ts`:
+
+- **Sitting down:** `welcome`.
+- **Bets:** `bets` as betting opens, `last-call` 5 seconds before the clock runs out, and `bets-closed` as the deal starts. Every fifth round has `good-luck` instead, and a new shoe has `shuffle`. When everyone keeps the same bet the next round is dealt at once, with none of these but `shuffle`.
+- **The deal:** `shows-…`, then `player-blackjack` if anyone has one. Under an ace, `insurance` and `insurance-closed`. Under an ace or a ten, `no-blackjack` or `dealer-blackjack` once he has checked.
+- **Players' hands, anyone's:** `double`, `split`, `surrender` and `player-bust`. `your-move` is only for you, and only when you've waited for someone else.
+- **His hand:** `card-…` for each card he draws, `dealer-bust`, or what he finished on (`dealer-17` to `dealer-21`) if a hand is still standing against it.
+- **Results:** `insurance-pays`, then `winners` if anyone won, or else `push`, or else `house-wins`.
+
 ## Record these first
 
 Short on time? These lines carry a whole round. Anything not recorded yet falls back to a computer voice until it arrives.

@@ -4,6 +4,7 @@ import type { CrapsView } from '../shared/craps.ts';
 import { type Bets, type RouletteView, betTotal } from '../shared/roulette.ts';
 import { DEAL_STEP, type UltimateView } from '../shared/ultimate.ts';
 import { sideTotal } from '../shared/sidebets.ts';
+import { LAST_CALL, type Seen, dealerLines, see } from './dealerLines.ts';
 
 /**
  * Table sounds. Recorded clips in public/sounds play when they've loaded (all from Pixabay: by
@@ -132,10 +133,12 @@ function openContext() {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
   ctx = new AC();
+  hush();
   noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   clipBuffers.clear();
+  voiceBuffers.clear();
 }
 
 /**
@@ -165,6 +168,7 @@ function unlock() {
   if (!ctx) openContext();
   if (!ctx) return;
   decodeClips();
+  void decodeVoice();
   // Not only 'suspended': iPhone Safari marks a context 'interrupted' when you leave the tab or the
   // app, and it stays silent until resumed.
   resume();
@@ -290,6 +294,7 @@ export function useMuted(): [boolean, () => void] {
   }, []);
   const toggle = () => {
     muted = !muted;
+    if (muted) hush();
     // Turning sound on plays a card, so you can hear the level straight away.
     if (!muted) {
       unlock();
@@ -356,6 +361,125 @@ export function useTableSounds(table: BlackjackView | null, me: string | null) {
       const mine = table.players.find((p) => p.id === me);
       if (mine?.lastNet && mine.lastNet > 0) playPayout(mine.hands.some((h) => h.outcome === 'blackjack'));
     }
+  }, [table]);
+}
+
+// ─── The blackjack dealer's voice ────────────────────────────────────────
+
+/** Every recording there is (scripts/dealer-voice.ts makes them): `bets-1.m4a` is a take of `bets`. */
+const RECORDINGS = import.meta.glob<string>('./sounds/dealer/*.m4a', { eager: true, query: '?url', import: 'default' });
+/** Louder than the cards and chips he talks over. */
+const VOICE_GAIN = 1;
+/** Between two lines, and the longest one waits for another to finish before it's old news, in seconds. */
+const VOICE_GAP = 0.15;
+const VOICE_WAIT = 3;
+
+const voiceTakes = new Map<string, string[]>();
+for (const [path, url] of Object.entries(RECORDINGS)) {
+  const file = path.slice(path.lastIndexOf('/') + 1, -'.m4a'.length);
+  // `shows-2` is a two, not a second take, so only a number after a line that has several counts.
+  const line = /^(shows|card|dealer)-\d+$/.test(file) ? file : file.replace(/-\d$/, '');
+  voiceTakes.set(line, [...(voiceTakes.get(line) ?? []), url]);
+}
+const voiceData = new Map<string, Promise<ArrayBuffer | null>>();
+const voiceBuffers = new Map<string, AudioBuffer>();
+const lastTake = new Map<string, string>();
+let speaking: AudioBufferSourceNode[] = [];
+/** When he'll have finished what he's saying, by the audio context's clock. */
+let voiceFree = 0;
+
+/** Fetches the recordings, at a blackjack table only, and decodes them once they can be. Safe to repeat. */
+function loadVoice(): Promise<void> {
+  for (const url of Object.values(RECORDINGS))
+    if (!voiceData.has(url))
+      voiceData.set(
+        url,
+        fetch(url)
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .catch(() => null)
+          .then((data) => {
+            // Tried again at the next table or tap.
+            if (!data) voiceData.delete(url);
+            return data;
+          }),
+      );
+  return decodeVoice();
+}
+
+/** Done once every recording is ready to play, or has failed to be: that line goes unsaid. */
+async function decodeVoice() {
+  const c = ctx;
+  if (!c) return;
+  await Promise.all(
+    Array.from(voiceData, async ([url, loading]) => {
+      const data = await loading;
+      if (!data || ctx !== c || voiceBuffers.has(url)) return;
+      const decoded = await new Promise<AudioBuffer | null>((done) => c.decodeAudioData(data.slice(0), done, () => done(null)));
+      if (decoded && ctx === c) voiceBuffers.set(url, decoded);
+    }),
+  );
+}
+
+/** Says a line, after any he's still saying, in a different take from last time. */
+function say(line: string, delay: number) {
+  if (!canPlay()) return;
+  const ready = (voiceTakes.get(line) ?? []).filter((url) => voiceBuffers.has(url));
+  if (!ready.length) return;
+  const c = ctx!;
+  const at = Math.max(c.currentTime + delay, voiceFree + VOICE_GAP);
+  if (at - c.currentTime > delay + VOICE_WAIT) return;
+  const fresh = ready.length > 1 ? ready.filter((url) => url !== lastTake.get(line)) : ready;
+  const url = fresh[Math.floor(Math.random() * fresh.length)];
+  lastTake.set(line, url);
+  const src = c.createBufferSource();
+  src.buffer = voiceBuffers.get(url)!;
+  const env = c.createGain();
+  env.gain.value = VOICE_GAIN * VOLUME;
+  src.connect(env).connect(c.destination);
+  src.onended = () => (speaking = speaking.filter((s) => s !== src));
+  src.start(at);
+  speaking.push(src);
+  voiceFree = at + src.buffer.duration;
+}
+
+/** Stops him mid-word: he's been muted, or you've left the table. */
+function hush() {
+  for (const src of speaking) src.stop();
+  speaking = [];
+  voiceFree = 0;
+}
+
+/** The blackjack dealer calling the game, when he's switched on. */
+export function useDealerCalls(table: BlackjackView | null, me: string | null, on: boolean) {
+  const prev = useRef<Seen | null>(null);
+  const seated = !!table?.players.some((p) => p.id === me);
+  useEffect(() => {
+    if (!on) return;
+    void loadVoice();
+    return hush;
+  }, [on]);
+  // As you sit down. The recordings may only just be on their way, but a late welcome isn't one.
+  useEffect(() => {
+    if (!on || !seated) return;
+    let here = true;
+    const since = Date.now();
+    void loadVoice().then(() => {
+      if (here && Date.now() - since < VOICE_WAIT * 1000) say('welcome', 0.4);
+    });
+    return () => void (here = false);
+  }, [seated]);
+  // The clock runs only while someone hasn't bet: with everyone in, the cards are dealt at once.
+  const closing = table?.phase === 'betting' ? table.deadline : null;
+  useEffect(() => {
+    if (!on || !table || !closing) return;
+    const timer = setTimeout(() => say('last-call', 0), Math.max(0, closing - table.now - LAST_CALL));
+    return () => clearTimeout(timer);
+  }, [on, closing]);
+  useEffect(() => {
+    const was = prev.current;
+    prev.current = table && see(table);
+    // Nothing on the first state you see. A moment's wait lets the card land first.
+    if (on && table && was) for (const line of dealerLines(was, table, me)) say(line, 0.25);
   }, [table]);
 }
 

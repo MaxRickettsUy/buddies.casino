@@ -3,7 +3,7 @@ import { MenuObjectives } from './Objectives.tsx';
 import type { ComponentChildren } from 'preact';
 import type { ClientMessage, GameKind, TableView } from '../../shared/types.ts';
 import { BUYBACK_NAMES, type BuybackGame } from '../../shared/buyback.ts';
-import { useShowTotals } from '../settings.ts';
+import { useDealerVoice, useShowTotals } from '../settings.ts';
 import { LOOKS, isLookId } from '../../shared/looks.ts';
 import { useMuted } from '../sound.ts';
 import { GAMES, GameArt, LeaderboardArt } from './Lobby.tsx';
@@ -91,9 +91,10 @@ function useDragToClose(ref: { current: HTMLElement | null }, open: boolean, onC
 }
 
 /** The menu's Settings tab, under the table's own settings: this device's preferences. */
-function SettingsTab({ send }: { send: (m: ClientMessage) => void }) {
+function SettingsTab({ game, send }: { game: GameKind; send: (m: ClientMessage) => void }) {
   const [showTotals, setShowTotals] = useShowTotals();
   const [muted, toggleMute] = useMuted();
+  const [voice, setVoice] = useDealerVoice();
   return (
     <section class="panel">
       <h2 class="panel-title">Sound</h2>
@@ -105,6 +106,15 @@ function SettingsTab({ send }: { send: (m: ClientMessage) => void }) {
         {/* Turning sound on plays a sample card. */}
         <input type="checkbox" role="switch" checked={!muted} onChange={toggleMute} />
       </label>
+      {game === 'blackjack' && (
+        <label class="listed">
+          <span>
+            Dealer's voice
+            <span class="listed-note">{muted ? 'Needs card and chip sounds on' : voice ? 'Calls the game out loud' : 'Off'}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={voice && !muted} disabled={muted} onChange={(e) => setVoice(e.currentTarget.checked)} />
+        </label>
+      )}
 
       <h2 class="panel-title settings-gap">Display</h2>
       <label class="listed">
@@ -281,7 +291,7 @@ export function Sidebar({
               </label>
             )}
 
-            <SettingsTab send={send} />
+            <SettingsTab game={table.game} send={send} />
           </>
         )}
       </div>}

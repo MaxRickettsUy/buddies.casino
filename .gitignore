@@ -1,5 +1,7 @@
 node_modules
 dist
+.env.local
+/*.wav
 data/*.json
 data/backups/
 .DS_Store
