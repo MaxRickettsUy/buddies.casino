@@ -401,6 +401,7 @@ export class UltimateRoom extends Table<UltimatePlayer, UltimateNpc> {
         if (!p.folded && ['Full house', 'Four of a kind', 'Straight flush', 'Royal flush'].includes(payName(mine))) s.bigHands++;
         s.biggestWin = Math.max(s.biggestWin, net);
         s.net += net;
+        this.wallets.house.settled('ultimate', staked, net);
         const flush = beat === 'won' && CATEGORIES.indexOf(mine.category) >= CATEGORIES.indexOf('Flush');
         noteObjectives(p.wallet, ['ultimate.hand', ...(beat === 'won' ? (['ultimate.win'] as const) : []), ...(flush ? (['ultimate.flushWin'] as const) : [])]);
       }

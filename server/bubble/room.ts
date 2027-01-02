@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { BETS, type BubbleRoll, type BubbleView, type Dice, betTotal, betsProblem, emptyFelt, removable, settle } from '../../shared/bubble.ts';
-import { tidy } from '../../shared/craps.ts';
+import { decided, tidy } from '../../shared/craps.ts';
 import { noteObjectives } from '../objectives.ts';
 import { GameError, Table, type Seat } from '../table.ts';
 import { type Wallets, feltOf } from '../wallets.ts';
@@ -75,6 +75,7 @@ export class BubbleRoom extends Table<Machine, never> {
     w.games.bubble = stats;
     stats.rolls++;
     stats.net += roll.net;
+    this.wallets.house.settled('bubble', decided(roll.outcomes), roll.net);
     if (roll.net > 0) stats.won++;
     stats.biggestWin = Math.max(stats.biggestWin, roll.net);
     const won = (id: string) => roll.outcomes.some((o) => o.bet === id && o.outcome === 'win');

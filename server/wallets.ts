@@ -2,8 +2,9 @@ import type { BrockStats, Rush, Tunnels } from '../shared/brock.ts';
 import { type BubbleStats, type Dice, type Felt, betTotal } from '../shared/bubble.ts';
 import type { FizzStats, Fizzes, HappyHour } from '../shared/fizzbeard.ts';
 import type { Bonus, SlotStats } from '../shared/slots.ts';
-import { type CrapsStats, type HoldemStats, type LeaderGame, type RouletteStats, type Leaderboard, type LeaderRow, type PlayerRecord, type PlayerStats, type Profile, type ShoveltossStats, type BaccaratStats, type UltimateStats, OLD_GRANT, STARTING_BANKROLL, moneyIn } from '../shared/types.ts';
+import { type CrapsStats, type HoldemStats, type LeaderGame, type RouletteStats, type Leaderboard, type LeaderRow, type PlayerRecord, type PlayerStats, type Profile, type ShoveltossStats, type BaccaratStats, type UltimateStats, type HouseGame, HOUSE_GAMES, OLD_GRANT, STARTING_BANKROLL, moneyIn } from '../shared/types.ts';
 import { createHash } from 'node:crypto';
+import { House } from './house.ts';
 import { isOffensiveName } from './names.ts';
 import { FIND_REWARD } from '../shared/looks.ts';
 import { isThemeCode, lookOf } from './secrets.ts';
@@ -114,6 +115,8 @@ export class Wallets {
   private readonly map = new Map<string, Wallet>();
   /** Every username taken, by nameKey, and whose it is (a token). */
   private readonly names = new Map<string, string>();
+  /** What the house has earned from them all, by game and by day. */
+  readonly house = new House();
 
   /**
    * `inUse` says whether a token is seated at any table; those wallets are never evicted. `start`
@@ -233,6 +236,16 @@ export class Wallets {
   /** Every wallet, for checks across them all (see reconcileChips in server/games.ts). */
   all(): IterableIterator<Wallet> {
     return this.map.values();
+  }
+
+  /**
+   * What each game has earned from the wallets still here: the other side of everyone's net at it.
+   * Where the house's record starts from. Right only with no round being played, as on starting up,
+   * since a bet still riding would count as lost.
+   */
+  houseSoFar(): Record<HouseGame, number> {
+    const earned = (g: HouseGame) => [...this.map.values()].reduce((n, w) => n - (g === 'blackjack' ? blackjackNet(w) : (OTHER_GAMES[g](w)?.net ?? 0)), 0);
+    return Object.fromEntries(HOUSE_GAMES.map((g) => [g, earned(g)])) as Record<HouseGame, number>;
   }
 
   /** Forget wallets idle for months that aren't sitting at any table. */

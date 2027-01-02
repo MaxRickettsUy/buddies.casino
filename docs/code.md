@@ -26,6 +26,7 @@ Blackjack came first, so its files sit at the top of `server/` and `src/componen
 - `server/table.ts`: what every game shares: seats, people coming and going, NPCs arriving and making way, the lobby listing, buybacks, clocks and sending the table out. Each game's table extends `Table` and fills in a few hooks: whether it's between hands, a new player or NPC, freeing a seat, someone leaving mid-hand.
 - `server/games.ts`: which games exist and are open, opening and restoring a table of each, and the permanent tables.
 - `server/wallets.ts`: everyone's bankroll, stats and collection, the usernames taken, and the leaderboard.
+- `server/house.ts`: what the house has earned, by game and by day (see [money.md](money.md#what-the-house-earns)).
 - `server/accounts.ts`: accounts (see [accounts-plan.md](accounts-plan.md)): username rules, password hashing, and the sign-up, login and password endpoints.
 - `server/npc.ts`: how busy the casino is by the players' clocks, NPC names, and blackjack's personalities. Every game's NPCs are described in [npcs.md](npcs.md).
 - `server/buyback.ts` and `server/weekly.ts`: the buyback mini games (and three a day) and the weekly game; `server/days.ts`: calendar days in a time zone, for both. `server/objectives.ts`: daily objectives' progress and pay (the list is `shared/objectives.ts`). `server/secrets.ts` and `server/gifts.ts`: the secret tables' codes and the Christmas gift. `server/names.ts`: names that aren't allowed.
@@ -47,7 +48,7 @@ In development, each table has a preview with pretend players, for working on it
 Shoveltoss and baccarat were each added this way, so their commits are worked examples. A new game needs:
 
 1. **Its rules** in `shared/<game>.ts`: the bets, payouts and limits, and the view and moves the server and browser share. Its tests work out each bet's edge.
-2. **Its table** in `server/<game>/room.ts`, extending `Table`, and **its NPCs** in `server/<game>/npc.ts`, with a section in [npcs.md](npcs.md).
+2. **Its table** in `server/<game>/room.ts`, extending `Table` and telling `wallets.house` about each person's settled bets (`test/house.test.ts` plays every game to check), and **its NPCs** in `server/<game>/npc.ts`, with a section in [npcs.md](npcs.md).
 3. **Registering it:** `GameKind`, `GAME_KINDS`, its view in `TableView`, its stats and its message in `shared/types.ts`; opening and restoring it, and `OPEN_GAMES`, in `server/games.ts`; its message in `server/index.ts`; its stats in `server/wallets.ts`.
 4. **Its screens:** `src/games/<game>.tsx` and `src/components/<game>/` (the table, the dock and a preview), the shell's branch and the preview's route in `src/main.tsx`, its sounds in `src/sound.ts` and its styles in `src/styles.css`.
 5. **Around the casino:** its door and room in `src/components/Lobby.tsx` (the `GAMES` list and its door art), its stats in `Stats.tsx`, its view in `LeaderboardPage.tsx`, and sample stats in `src/components/samples.ts`.

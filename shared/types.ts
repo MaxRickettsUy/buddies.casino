@@ -217,6 +217,38 @@ export type GameKind = 'blackjack' | 'holdem' | 'roulette' | 'craps' | 'shovelto
 export const GAME_KINDS: readonly GameKind[] = ['blackjack', 'holdem', 'roulette', 'craps', 'shoveltoss', 'baccarat', 'ultimate', 'slots', 'fizzbeard', 'brock', 'bubble'];
 export const isGameKind = (g: unknown): g is GameKind => GAME_KINDS.includes(g as GameKind);
 
+/** The games played against the house: all but Hold'em, where people play each other and there's no rake. */
+export type HouseGame = Exclude<GameKind, 'holdem'>;
+export const HOUSE_GAMES = GAME_KINDS.filter((g): g is HouseGame => g !== 'holdem');
+
+/** What the house earned (less than nothing if it lost), out of what was bet. */
+export interface HouseTally {
+  earned: number;
+  bet: number;
+}
+
+/** One day of the house's record: in all, and at each game played. */
+export interface HouseDay extends HouseTally {
+  /** The date, like 2027-01-01, in the house's time zone. */
+  day: string;
+  games: Partial<Record<HouseGame, HouseTally>>;
+}
+
+/** GET /api/house (server/house.ts). */
+export interface HouseView {
+  /** The day the daily record began. What was bet before it isn't known. */
+  since: string;
+  today: string;
+  /** All time, from before the record too. */
+  earned: number;
+  /** Everything since the record began. */
+  recorded: HouseTally;
+  /** All time at each game, best earner first. */
+  games: { game: HouseGame; earned: number }[];
+  /** The latest days anyone played, newest first. */
+  days: HouseDay[];
+}
+
 /** What every table's view has, whatever its game (docs/casino-plan.md, 1.2). */
 export interface TableCommon {
   game: GameKind;

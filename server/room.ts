@@ -466,6 +466,7 @@ export class Room extends Table<Player, Npc> {
     const back = pays > 0 ? bet * (pays + 1) : 0;
     this.pay(p, back);
     p.sideResults.push({ kind, bet, net: back - bet, label });
+    if (!p.npc) this.wallets.house.settled('blackjack', bet, back - bet);
   }
 
   /** Perfect Pairs and Lucky Ladies, on everyone's first two cards, once the dealer has checked. */
@@ -743,6 +744,11 @@ export class Room extends Table<Player, Npc> {
           const lost = outcome === 'lose' || outcome === 'surrender';
           noteObjectives(p.wallet, ['blackjack.hand', ...(won ? (['blackjack.win'] as const) : []), ...(lost ? (['blackjack.loss'] as const) : []), ...(outcome === 'blackjack' ? (['blackjack.natural'] as const) : [])]);
         }
+      }
+      // The side bets were counted as each was settled.
+      if (!p.npc) {
+        const sides = p.sideResults.reduce((s, r) => s + r.net, 0);
+        this.wallets.house.settled('blackjack', p.hands.reduce((s, h) => s + h.bet, p.insurance ?? 0), net - sides);
       }
       p.lastNet = net;
       p.recent.push(net);

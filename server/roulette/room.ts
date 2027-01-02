@@ -244,6 +244,7 @@ export class RouletteRoom extends Table<RoulettePlayer, RouletteNpc> {
         if (net > 0) s.won++;
         s.biggestWin = Math.max(s.biggestWin, net);
         s.net += net;
+        this.wallets.house.settled('roulette', staked, net);
         const straight = wins.some((w) => SPOTS.get(w.spot)?.kind === 'straight');
         noteObjectives(p.wallet, ['roulette.spin', ...(net > 0 ? (['roulette.ahead'] as const) : []), ...(straight ? (['roulette.straight'] as const) : [])]);
       }

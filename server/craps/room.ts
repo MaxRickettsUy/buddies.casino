@@ -14,6 +14,7 @@ import {
   betsProblem,
   canTakeDown,
   contractBets,
+  decided,
   isPoint,
   judge,
   nextPoint,
@@ -473,6 +474,7 @@ export class CrapsRoom extends Table<CrapsPlayer, CrapsNpc> {
       if (!p.npc) {
         const s = crapsStats(p.wallet);
         s.net += net;
+        this.wallets.house.settled('craps', decided(outcomes), net);
         s.biggestWin = Math.max(s.biggestWin, net);
         p.wallet.lastSeen = Date.now();
         p.wallet.stats.peak = Math.max(p.wallet.stats.peak, p.wallet.bankroll + (p.wallet.onTables ?? 0));

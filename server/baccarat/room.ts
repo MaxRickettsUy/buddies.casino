@@ -302,6 +302,7 @@ export class BaccaratRoom extends Table<BaccaratPlayer, BaccaratNpc> {
         if (o.natural) s.naturals++;
         s.biggestWin = Math.max(s.biggestWin, net);
         s.net += net;
+        this.wallets.house.settled('baccarat', staked, net);
         const won = (bet: string) => wins.some((w) => w.bet === bet && !w.push);
         noteObjectives(p.wallet, ['baccarat.hand', ...(won('banker') ? (['baccarat.banker'] as const) : []), ...(won('tie') ? (['baccarat.tie'] as const) : [])]);
       }

@@ -937,6 +937,10 @@ a.door:hover .art-vault-wheel {
   justify-content: flex-start;
 }
 
+.lb-page .lobby-links {
+  justify-content: center;
+}
+
 /* Each game's table in miniature: felt in its shape, a walnut rail, a few cards. */
 .art {
   display: grid;
@@ -5420,6 +5424,58 @@ a.door:hover .art-holdem .card {
   .lb-profit {
     grid-column: 4;
   }
+}
+
+/* Under the standings, the way to the house's own. */
+.lb-house {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 14.5px;
+}
+
+.lb-house a {
+  display: inline-block;
+  padding: 8px;
+  color: var(--brass-hi);
+}
+
+/* The house's record: three numbers, then its games and its days as rows like the standings'. */
+.house-sub {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.house-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 28px 0 12px;
+}
+
+.house-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.18);
+}
+
+.house-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.house-bet {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .leader-gap {

@@ -23,6 +23,7 @@ import { CrapsPreview } from './components/craps/CrapsPreview.tsx';
 import { ShoveltossArt } from './components/shoveltoss/ShoveltossArt.tsx';
 import { ShoveltossPreview } from './components/shoveltoss/ShoveltossPreview.tsx';
 import { RoulettePreview } from './components/roulette/RoulettePreview.tsx';
+import { HousePage } from './components/HousePage.tsx';
 import { LeaderboardPage } from './components/LeaderboardPage.tsx';
 import { Lobby, gamePath } from './components/Lobby.tsx';
 import { Secrets } from './components/Secrets.tsx';
@@ -61,10 +62,11 @@ import { Navigate } from './nav.ts';
 
 const codeFromPath = (path: string) => path.match(/^\/t\/([A-Za-z]{4})\/?$/)?.[1]?.toUpperCase() ?? null;
 
-type StandaloneRoute = { kind: 'leaderboard' } | { kind: 'vault' } | { kind: 'profile' } | { kind: 'player'; id: string };
+type StandaloneRoute = { kind: 'leaderboard' } | { kind: 'house' } | { kind: 'vault' } | { kind: 'profile' } | { kind: 'player'; id: string };
 function standaloneRoute(pathname: string): StandaloneRoute | null {
   const clean = pathname.replace(/\/$/, '') || '/';
   if (clean === '/leaderboard') return { kind: 'leaderboard' };
+  if (clean === '/house') return { kind: 'house' };
   // Shut, its address is just the lobby.
   if (clean === '/vault' && VAULT_OPEN) return { kind: 'vault' };
   if (clean === '/profile') return { kind: 'profile' };
@@ -204,6 +206,8 @@ function App() {
         <PageChat conn={conn}>
           {standalone.kind === 'leaderboard' ? (
             <LeaderboardPage />
+          ) : standalone.kind === 'house' ? (
+            <HousePage />
           ) : standalone.kind === 'vault' ? (
             <Suspense fallback={null}>
               <VaultPage />

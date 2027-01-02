@@ -64,6 +64,7 @@ export class SlotsRoom extends Table<Machine, never> {
     w.games ??= {};
     w.games.slots = stats;
     stats.net += result.paid - cost;
+    this.wallets.house.settled('slots', cost, result.paid - cost);
     if (free) stats.freeSpins++;
     else {
       stats.spins++;

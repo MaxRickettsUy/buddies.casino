@@ -2,7 +2,7 @@ import type { PlayerRecord } from '../../shared/types.ts';
 import { money } from '../format.ts';
 
 /** One number and what it counts. A long number shrinks to fit its tile (`--len`, in the CSS). */
-function Stat({ value, label }: { value: string | number; label: string }) {
+export function Stat({ value, label }: { value: string | number; label: string }) {
   const text = typeof value === 'number' ? value.toLocaleString() : value;
   return (
     <div class="stat">

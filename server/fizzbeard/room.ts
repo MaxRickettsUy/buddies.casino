@@ -72,6 +72,7 @@ export class FizzbeardRoom extends Table<Machine, never> {
     w.games ??= {};
     w.games.fizzbeard = stats;
     stats.net += result.paid - cost;
+    this.wallets.house.settled('fizzbeard', cost, result.paid - cost);
     if (free) stats.freeSpins++;
     else stats.spins++;
     // Happy Hours only: they count the flavours too (view).

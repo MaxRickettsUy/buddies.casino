@@ -26,6 +26,15 @@ Once a week, whatever your bankroll, one of the same mini games is on the house,
 
 Three a day, the same for everyone: an easy one for $25, a medium one for $100 and a hard one for $250, each at a different game ("Play 10 hands of Hold'em", "Win a Stick bet at Shoveltoss", "Hit a single number at roulette"). The day is your own, from midnight in your time zone, as for buybacks, and what's unfinished at midnight is gone. Each pays the moment it's done, straight into your bankroll, with a note at the table, and counts as money given, so it isn't profit. Only your own rounds with money on them count. The full list and how a day's three are chosen are in `shared/objectives.ts`; the reasons are in [objectives-plan.md](objectives-plan.md).
 
+## What the house earns
+
+`/house`, linked under the leaderboard, shows what the games have taken from players, less what they've paid out: all time at each game, and day by day with what was bet, for all games or one. Anyone can see it. It names nobody.
+
+- It counts people's settled bets only. NPCs' money isn't real, so it's left out, and so is Hold'em, where the house takes no rake. Money the house gives away (the starting $500, buybacks, the weekly game, objectives, secret tables' rewards) and the Vault aren't taken off or added on.
+- A day runs midnight to midnight in New York (`HOUSE_TZ`), whatever the players' own time zones. Every day is kept in the save; the page shows the latest 30 anyone played.
+- At craps and Bubble Craps a bet counts as bet when a throw decides it, not on every throw it waits through. A Place bet that wins and stays up counts again the next time it's decided.
+- The daily record starts the first time a server with it loads a save from before it. All-time totals go back further: they start from the nets in everyone's wallets at that moment, so wallets already forgotten by then aren't in them. From then on the record is its own, and forgetting a wallet doesn't change it. `RESET_SAVE` starts it over with everything else.
+
 ## Table stacks
 
 Under your money in the top bar, every game shows how you're doing at this table: Up, Down or Even since you sat down. It counts your profit, so money the house gives (buybacks, the weekly game, rewards) doesn't show as a win, and a bet still in play counts as yours until it settles. Sitting down again starts it over.
@@ -36,6 +45,7 @@ To practise with less than your whole bankroll, pick a table stack in the menu's
 
 - `server/wallets.ts`: wallets, bankrolls and stats
 - `server/buyback.ts` and `shared/buyback.ts`: the buyback mini games, decided on the server; `src/components/Buyback.tsx` draws them
+- `server/house.ts`: what the house earns, which each game reports to as bets settle (`wallets.house.settled`), from `GET /api/house`; `src/components/HousePage.tsx` shows it. Tests: `test/house.test.ts`
 - `server/weekly.ts`: the weekly game, the same mini games once a week
 - `src/components/EntryGames.tsx`: the weekly game and a buyback, offered in a pop-up as you come in, and a buyback when you run out at a table (`askForBuyback`), over `/api/weekly` and `/api/buyback`
 - `shared/objectives.ts` (the objectives and each day's three), `server/objectives.ts` (counting and paying) and `src/components/Objectives.tsx`: daily objectives; each game reports what happened as a round settles. Tests: `test/objectives.test.ts`

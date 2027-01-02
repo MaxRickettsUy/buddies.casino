@@ -71,6 +71,7 @@ export class BrockRoom extends Table<Machine, never> {
     w.games ??= {};
     w.games.brock = stats;
     stats.net += result.paid - cost;
+    this.wallets.house.settled('brock', cost, result.paid - cost);
     if (free) stats.freeSpins++;
     else stats.spins++;
     if (!free && result.bonus) stats.bonuses++;

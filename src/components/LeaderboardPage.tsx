@@ -59,6 +59,7 @@ const VIEWS: { game: LeaderGame; label: string }[] = [
 ];
 
 export function LeaderboardPage() {
+  const go = useNavigate();
   const [board, setBoard] = useState<Leaderboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Overall, or one game's standings; kept in the address (?game=holdem) so a view can be linked.
@@ -130,6 +131,11 @@ export function LeaderboardPage() {
             )}
           </ol>
         )}
+        <p class="lb-house">
+          <a href="/house" onClick={navClick('/house', go)}>
+            What the house has made
+          </a>
+        </p>
         <LobbyLinks profile={false} leaderboard={false} />
       </main>
     </>

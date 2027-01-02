@@ -249,6 +249,7 @@ export class ShoveltossRoom extends Table<ShovelPlayer, ShovelNpc> {
         if (wins.some((w) => w.bet === 'stick' || w.bet === 'perfect')) s.sticks++;
         s.biggestWin = Math.max(s.biggestWin, net);
         s.net += net;
+        this.wallets.house.settled('shoveltoss', staked, net);
         noteObjectives(p.wallet, ['shoveltoss.toss', ...(wins.some((w) => w.bet === 'stick') ? (['shoveltoss.stick'] as const) : [])]);
       }
       p.wallet.lastSeen = Date.now();

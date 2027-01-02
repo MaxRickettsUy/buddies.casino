@@ -381,6 +381,10 @@ export interface Judged {
 const pay = (stake: number, [w, s]: Pays) => (stake * w) / s;
 const CRAPS = [2, 3, 12];
 
+/** What was riding on the bets a throw decided (won, lost or pushed), for what's been bet at the table. */
+export const decided = (outcomes: readonly Pick<Outcome, 'outcome' | 'amount'>[]) =>
+  outcomes.reduce((n, o) => (o.outcome === 'win' || o.outcome === 'lose' || o.outcome === 'push' ? n + o.amount : n), 0);
+
 /** Settles every bet in `bets` against one throw, with `point` (null on a come-out) as it was before it. */
 export function judge(bets: Bets, point: Point | null, dice: Dice): Judged {
   const t = dice[0] + dice[1];

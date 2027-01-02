@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite';
 import type { BuybackView } from '../../shared/buyback.ts';
 import { EntryGames } from './EntryGames.tsx';
+import { HousePage } from './HousePage.tsx';
 import { LeaderboardPage } from './LeaderboardPage.tsx';
 import { BackTile, PlayerPage, ProfilePage, ProfileTab, UnlockPopup } from './Profile.tsx';
-import { sampleLeaderboard, sampleProfile } from './samples.ts';
+import { sampleHouse, sampleLeaderboard, sampleProfile } from './samples.ts';
 import { SecretsSteps } from './Secrets.tsx';
 import { SignUpCard } from './SignUp.tsx';
 import { WelcomeScene } from './Welcome.tsx';
@@ -139,6 +140,14 @@ export const Leaderboard: StoryObj<{ yourRank: number }> = {
     }),
   },
   render: (args) => <LeaderboardPage key={args.yourRank} />,
+};
+
+/** /house: what the house has earned, all time by game and day by day. At 0, the day it starts being kept. */
+export const House: StoryObj<{ days: number }> = {
+  args: { days: 12 },
+  argTypes: { days: { control: { type: 'range', min: 0, max: 30, step: 1 } } },
+  parameters: { api: (args: { days: number }) => ({ '/api/house': sampleHouse(args.days) }) },
+  render: (args) => <HousePage key={args.days} />,
 };
 
 /** Telling people about the secret tables, once on each device: what they are, the profile's hints, and the reward. */

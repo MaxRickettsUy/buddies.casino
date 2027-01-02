@@ -30,6 +30,7 @@ import { GameError, NO_TIMERS, Room, isGameError, newCode } from './room.ts';
 import { GlobalChat } from './chat.ts';
 import { type Wallet, Wallets, creditBuyback, findSecretTable, publicId } from './wallets.ts';
 import { backUp, loadSave, writeSave } from './savefile.ts';
+import type { HouseSnapshot } from './house.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT ?? 3100);
@@ -162,6 +163,8 @@ interface SaveFile {
   fizzbeardJackpot?: JackpotSnapshot;
   /** Brock Bottom's. Missing from saves made before the game. */
   brockJackpot?: JackpotSnapshot;
+  /** What the house has earned. Missing from saves made before it was kept: worked out from the wallets. */
+  house?: HouseSnapshot;
   /** The RESET_SAVE this save was made after, if any. */
   reset?: string;
 }
@@ -219,7 +222,7 @@ let saveFailed = false;
 function save() {
   saveTimer = null;
   try {
-    const data: SaveFile = { version: 3, wallets: wallets.snapshot(staked), rooms: [...rooms.values()].map(saveTable), jackpot: jackpots.slots.snapshot(), fizzbeardJackpot: jackpots.fizzbeard.snapshot(), brockJackpot: jackpots.brock.snapshot(), reset: resetDone };
+    const data: SaveFile = { version: 3, wallets: wallets.snapshot(staked), rooms: [...rooms.values()].map(saveTable), jackpot: jackpots.slots.snapshot(), fizzbeardJackpot: jackpots.fizzbeard.snapshot(), brockJackpot: jackpots.brock.snapshot(), house: wallets.house.snapshot(), reset: resetDone };
     // Never half-written, and backed up hourly and daily (server/savefile.ts).
     writeSave(DATA_FILE, JSON.stringify(data));
     backUp(DATA_FILE);
@@ -293,6 +296,12 @@ function load() {
     // Chips a wallet had on a table that didn't come back go back into its bankroll.
     for (const [token, amount] of reconcileChips(wallets, rooms.values())) {
       console.log(`Returned $${amount} of chips to ${wallets.get(token).name ?? token.slice(0, 6)}'s bankroll from a table that's gone`);
+    }
+    // Last, with everyone's money back where it belongs, in case the record starts from here.
+    if (!wallets.house.restore('house' in saved ? saved.house : undefined)) {
+      wallets.house.begin(wallets.houseSoFar());
+      console.log(`Started the house's record at $${wallets.house.view().earned}, from everyone's winnings and losses so far`);
+      scheduleSave();
     }
     const note = Array.isArray(data) ? ', moving bankrolls from tables into wallets' : ` and ${saved.wallets.length} wallet(s)`;
     console.log(`Restored ${rooms.size} table(s)${note} from ${loaded.file}`);
@@ -497,6 +506,7 @@ function readJson(req: http.IncomingMessage, limit = 1024): Promise<unknown> {
  * The read-only HTTP endpoints:
  * - GET /api/leaderboard: the top 50 for the leaderboard page. The page sends your player token in
  *   a header (never the URL) so the server can mark where you stand.
+ * - GET /api/house: what the house has earned, all time by game and by day (server/house.ts).
  * - GET /api/tables: public tables with a seat free, empty ones too, for the lobby: busiest
  *   first, at most 20 of each game.
  * - GET /api/profile: your own profile and card back collection, by the token header.
@@ -691,8 +701,9 @@ function api(req: http.IncomingMessage, res: http.ServerResponse) {
   }
   // The build being served, so a page left open across a deploy knows it's out of date.
   if (req.method === 'GET' && path === '/api/build') return reply(200, { build: BUILD });
-  if (req.method !== 'GET' || !['/api/leaderboard', '/api/tables', '/api/profile', '/api/objectives', '/api/jackpots'].includes(path)) return reply(404, { error: 'Not found' });
+  if (req.method !== 'GET' || !['/api/leaderboard', '/api/tables', '/api/profile', '/api/objectives', '/api/jackpots', '/api/house'].includes(path)) return reply(404, { error: 'Not found' });
   if (!apiReads.take(clientIp(req))) return reply(429, { error: 'Too many requests. Try again in a minute.' });
+  if (path === '/api/house') return reply(200, wallets.house.view());
   if (path === '/api/jackpots') return reply(200, { slots: jackpots.slots.view(), fizzbeard: jackpots.fizzbeard.view(), brock: jackpots.brock.view() } satisfies JackpotViews);
   if (path === '/api/tables') {
     // Development lists every table, private and full ones too (themed tables first), so they

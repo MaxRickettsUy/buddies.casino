@@ -1,5 +1,5 @@
 import type { ObjectivesView } from '../../shared/objectives.ts';
-import type { BlackjackView, Card, HandView, Leaderboard, LeaderGame, LeaderRow, PlayerView, Profile, Rank, Suit, TableListing } from '../../shared/types.ts';
+import { type BlackjackView, type Card, type HandView, type HouseDay, type HouseView, HOUSE_GAMES, type Leaderboard, type LeaderGame, type LeaderRow, type PlayerView, type Profile, type Rank, type Suit, type TableListing } from '../../shared/types.ts';
 
 /**
  * Sample data for Storybook: blackjack players, tables and rounds, and what the server's API
@@ -235,6 +235,27 @@ export function sampleLeaderboard(game: LeaderGame = 'all', youRank = 2): Leader
     vaultItem: LEADER_VAULT[i] ?? null,
   }));
   return { game, top, you: top[youRank - 1] ?? null };
+}
+
+/** The house's record, `days` days into keeping it: a losing day now and then, and a game or two behind. */
+export function sampleHouse(days = 12): HouseView {
+  const list = Array.from({ length: days }, (_, i): HouseDay => {
+    const games: HouseDay['games'] = {};
+    HOUSE_GAMES.forEach((g, j) => {
+      if ((i + j) % 3) games[g] = { bet: 400 + ((i * 531 + j * 277) % 1900), earned: ((i * 97 + j * 61) % 260) - 90 };
+    });
+    const all = Object.values(games);
+    return { day: new Date(Date.UTC(2027, 0, 20 - i)).toISOString().slice(0, 10), earned: all.reduce((n, t) => n + t.earned, 0), bet: all.reduce((n, t) => n + t.bet, 0), games };
+  });
+  const games = HOUSE_GAMES.map((game, i) => ({ game, earned: 6200 - i * 780 })).sort((a, b) => b.earned - a.earned);
+  return {
+    since: list.at(-1)?.day ?? '2027-01-20',
+    today: '2027-01-20',
+    earned: games.reduce((n, g) => n + g.earned, 0),
+    recorded: { earned: list.reduce((n, d) => n + d.earned, 0), bet: list.reduce((n, d) => n + d.bet, 0) },
+    games,
+    days: list,
+  };
 }
 
 export function sampleObjectives(done = 1): ObjectivesView {
