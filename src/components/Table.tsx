@@ -4,6 +4,7 @@ import { money } from '../format.ts';
 import { SIDE_BETS, SIDE_INFO, type SideBet } from '../../shared/sidebets.ts';
 import { PlayingCard } from './Card.tsx';
 import { BankStacks, ChipStack } from './Chip.tsx';
+import { DealerVolume } from './DealerVolume.tsx';
 import { feltPrint } from '../../shared/looks.ts';
 import { useShowTotals, useTotalsToggle } from '../settings.ts';
 import { playChipRiffle } from '../sound.ts';
@@ -24,6 +25,8 @@ const FELT = 'M 40 26 H 1160 V 240 C 1160 540 900 694 600 694 C 300 694 40 540 4
 export const DEALER: Pt = [600, 92];
 const SHOE: Pt = [1040, 70];
 const DISCARD: Pt = [160, 70];
+/** The dealer's volume, between the discard tray and his cards, clear of a hand of seven. */
+const VOLUME: Pt = [320, 92];
 const MESSAGE: Pt = [600, 248];
 /** Once the dealer has cards, the message moves up between the chip tray (ends at 46) and the cards (start at 92). */
 export const DEALER_MESSAGE: Pt = [600, 69];
@@ -120,6 +123,9 @@ function WideTable({ table, me, skew, send, reactions, scale, betTarget, onBetTa
 
       <div class="dealer" style={at(DEALER)}>
         <DealerHand table={table} />
+      </div>
+      <div class="dealer-volume" style={at(VOLUME)}>
+        <DealerVolume />
       </div>
       <div class="felt-message" style={at(table.dealer.cards.length ? DEALER_MESSAGE : MESSAGE)}>
         <Message table={table} skew={skew} />

@@ -458,7 +458,8 @@ export function useDealerCalls(table: BlackjackView | null, me: string | null, o
     void loadVoice();
     return hush;
   }, [on]);
-  // As you sit down. The recordings may only just be on their way, but a late welcome isn't one.
+  // As you sit down, or switch him on, so you can hear the level. The recordings may only just be on
+  // their way, but a late welcome isn't one.
   useEffect(() => {
     if (!on || !seated) return;
     let here = true;
@@ -467,7 +468,7 @@ export function useDealerCalls(table: BlackjackView | null, me: string | null, o
       if (here && Date.now() - since < VOICE_WAIT * 1000) say('welcome', 0.4);
     });
     return () => void (here = false);
-  }, [seated]);
+  }, [seated, on]);
   // The clock runs only while someone hasn't bet: with everyone in, the cards are dealt at once.
   const closing = table?.phase === 'betting' ? table.deadline : null;
   useEffect(() => {

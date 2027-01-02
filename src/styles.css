@@ -2316,6 +2316,12 @@ a.door:hover .art-holdem .card {
   gap: 10px;
 }
 
+/* His volume. The table is drawn to scale, so on a small one the button is drawn larger to stay easy to hit. */
+.dealer-volume {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(max(1, calc(0.85 / var(--s))));
+}
+
 .dealer-cards {
   position: relative;
   height: 118px;
@@ -5505,6 +5511,12 @@ a.door:hover .art-holdem .card {
   font-size: 13px;
 }
 
+.c-volume {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
 .c-shoe {
   position: absolute;
   right: 0;
@@ -6235,7 +6247,9 @@ a.door:hover .art-holdem .card {
   margin: 0;
 }
 
-.hint-fab .react-toggle.on {
+.hint-fab .react-toggle.on,
+.dealer-volume .react-toggle.on,
+.c-volume .react-toggle.on {
   color: var(--brass-hi);
   background: rgb(60 42 14 / 0.85);
   box-shadow: 0 0 0 3px rgb(230 204 144 / 0.16), 0 6px 16px -6px rgb(0 0 0 / 0.7);

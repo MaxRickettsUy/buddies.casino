@@ -5,6 +5,7 @@ import { feltPrint } from '../../shared/looks.ts';
 import { useShowTotals } from '../settings.ts';
 import { playChipRiffle } from '../sound.ts';
 import { Countdown } from './Countdown.tsx';
+import { DealerVolume } from './DealerVolume.tsx';
 import { ActionButtons, HintButton } from './Dock.tsx';
 import { RulesButton } from './RulesButton.tsx';
 import { Portrait } from './npcs/Portrait.tsx';
@@ -28,6 +29,9 @@ export function CompactTable({ table, me, skew, send, reactions, betTarget, onBe
   return (
     <div class="compact">
       <div class="c-dealer">
+        <div class="c-volume">
+          <DealerVolume />
+        </div>
         <div class="c-shoe" aria-label={`${table.shoe.remaining} cards left in the shoe`}>
           <span id="shoe-mouth" class="c-shoe-mouth" />
           <span class="c-shoe-fill" style={{ '--fill': table.shoe.remaining / table.shoe.total }} />
